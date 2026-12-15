@@ -99,6 +99,12 @@ Use separate examples for fitting and promotion. Choose a role before issuing a 
 
 A delayed observation is admitted on delivery. The reader always rebuilds historical evidence at the original request time. Use the same workspace to compare a past cutoff with a current one. A duplicate real-world question submitted with a new ID cannot be recognized as the same random variable automatically. Independence and the single-class reward model are caller obligations. A workspace defaults to 16 rounds. Set `epochs` between 1 and 256 on creation. The prior and downstream reader (`first` or `plurality`) are also fixed on creation. A path limit of 65,536 parent nodes or 262,144 policy pairs can stop a search. A bounded question planner may return a conservative upper bound marked `exact=false`. See the [proof and examples](replay.md).
 
+## Choosing the next judgment
+
+The inspector combines two independent cost bounds. The first uses a bounded minimax search. The second looks at which future labels are shared by the branches of a revision. It can prove a budget without enumerating all the possible questionnaires. The inspector recommends the first question from the smaller upper bound. The two histories displayed are witnesses for the original search. A tighter plan can start with a different judgment.
+
+From the SDK, use `from memhelix.strategy import advise` followed by `advise(m, "finish", scope="today")`. This is read-only. Its `lower` and `upper` describe worst-case cost. `fixed` is the minimum number of judgments needed if all questions have to be chosen in advance. `ask` is the ID to adjudicate next. Recompute after receiving the reply. The structural method is available at `POST /v2/schedule` with `text` and optional `scope`. See the [theory and concrete limits](questionnaires.md).
+
 ## Local HTTP and JSON lines
 
 Run `memhelix-view serve --db workspace.sqlite` to open an application database on loopback. This trusted local service is single-threaded. It has no login, remote deployment or TLS. Every local process with access to the port can read or mutate the workspace. The generated demo allows only read operations through its API. Do not expose the port externally.

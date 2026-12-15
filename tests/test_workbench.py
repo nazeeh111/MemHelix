@@ -65,6 +65,13 @@ class Workbench(unittest.TestCase):
                 if i == 1:
                     self.assertIn("2 possible policies", text)
                     self.assertIn("hypothetical", text)
+                    schedule = json.loads(
+                        self.request(web, "/v2/schedule", dict(text="finish", scope="today"))
+                    )["result"]
+                    self.assertTrue(schedule["exact"])
+                    self.assertEqual(schedule["upper"], 1)
+                    self.assertIn(schedule["ask"], text)
+                    self.assertIn("Ask next", text)
                     self.request(web, "/next", {"stage": 0}, 409, form=True)
                 if i == 2:
                     self.assertIn("<h2>paid</h2>", text)

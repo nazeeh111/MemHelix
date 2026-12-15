@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+from dataclasses import asdict
 from html import escape
 from http.server import HTTPServer
 from pathlib import Path
@@ -15,6 +16,7 @@ from .evolution import Manager
 from .evolution.__main__ import execute
 from .evolution.demo import demo
 from .server import handler
+from .strategy import advise
 
 STEPS = (
     (1, "Draft", "today", "The current rule follows the customer's early color request."),
@@ -94,7 +96,7 @@ def sources(ids, prefix):
     return " ".join(link(k, prefix) for k in ids) if ids else '<span class="muted">None</span>'
 
 
-def describe(q, info, prefix):
+def describe(info):
     data = info["data"]
     if info["type"] == "source":
         s = data["evidence"]
@@ -105,7 +107,7 @@ def describe(q, info, prefix):
 def artifact(m, uid, info, prefix, programs):
     d = info["data"]
     out = [
-        f'<details class="item" id="{prefix}-{e(uid)}"><summary>{uid_text(uid)} <span>{describe(uid, info, prefix)}</span></summary><div class="detail">'
+        f'<details class="item" id="{prefix}-{e(uid)}"><summary>{uid_text(uid)} <span>{describe(info)}</span></summary><div class="detail">'
     ]
     if info["type"] == "source":
         s = d["evidence"]
@@ -219,10 +221,15 @@ def decision(answer, prefix):
                 + "</div>"
             )
         audit = answer["audit"]
-        n = audit["worst"]
-        size = str(n) if audit["exact"] else f"{audit['lower']}–{n}"
+        structural = answer["structural"]
+        n = min(audit["worst"], structural["upper"])
+        lo = max(audit["lower"], structural["lower"])
+        if lo > n:
+            raise ValueError("workspace changed or certificates disagree")
+        size = str(n) if lo == n else f"{lo}–{n}"
+        recommended = structural["ask"] if structural["upper"] < audit["worst"] else ask
         out.append(
-            f"</div><p>Worst-case follow-up count &nbsp; <b>{size}</b> &nbsp; · &nbsp; Fixed list &nbsp; {sources(answer['fixed_questionnaire'], prefix)}</p>"
+            f"</div><p>Ask next &nbsp; {link(recommended, prefix)} &nbsp; · &nbsp; Worst-case follow-up count &nbsp; <b>{size}</b> &nbsp; · &nbsp; Fixed list &nbsp; {sources(answer['fixed_questionnaire'], prefix)}</p>"
         )
     else:
         out.append(f"<h2>{label(answer['value'])}</h2>")
@@ -242,6 +249,8 @@ def snapshot(m, text, scope, prefix, *, specific=None):
     answer = m.answer(text, scope=scope, explain=True) if text else None
     focus = [] if not specific else [specific]
     if answer:
+        if answer["status"] == "ambiguous":
+            answer["structural"] = asdict(advise(m, text, scope=scope))
         focus.extend(uid for opt in answer["options"] for uid in opt["sources"])
         focus.extend(answer.get("fixed_questionnaire", []))
         focus.extend(uid for ids in answer["programs"].values() for uid in ids)
@@ -385,10 +394,18 @@ def endpoint(m, tour=None):
                         return self.send(415, {"error": "expected application/json"})
                     args = json.loads(raw)
                     op = self.path[4:]
-                    if tour and op not in ("inspect", "answer", "validate", "original"):
+                    if tour and op not in (
+                        "inspect",
+                        "answer",
+                        "validate",
+                        "original",
+                        "schedule",
+                    ):
                         return self.send(405, {"error": "use the demo step control"})
                     if not isinstance(args, dict) or "op" in args:
                         raise ValueError("expected an argument object")
+                    if op == "schedule":
+                        return self.send(200, {"result": asdict(advise(m, **args))})
                     return self.send(200, {"result": execute(m, {"op": op, **args})})
                 if content != "application/x-www-form-urlencoded":
                     return self.send(415, {"error": "expected form fields"})
