@@ -1,0 +1,5 @@
+# Evaluation transport correction
+
+The first execution of the [published freeze](https://github.com/nazeeh111/MemHelix/commit/21b316b580da7b1e6e534711486c7a717ee81039) stopped on a PDF fixture encoding error. The extractor decodes the StandardEncoding apostrophe byte as U+2019. Regenerating a test document by encoding its extracted text as ASCII raised UnicodeEncodeError. The migration adapter now reverses this single mapping when constructing the byte stream. The contract still checks the extracted observation for exact equality.
+
+The regression recreates all seven text prefixes and confirms identical PDF bytes, digest and extracted text. The new manifest changes only the hash of research/migration.py and the overall seal. The selected weights, reader, promoter, generator, namespace, public splits and scoring code remain unchanged. Initial incomplete attempts are excluded from reported scores. All parts restart under the corrected seal. No adaptation took place after the initial freeze.

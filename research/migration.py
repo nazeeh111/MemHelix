@@ -26,7 +26,9 @@ def ingest(db, session, ids, index):
             body = swatch(src.text.split(" = ")[1], index * 10 + src.at - 1)
             media = "image/png"
         if src.kind == "document":
-            body, media = document(src.text), "application/pdf"
+            # PDF StandardEncoding renders byte 39 as U+2019. Reverse it only
+            # at serialization. The exact re-extraction check below still applies.
+            body, media = document(src.text.replace("\u2019", "'")), "application/pdf"
         if src.kind == "outcome":
             links = [ids[f"{src.at - 3}.2"]]
         entries.append(dict(kind=src.kind, body=body, media=media, title=src.title, parents=links))
