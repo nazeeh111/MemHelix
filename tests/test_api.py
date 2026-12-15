@@ -1,9 +1,9 @@
-from io import BytesIO, StringIO
 import json
 import os
 import threading
-from types import SimpleNamespace
 import unittest
+from io import BytesIO, StringIO
+from types import SimpleNamespace
 
 from memhelix import Client, Memory
 from memhelix.fixtures import document, swatch

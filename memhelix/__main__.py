@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import json
+import sys
 from pathlib import Path
 
 from .fixtures import document, swatch
@@ -97,6 +97,7 @@ def main():
     parser = argparse.ArgumentParser(prog="memhelix", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("demo", help="replay generated inputs").add_argument("--db", default=":memory:")
+    sub.add_parser("preview", help="save an offline walkthrough of the demo").add_argument("path")
     for name in ("serve", "stdio", "inspect", "audit", "revisions", "ask", "install", "rollback"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--db", required=True)
@@ -114,7 +115,11 @@ def main():
         elif name == "rollback":
             cmd.add_argument("revision", type=int)
     args = parser.parse_args()
-    if args.command == "demo":
+    if args.command == "preview":
+        from .preview import walkthrough
+
+        value = walkthrough(args.path)
+    elif args.command == "demo":
         value = demo(args.db)
     else:
         if args.command not in ("serve", "stdio") and not Path(args.db).is_file():

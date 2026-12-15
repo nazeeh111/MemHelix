@@ -1,0 +1,63 @@
+{
+  "cost": {
+    "cpu_s": 0.6280420000000001,
+    "peak_rss_bytes": 62275584,
+    "wall_s": 23.3426126659906
+  },
+  "groups": [
+    {
+      "calls": 32,
+      "conservation": 1.1102230246251565e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 4.811497508361295e-06
+    },
+    {
+      "calls": 32,
+      "conservation": 2.220446049250313e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 4.4472464113543e-06
+    },
+    {
+      "calls": 32,
+      "conservation": 2.220446049250313e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 0.0
+    },
+    {
+      "calls": 32,
+      "conservation": 2.220446049250313e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 9.63897906403055e-06
+    },
+    {
+      "calls": 32,
+      "conservation": 1.1102230246251565e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 2.3236125906156424e-05
+    },
+    {
+      "calls": 32,
+      "conservation": 2.220446049250313e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 8.549021970997994e-07
+    },
+    {
+      "calls": 32,
+      "conservation": 1.1102230246251565e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 6.203070899379881e-06
+    },
+    {
+      "calls": 32,
+      "conservation": 2.220446049250313e-16,
+      "max_e2_e3": 0.0,
+      "max_e3_e4": 4.738709706952893e-05
+    }
+  ],
+  "operations": {
+    "ADD": 880
+  },
+  "seed": 11,
+  "source": "gallery training episodes",
+  "start": "E0"
+}

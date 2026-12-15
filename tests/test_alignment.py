@@ -12,7 +12,7 @@ from memhelix.store import Memory
 from research.contract import accept
 from research.learn import Rewards
 from research.metrics import build, evaluate_probe
-from research.population import History, Probe, Session, episodes, gallery, generated
+from research.population import History, Session, episodes, gallery, generated
 
 
 class Alignment(unittest.TestCase):
