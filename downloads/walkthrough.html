@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemHelix · Revision inspector</title>
+<style>
+:root{--ink:#182724;--soft:#536360;--hair:#dce3e0;--accent:#00695d;--tint:#e7f4f0;--paper:#f5f7f6;
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,input{background:white;border:1px solid #c7d2ce;border-radius:6px;padding:8px 12px}
+button:hover{background:var(--tint)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;padding:16px max(24px,calc((100% - 1248px)/2));background:white;border-bottom:1px solid var(--hair)}
+header svg{color:var(--accent);width:28px;height:28px}
+strong{font-weight:600}
+header strong{font-size:19px;letter-spacing:-.5px}
+header small{border-left:1px solid var(--hair);padding-left:16px}
+header button{margin-left:auto;font-size:14px}
+main{width:min(1248px,100% - 48px);margin:32px auto 64px}
+h1{font-size:28px;font-weight:500;letter-spacing:-.6px}
+h2{font-size:18px;font-weight:500}
+h3{font-size:15px;font-weight:500;margin-top:20px}
+small,dt,.meta{color:var(--soft);font-size:13px}
+code,.mono,time{font:13px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.heading{margin-bottom:20px}
+#trail{display:flex;overflow-x:auto;gap:8px;padding:4px 2px 8px}
+.rev{border-color:var(--hair);text-align:left;min-width:152px;flex:1 0 auto;position:relative;padding:12px 16px}
+.rev[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.rev[aria-pressed=true] small{color:#cddbd6}
+.rev small,.rev span{display:block}
+.rev span{text-transform:capitalize;margin-top:4px}
+#revinfo{font-size:14px;min-height:40px;padding:8px 0 12px;color:var(--soft);overflow-wrap:anywhere}
+#revinfo strong{color:var(--ink)}
+form{display:flex;align-items:stretch;gap:8px;margin:12px 0}
+input{flex:1;min-width:0;padding:12px 16px}
+.primary{background:var(--accent);color:white;border-color:var(--accent);padding:8px 24px}
+.primary:hover{background:#004f46}
+#response:not(:empty){padding:12px 0 16px}
+#response b{font-weight:500;font-size:20px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(280px,32%) minmax(0,1fr);border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:#fff;margin-top:20px}
+aside{border-right:1px solid var(--hair);background:#fbfcfb}
+aside .row{padding:20px;border-bottom:1px solid var(--hair)}
+#records{max-height:660px;overflow:auto;padding:8px}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;text-align:left;border:0;background:transparent;width:100%;padding:12px;margin-bottom:4px}
+.item div{overflow:hidden}
+.item strong,.item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item strong{font-weight:500}
+.item[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+.item time{border-left:2px solid var(--hair);padding:4px 0 4px 8px;color:var(--soft)}
+.item[aria-pressed=true] time{border-color:var(--accent)}
+article{padding:24px;overflow-wrap:anywhere;min-width:0}
+blockquote{margin:20px 0 16px;border-left:3px solid var(--accent);padding:4px 16px;font:20px/1.55 Georgia,serif;white-space:pre-wrap;max-height:320px;overflow:auto}
+figure img{max-width:100%;max-height:208px;border-radius:4px;display:block}
+figcaption{margin-top:8px;color:var(--soft);font-size:13px}
+dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;margin:24px 0 0;padding-top:20px;border-top:1px solid var(--hair)}
+dd{font-size:14px}
+dt{align-self:baseline}
+mark{display:inline-block;background:var(--paper);padding:2px 6px;border-radius:4px;margin:0 4px 4px 0;color:inherit}
+mark.match{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px #93bdb3}
+a{color:var(--accent)}
+#error{color:#8b3a23}
+.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+#summary{font-variant-numeric:tabular-nums}
+#trials{margin:0 0 20px;border:1px solid var(--hair);background:white;border-radius:8px;padding:0 16px}
+summary{cursor:pointer;padding:11px 0}
+#trial-label{font-size:14px;color:var(--accent);font-weight:500}
+#trials p{margin-bottom:8px}
+.trial{border-top:1px solid var(--hair);font-size:14px;padding-left:12px;overflow-wrap:anywhere}
+.trial-grid{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px;width:calc(100% - 24px);vertical-align:top}
+.trial-grid strong{min-width:9em;text-transform:capitalize}
+.kept{color:var(--accent);font-weight:600}
+dd input[type=file]{width:100%;display:block;background:var(--paper);font-size:13px;padding:6px;margin-bottom:6px}
+@media(max-width:740px){
+ main{width:calc(100% - 32px);margin-top:20px}
+ header{gap:8px;padding:12px 16px}header small{display:none}
+ h1{font-size:24px}.layout{display:block}aside{border-right:0;border-bottom:1px solid var(--hair)}
+ #records{max-height:212px}.item{padding:8px 12px}
+ article{padding:16px}dl{grid-template-columns:96px minmax(0,1fr);gap:8px}
+ form{display:grid;grid-template-columns:1fr auto}#query,input{grid-column:1/-1;width:100%}
+ .rev{min-width:136px}.primary{padding:8px 16px}
+}
+</style>
+<header>
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h6l10 16h6M3 22h6L19 6h6"/><circle cx="14" cy="14" r="4" fill="white"/><path d="M3 14h5m12 0h5"/></svg>
+<strong>MemHelix</strong><small>Recorded demo · generated evidence</small><button id="refresh">Refresh</button>
+</header>
+<main>
+<div class="heading"><h1>Recorded migration</h1><span id="summary" class="meta"></span></div>
+<nav id="trail" aria-label="Inspect revision"></nav>
+<div id="revinfo" aria-live="polite"></div>
+<details id="trials" hidden>
+<summary id="trial-label"></summary>
+<p class="meta">Each row compares supported answers and actions before and after one edit. Development users differ by round. A tie keeps the prior policy.</p>
+<div id="trial-rows"></div>
+</details>
+<form id="search"><input id="query" required maxlength="1024" placeholder="Ask a question about stored evidence" aria-label="Question">
+<select id="reader" aria-label="Answer model"><option value="linear">Linear reader</option><option value="quadratic">Quadratic reader</option></select><button class="primary">Trace answer</button></form>
+<p id="error" role="alert"></p>
+<div id="response" aria-live="polite"></div>
+<div class="layout">
+<aside><div class="row"><h2>Current evidence</h2><button id="reset" class="link">Show all</button></div><div id="records"></div></aside>
+<article id="detail" aria-label="Source detail"></article>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function node(tag,txt,style){
+  const n=document.createElement(tag);
+  if(txt!==undefined)n.textContent=txt;
+  if(style)n.className=style;
+  return n;
+}
+let items=[], selected, hits=[], epoch=0, ready=false, training;
+const recorded = {"list":[{"id":"79887d4cb3ea41bd99e349e96c1dc00a","kind":"image","at":1,"title":"Orchid","updated":0,"plan":"detail","raw_available":1},{"id":"39d29b84ac0e493b952dc15fe7515757","kind":"document","at":1,"title":"Orchid invoice","updated":0,"plan":"detail","raw_available":1},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","kind":"chat","at":2,"title":"Rehearsal","updated":0,"plan":"detail","raw_available":1},{"id":"1fbc5e51b5e149b19826883ce55b06e7","kind":"task","at":3,"title":"Courier request","updated":0,"plan":"detail","raw_available":1},{"id":"399551121efb4db78e7a41274df48087","kind":"outcome","at":6,"title":"Delivery confirmation","updated":0,"plan":"detail","raw_available":1},{"id":"e14b75380cba4f70b995b8773e248c61","kind":"chat","at":7,"title":"Orchid meeting","updated":1,"plan":"detail","raw_available":1}],"revisions":[{"space":"default","rev":1,"base":0,"model":"833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf","mode":"initial","at":0,"stats":{},"recipe":{"concepts":false,"facets":false,"recency":false,"precision":false,"replay":false,"contrast":false},"rule":"learned"},{"space":"default","rev":2,"base":1,"model":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","mode":"selective","at":5,"stats":{"scanned":7,"reused":1,"rewritten":6,"excluded":0,"decoded_bytes":0,"plan_ns":1753417},"recipe":{"concepts":true,"facets":false,"recency":false,"precision":false,"replay":false,"contrast":false},"rule":"learned"},{"space":"default","rev":3,"base":2,"model":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","mode":"rebuild","at":8,"stats":{"scanned":6,"reused":0,"rewritten":6,"excluded":0,"decoded_bytes":2325,"plan_ns":5509458},"recipe":{"concepts":true,"facets":false,"recency":false,"precision":false,"replay":false,"contrast":false},"rule":"learned"},{"space":"default","rev":4,"base":1,"model":"833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf","mode":"rollback","at":8,"stats":{"scanned":6,"reused":1,"rewritten":5,"excluded":0,"decoded_bytes":0,"plan_ns":395455750},"recipe":{"concepts":false,"facets":false,"recency":false,"precision":false,"replay":false,"contrast":false},"rule":"learned"},{"space":"default","rev":5,"base":4,"model":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","mode":"selective","at":8,"stats":{"scanned":6,"reused":1,"rewritten":5,"excluded":0,"decoded_bytes":0,"plan_ns":3478459},"recipe":{"concepts":true,"facets":false,"recency":false,"precision":false,"replay":false,"contrast":false},"rule":"learned"}],"storage":{"sources":6,"raw_bytes":2325,"evidence_bytes":617,"postings":38,"posting_payload_bytes":1413,"model_bytes":30644,"database_bytes":126976},"trials":{"deployed":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","seed":11,"starter":"833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf","trials":[{"accepted":true,"after":{"answer_accuracy":0.9285714285714286,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9565217391304348},"before":{"answer_accuracy":0.5982142857142857,"hit3":0.8618421052631579,"success":0.9166666666666666,"unsupported_rate":0.14549689858713774,"utility":0.7228260869565217},"candidate":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","development_users":8,"edit":"concepts","expectation":"Group equivalent terms when relevant evidence has little literal overlap.","head_before_masking":{"concepts":0.7995595819552771,"contrast":0.007794167831454779,"facets":0.17644584762905752,"precision":0.008929872717351886,"recency":0.0037262091037310796,"replay":0.0035443207631273717},"parent":"833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf","reason":"Promoted","recipe":{"concepts":true,"contrast":false,"facets":false,"precision":false,"recency":false,"replay":false},"rl_updates":10,"rollouts":320,"round":1,"safe":true,"training_diagnosis":{"abstained":0.4938267920804685,"abstention_rate":0.4076086956521739,"action":0.08948266806722688,"extraction":0.0,"failure_rate":0.29891304347826086,"false_recall":0.0,"image":0.24962996562261267,"installed_concepts":0.0,"installed_contrast":0.0,"installed_facets":0.0,"installed_precision":0.0,"installed_recency":0.0,"installed_replay":0.0,"low_overlap":0.0,"old":0.4849797873694932,"retrieval":0.3658983479755539,"short_plan":0.0,"wrong_source":0.1402748599439776}},{"accepted":false,"after":{"answer_accuracy":0.90625,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9429347826086957},"before":{"answer_accuracy":0.90625,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9429347826086957},"candidate":"bd024f00ddeb25235f600b0ee79e6e86b70250fb47cb129215f75f3901725cec","development_users":8,"edit":"precision","expectation":"Discount lone matches and records with many unrelated keys.","head_before_masking":{"concepts":0.1962892034742815,"contrast":0.008183400692094916,"facets":0.2564459408855672,"precision":0.3351932749770521,"recency":0.19941248651291402,"replay":0.004475693458090139},"parent":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","reason":"Rejected on tie","recipe":{"concepts":true,"contrast":false,"facets":false,"precision":true,"recency":false,"replay":false},"rl_updates":10,"rollouts":320,"round":2,"safe":true,"training_diagnosis":{"abstained":1.0,"abstention_rate":0.26358695652173914,"action":0.0,"extraction":0.0,"failure_rate":0.08967391304347827,"false_recall":0.0,"image":0.0,"installed_concepts":1.0,"installed_contrast":0.0,"installed_facets":0.0,"installed_precision":0.0,"installed_recency":0.0,"installed_replay":0.0,"low_overlap":0.0,"old":0.41041666666666665,"retrieval":0.0,"short_plan":0.0,"wrong_source":0.0}},{"accepted":false,"after":{"answer_accuracy":0.875,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9239130434782609},"before":{"answer_accuracy":0.875,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9239130434782609},"candidate":"5cc510b27dcd26cd20088efeefbba9a989528b350e9a0983e0445fe3980b2e3f","development_users":8,"edit":"facets","expectation":"Expose media type, task state and source tails that a short pointer can lose.","head_before_masking":{"concepts":0.1962892034742815,"contrast":0.008183400692094916,"facets":0.2564459408855672,"precision":0.3351932749770521,"recency":0.19941248651291402,"replay":0.004475693458090139},"parent":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","reason":"Rejected on tie","recipe":{"concepts":true,"contrast":false,"facets":true,"precision":false,"recency":false,"replay":false},"rl_updates":10,"rollouts":320,"round":3,"safe":true,"training_diagnosis":{"abstained":1.0,"abstention_rate":0.26358695652173914,"action":0.0,"extraction":0.0,"failure_rate":0.08967391304347827,"false_recall":0.0,"image":0.0,"installed_concepts":1.0,"installed_contrast":0.0,"installed_facets":0.0,"installed_precision":0.0,"installed_recency":0.0,"installed_replay":0.0,"low_overlap":0.0,"old":0.41041666666666665,"retrieval":0.0,"short_plan":0.0,"wrong_source":0.0}},{"accepted":false,"after":{"answer_accuracy":0.8839285714285714,"hit3":1.0,"success":1.0,"unsupported_rate":0.0035714285714285713,"utility":0.9293478260869565},"before":{"answer_accuracy":0.8883928571428572,"hit3":1.0,"success":1.0,"unsupported_rate":0.0,"utility":0.9320652173913043},"candidate":"5d11781050d5e67cb7f73bbcea55c72b26b64df27697a4aeae592d77aebfa9f4","development_users":8,"edit":"recency","expectation":"Move later matching observations ahead of older distractors.","head_before_masking":{"concepts":0.1962892034742815,"contrast":0.008183400692094916,"facets":0.2564459408855672,"precision":0.3351932749770521,"recency":0.19941248651291402,"replay":0.004475693458090139},"parent":"67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97","reason":"Rejected on lower utility","recipe":{"concepts":true,"contrast":false,"facets":false,"precision":false,"recency":true,"replay":false},"rl_updates":10,"rollouts":320,"round":4,"safe":true,"training_diagnosis":{"abstained":1.0,"abstention_rate":0.26358695652173914,"action":0.0,"extraction":0.0,"failure_rate":0.08967391304347827,"false_recall":0.0,"image":0.0,"installed_concepts":1.0,"installed_contrast":0.0,"installed_facets":0.0,"installed_precision":0.0,"installed_recency":0.0,"installed_replay":0.0,"low_overlap":0.0,"old":0.41041666666666665,"retrieval":0.0,"short_plan":0.0,"wrong_source":0.0}}]},"receipt":{"1fbc5e51b5e149b19826883ce55b06e7":{"task":"1fbc5e51b5e149b19826883ce55b06e7","clock":8,"revision":5,"state":"received","action":{"operation":"select","value":"North-19"},"answer":"Orchid courier confirmed outcome = North-19","citation":{"id":"399551121efb4db78e7a41274df48087","kind":"outcome","title":"Delivery confirmation","available":6,"updated":false,"text":"Orchid courier confirmed outcome = North-19","media":"text/plain","sha256":"e2e99a5aeaff57a93d9db5706a09ef41987c5e256ecd94f924960f02e0c0468b","locator":{"method":"utf8","bytes":[0,43]},"parents":["1fbc5e51b5e149b19826883ce55b06e7"],"raw_available":true,"body_b64":null,"plan":"detail","keys":["19","@1","@5","confirmation","confirmed","courier","delivery","north","orchid","outcome"],"materialized_at_revision":5,"revision":5},"source":"399551121efb4db78e7a41274df48087","evidence":["399551121efb4db78e7a41274df48087"]}},"inspect":{"79887d4cb3ea41bd99e349e96c1dc00a":{"id":"79887d4cb3ea41bd99e349e96c1dc00a","kind":"image","title":"Orchid","available":1,"updated":false,"text":"Orchid image dominant color = teal","media":"image/png","sha256":"fc2fbb8808bf0138c335646b6c122f21050592641bd539f3aa8e936021f9f8c7","locator":{"method":"palette-v1","rgb":[27,151,155],"share":0.5836805555555555,"size":[320,200],"label_from_client":"Orchid"},"parents":[],"raw_available":true,"body_b64":"iVBORw0KGgoAAAANSUhEUgAAAUAAAADICAIAAAAWZq/8AAAF1klEQVR4nO3ce6zXdR3H8Q94DiKlwgF10aLJCvWAg0NTIfkjxa1m8IfTTVSmU7wcZzZbh/OPriZ16h8rHDpX2VoqcZyjOXQkDu84vEwc5XVe0oq10g4svGycczgNf+s3Nurn78LJ88LH4y9+79/38uFsz32+v3PgjNu9c0cBMo3/pBcANE/AEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEKytlZNP7N948FYCn1KvLDu76XPHNfffCaULYyHjZh6h1QsHXXNZNRywemGUNBFXYwGrF0ZVo4n5LjQEayBg2y/8HzQUmh0YggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYggkYPh0Bv7Ls7NFcCdBwaHZgCNZYwDZhGFWNJtbwDqxhGCVNxNXMI7SG4aBrLqtxu3fuaPqWJ/ZvbPpcoPUdsaWAgU+W70JDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDMAFDsLYmzulcfOHck740Usr7H3x4w7cvPW1eZ2VSefesRaesWLa0/knt65x05gVds2f9ds2NleHcb1y8/YE7Sin9GzavvXfTZyYdMemIiX0rr/zcsdOqC9v/9Oqad7/3QU/fmoFduzsmH3nT9dce+dlJ9UxKKf967/0f3PzrTY8//YdNd7bwdYYxE3B7e9u6W1aVUl5948/XrVr9+9/8tDo58Jh6JjWuM2FC+9Dw8FPPv7iga3Z1uOXZ7fdt3nLPbX0TD5/w6FPP9/Tduvbm7//XW1Tdesf6U+d2rli29Pb+Dbfd+bveq5fXMymlXN7742+e+dUHn3imiS8UjOlH6Fkzv/D3dwZaX0Tt63xnxfmrf3X3/pNfrtvQc9WFEw+fUEr52oKuL37+uKGh4dq3eGTrtiVnnV5KWbJ40cNbt9U52Vf+D3suOc8vA+NQDPiJZ7Yv/MrJrS+i9nUqb23d9kJ18tqf/jJ71vHVlz/q7W5rO6z2Ld4d2HVMx5RSyrFTp7w7sKvOSSnlmI7Jrf8FYQw9Qg8ODl3wre8NDg+/+faOTXetrk4q767sXj5/zqz9J3293TNnTP9fx9S+TuXP1604/2e39y+cP6fycnh4b42FHXg6HKpa+gz887X3rt/4SPfyc1r8DFzjOhULumYfNn781uf+WHl5/IzpL7321rzOL5dSRkZGVvbdctMN19b+DDytY/I7AzuPm9bxj3/unPbRplrPBA7lR+hFp8zd/tLrrS+inuvs24T/80l4+Tlf/8kv1u0ZHCyl3P/Qk3sGhz72FmcsnH//5ic/On7LGQvn1zmBQ3AHrpo5Y/rLb7y9d+/I/s+uXXNO6O2+6MCDaxxTz3VOndfZ3t6+Z8++aJcsPv2tv/5t6WW9UycfNXXK0au+e8XH3uKai8/t6VvzwGNPV35EVOcExji/EwuC+ZdYEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAUHL9GxWT4/ay6GGAAAAAAElFTkSuQmCC","plan":"detail","keys":["@0","@6","color","dominant","image","orchid","teal"],"materialized_at_revision":5,"revision":5},"39d29b84ac0e493b952dc15fe7515757":{"id":"39d29b84ac0e493b952dc15fe7515757","kind":"document","title":"Orchid invoice","available":1,"updated":false,"text":"Orchid invoice code = Cobalt-73","media":"application/pdf","sha256":"163b4a4329918d536670b2b09018f5a751d7174847266accda0d91060516ff34","locator":{"method":"pdf-text","pages":[{"page":1,"start":0,"end":31}]},"parents":[],"raw_available":true,"body_b64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNzIgPj4Kc3RyZWFtCkJUIC9GMSAxMyBUZiA1MiA3MjQgVGQgMjMgVEwKKE9yY2hpZCBpbnZvaWNlIGNvZGUgPSBDb2JhbHQtNzMpIFRqIFQqCkVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MzIKJSVFT0YK","plan":"detail","keys":["73","@10","@7","cobalt","code","invoice","orchid"],"materialized_at_revision":5,"revision":5},"70a50ae2ce23486e8d9c19cfbd052f5c":{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","kind":"chat","title":"Rehearsal","available":2,"updated":false,"text":"Orchid rehearsal = Tuesday","media":"text/plain","sha256":"d8b976b399f684b3b7bbb42e1a919e77d0b367d37ec344acfcddf532c0be24f9","locator":{"method":"utf8","bytes":[0,26]},"parents":[],"raw_available":true,"body_b64":"T3JjaGlkIHJlaGVhcnNhbCA9IFR1ZXNkYXk=","plan":"detail","keys":["orchid","rehearsal","tuesday"],"materialized_at_revision":3,"revision":5},"1fbc5e51b5e149b19826883ce55b06e7":{"id":"1fbc5e51b5e149b19826883ce55b06e7","kind":"task","title":"Courier request","available":3,"updated":false,"text":"Orchid courier request = Wren","media":"text/plain","sha256":"b8789f38bfdd0dab01a2df341eafe3189a0b09840a61f1fccda441f669cf6d4b","locator":{"method":"utf8","bytes":[0,29]},"parents":[],"raw_available":true,"body_b64":"T3JjaGlkIGNvdXJpZXIgcmVxdWVzdCA9IFdyZW4=","plan":"detail","keys":["@1","@8","courier","orchid","request","wren"],"materialized_at_revision":5,"revision":5},"399551121efb4db78e7a41274df48087":{"id":"399551121efb4db78e7a41274df48087","kind":"outcome","title":"Delivery confirmation","available":6,"updated":false,"text":"Orchid courier confirmed outcome = North-19","media":"text/plain","sha256":"e2e99a5aeaff57a93d9db5706a09ef41987c5e256ecd94f924960f02e0c0468b","locator":{"method":"utf8","bytes":[0,43]},"parents":["1fbc5e51b5e149b19826883ce55b06e7"],"raw_available":true,"body_b64":"T3JjaGlkIGNvdXJpZXIgY29uZmlybWVkIG91dGNvbWUgPSBOb3J0aC0xOQ==","plan":"detail","keys":["19","@1","@5","confirmation","confirmed","courier","delivery","north","orchid","outcome"],"materialized_at_revision":5,"revision":5},"e14b75380cba4f70b995b8773e248c61":{"id":"e14b75380cba4f70b995b8773e248c61","kind":"chat","title":"Orchid meeting","available":7,"updated":true,"text":"user: Orchid meeting room = Indigo","media":"application/json","sha256":"be20426dd82e39653ddcbc1c90284557ba4f05cdd6d0d202a071170bf76c5d6d","locator":{"method":"chat-json","turns":[0]},"parents":[],"raw_available":true,"body_b64":"W3sicm9sZSI6ICJ1c2VyIiwgImNvbnRlbnQiOiAiT3JjaGlkIG1lZXRpbmcgcm9vbSA9IEluZGlnbyJ9XQ==","plan":"detail","keys":["@3","indigo","meeting","orchid","room"],"materialized_at_revision":5,"revision":5}},"ask":{"linear":{"Orchid meeting room?":{"answer":"Indigo","source":"e14b75380cba4f70b995b8773e248c61","evidence":["e14b75380cba4f70b995b8773e248c61","70a50ae2ce23486e8d9c19cfbd052f5c","1fbc5e51b5e149b19826883ce55b06e7"],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[{"id":"e14b75380cba4f70b995b8773e248c61","score":2.9218411360948715,"plan":"detail","matched":["@3","meeting","orchid","room"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":0.7507507935748575,"plan":"detail","matched":["orchid"]}],"citation":{"id":"e14b75380cba4f70b995b8773e248c61","kind":"chat","title":"Orchid meeting","available":7,"updated":true,"text":"user: Orchid meeting room = Indigo","media":"application/json","sha256":"be20426dd82e39653ddcbc1c90284557ba4f05cdd6d0d202a071170bf76c5d6d","locator":{"method":"chat-json","turns":[0]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@3","indigo","meeting","orchid","room"],"materialized_at_revision":5,"revision":5}},"Orchid image color?":{"answer":"teal","source":"79887d4cb3ea41bd99e349e96c1dc00a","evidence":["79887d4cb3ea41bd99e349e96c1dc00a","70a50ae2ce23486e8d9c19cfbd052f5c","e14b75380cba4f70b995b8773e248c61"],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[{"id":"79887d4cb3ea41bd99e349e96c1dc00a","score":3.3400206836447546,"plan":"detail","matched":["@0","@6","color","image","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"e14b75380cba4f70b995b8773e248c61","score":0.7729738455277437,"plan":"detail","matched":["orchid"]}],"citation":{"id":"79887d4cb3ea41bd99e349e96c1dc00a","kind":"image","title":"Orchid","available":1,"updated":false,"text":"Orchid image dominant color = teal","media":"image/png","sha256":"fc2fbb8808bf0138c335646b6c122f21050592641bd539f3aa8e936021f9f8c7","locator":{"method":"palette-v1","rgb":[27,151,155],"share":0.5836805555555555,"size":[320,200],"label_from_client":"Orchid"},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@0","@6","color","dominant","image","orchid","teal"],"materialized_at_revision":5,"revision":5}},"Orchid invoice code?":{"answer":"Cobalt-73","source":"39d29b84ac0e493b952dc15fe7515757","evidence":["39d29b84ac0e493b952dc15fe7515757","70a50ae2ce23486e8d9c19cfbd052f5c","e14b75380cba4f70b995b8773e248c61"],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[{"id":"39d29b84ac0e493b952dc15fe7515757","score":3.3400206836447546,"plan":"detail","matched":["@10","@7","code","invoice","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"e14b75380cba4f70b995b8773e248c61","score":0.7729738455277437,"plan":"detail","matched":["orchid"]}],"citation":{"id":"39d29b84ac0e493b952dc15fe7515757","kind":"document","title":"Orchid invoice","available":1,"updated":false,"text":"Orchid invoice code = Cobalt-73","media":"application/pdf","sha256":"163b4a4329918d536670b2b09018f5a751d7174847266accda0d91060516ff34","locator":{"method":"pdf-text","pages":[{"page":1,"start":0,"end":31}]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["73","@10","@7","cobalt","code","invoice","orchid"],"materialized_at_revision":5,"revision":5}},"Orchid courier request?":{"answer":"Wren","source":"1fbc5e51b5e149b19826883ce55b06e7","evidence":["1fbc5e51b5e149b19826883ce55b06e7","399551121efb4db78e7a41274df48087","70a50ae2ce23486e8d9c19cfbd052f5c"],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":3.4234236187013507,"plan":"detail","matched":["@1","@8","courier","orchid","request"]},{"id":"399551121efb4db78e7a41274df48087","score":1.9232900991546438,"plan":"detail","matched":["@1","courier","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]}],"citation":{"id":"1fbc5e51b5e149b19826883ce55b06e7","kind":"task","title":"Courier request","available":3,"updated":false,"text":"Orchid courier request = Wren","media":"text/plain","sha256":"b8789f38bfdd0dab01a2df341eafe3189a0b09840a61f1fccda441f669cf6d4b","locator":{"method":"utf8","bytes":[0,29]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@1","@8","courier","orchid","request","wren"],"materialized_at_revision":5,"revision":5}},"Orchid courier outcome?":{"answer":"North-19","source":"399551121efb4db78e7a41274df48087","evidence":["399551121efb4db78e7a41274df48087","1fbc5e51b5e149b19826883ce55b06e7","70a50ae2ce23486e8d9c19cfbd052f5c"],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[{"id":"399551121efb4db78e7a41274df48087","score":3.154749227390351,"plan":"detail","matched":["@1","@5","courier","orchid","outcome"]},{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":2.0870872061381043,"plan":"detail","matched":["@1","courier","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]}],"citation":{"id":"399551121efb4db78e7a41274df48087","kind":"outcome","title":"Delivery confirmation","available":6,"updated":false,"text":"Orchid courier confirmed outcome = North-19","media":"text/plain","sha256":"e2e99a5aeaff57a93d9db5706a09ef41987c5e256ecd94f924960f02e0c0468b","locator":{"method":"utf8","bytes":[0,43]},"parents":["1fbc5e51b5e149b19826883ce55b06e7"],"raw_available":true,"body_b64":null,"plan":"detail","keys":["19","@1","@5","confirmation","confirmed","courier","delivery","north","orchid","outcome"],"materialized_at_revision":5,"revision":5}},"Harbor reimbursement?":{"answer":null,"source":null,"evidence":[],"action":null,"revision":5,"clock":8,"reader":"linear","hits":[],"citation":null}},"quadratic":{"Orchid meeting room?":{"answer":"Indigo","source":"e14b75380cba4f70b995b8773e248c61","evidence":["e14b75380cba4f70b995b8773e248c61","70a50ae2ce23486e8d9c19cfbd052f5c","1fbc5e51b5e149b19826883ce55b06e7"],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[{"id":"e14b75380cba4f70b995b8773e248c61","score":2.9218411360948715,"plan":"detail","matched":["@3","meeting","orchid","room"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":0.7507507935748575,"plan":"detail","matched":["orchid"]}],"citation":{"id":"e14b75380cba4f70b995b8773e248c61","kind":"chat","title":"Orchid meeting","available":7,"updated":true,"text":"user: Orchid meeting room = Indigo","media":"application/json","sha256":"be20426dd82e39653ddcbc1c90284557ba4f05cdd6d0d202a071170bf76c5d6d","locator":{"method":"chat-json","turns":[0]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@3","indigo","meeting","orchid","room"],"materialized_at_revision":5,"revision":5}},"Orchid image color?":{"answer":"teal","source":"79887d4cb3ea41bd99e349e96c1dc00a","evidence":["79887d4cb3ea41bd99e349e96c1dc00a","70a50ae2ce23486e8d9c19cfbd052f5c","e14b75380cba4f70b995b8773e248c61"],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[{"id":"79887d4cb3ea41bd99e349e96c1dc00a","score":3.3400206836447546,"plan":"detail","matched":["@0","@6","color","image","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"e14b75380cba4f70b995b8773e248c61","score":0.7729738455277437,"plan":"detail","matched":["orchid"]}],"citation":{"id":"79887d4cb3ea41bd99e349e96c1dc00a","kind":"image","title":"Orchid","available":1,"updated":false,"text":"Orchid image dominant color = teal","media":"image/png","sha256":"fc2fbb8808bf0138c335646b6c122f21050592641bd539f3aa8e936021f9f8c7","locator":{"method":"palette-v1","rgb":[27,151,155],"share":0.5836805555555555,"size":[320,200],"label_from_client":"Orchid"},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@0","@6","color","dominant","image","orchid","teal"],"materialized_at_revision":5,"revision":5}},"Orchid invoice code?":{"answer":"Cobalt-73","source":"39d29b84ac0e493b952dc15fe7515757","evidence":["39d29b84ac0e493b952dc15fe7515757","70a50ae2ce23486e8d9c19cfbd052f5c","e14b75380cba4f70b995b8773e248c61"],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[{"id":"39d29b84ac0e493b952dc15fe7515757","score":3.3400206836447546,"plan":"detail","matched":["@10","@7","code","invoice","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]},{"id":"e14b75380cba4f70b995b8773e248c61","score":0.7729738455277437,"plan":"detail","matched":["orchid"]}],"citation":{"id":"39d29b84ac0e493b952dc15fe7515757","kind":"document","title":"Orchid invoice","available":1,"updated":false,"text":"Orchid invoice code = Cobalt-73","media":"application/pdf","sha256":"163b4a4329918d536670b2b09018f5a751d7174847266accda0d91060516ff34","locator":{"method":"pdf-text","pages":[{"page":1,"start":0,"end":31}]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["73","@10","@7","cobalt","code","invoice","orchid"],"materialized_at_revision":5,"revision":5}},"Orchid courier request?":{"answer":"Wren","source":"1fbc5e51b5e149b19826883ce55b06e7","evidence":["1fbc5e51b5e149b19826883ce55b06e7","399551121efb4db78e7a41274df48087","70a50ae2ce23486e8d9c19cfbd052f5c"],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":3.4234236187013507,"plan":"detail","matched":["@1","@8","courier","orchid","request"]},{"id":"399551121efb4db78e7a41274df48087","score":1.9232900991546438,"plan":"detail","matched":["@1","courier","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]}],"citation":{"id":"1fbc5e51b5e149b19826883ce55b06e7","kind":"task","title":"Courier request","available":3,"updated":false,"text":"Orchid courier request = Wren","media":"text/plain","sha256":"b8789f38bfdd0dab01a2df341eafe3189a0b09840a61f1fccda441f669cf6d4b","locator":{"method":"utf8","bytes":[0,29]},"parents":[],"raw_available":true,"body_b64":null,"plan":"detail","keys":["@1","@8","courier","orchid","request","wren"],"materialized_at_revision":5,"revision":5}},"Orchid courier outcome?":{"answer":"North-19","source":"399551121efb4db78e7a41274df48087","evidence":["399551121efb4db78e7a41274df48087","1fbc5e51b5e149b19826883ce55b06e7","70a50ae2ce23486e8d9c19cfbd052f5c"],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[{"id":"399551121efb4db78e7a41274df48087","score":3.154749227390351,"plan":"detail","matched":["@1","@5","courier","orchid","outcome"]},{"id":"1fbc5e51b5e149b19826883ce55b06e7","score":2.0870872061381043,"plan":"detail","matched":["@1","courier","orchid"]},{"id":"70a50ae2ce23486e8d9c19cfbd052f5c","score":0.8388042055587005,"plan":"detail","matched":["orchid"]}],"citation":{"id":"399551121efb4db78e7a41274df48087","kind":"outcome","title":"Delivery confirmation","available":6,"updated":false,"text":"Orchid courier confirmed outcome = North-19","media":"text/plain","sha256":"e2e99a5aeaff57a93d9db5706a09ef41987c5e256ecd94f924960f02e0c0468b","locator":{"method":"utf8","bytes":[0,43]},"parents":["1fbc5e51b5e149b19826883ce55b06e7"],"raw_available":true,"body_b64":null,"plan":"detail","keys":["19","@1","@5","confirmation","confirmed","courier","delivery","north","orchid","outcome"],"materialized_at_revision":5,"revision":5}},"Harbor reimbursement?":{"answer":null,"source":null,"evidence":[],"action":null,"revision":5,"clock":8,"reader":"quadratic","hits":[],"citation":null}}}};
+
+const chooser=node('select');chooser.id='query';chooser.setAttribute('aria-label','Recorded question');
+for(const q of Object.keys(recorded.ask.linear)){
+  const option=node('option',q);option.value=q;chooser.append(option);
+}
+$('query').replaceWith(chooser);chooser.style.flex='1';chooser.style.minWidth='0';
+$('refresh').textContent='Reset view';
+async function api(name,args={}){
+  if(name==='inspect'||name==='receipt')return recorded[name][args.uid];
+  if(name==='ask')return recorded.ask[args.reader][args.question];
+  return recorded[name];
+}
+
+function clearView(){
+  ready=false;items=[];hits=[];training=undefined;
+  $('trials').hidden=true;$('trial-rows').replaceChildren();
+  for(const id of ['records','detail','response','trail','revinfo','summary','error']){
+    $(id).replaceChildren();
+  }
+}
+function fail(e){
+  clearView();
+  $('error').textContent=e.message+' · Refresh to reload current evidence';
+}
+// A refresh supersedes every older response, including errors and partial requests.
+async function run(work){
+  const token=++epoch;
+  try{await work(token)}
+  catch(e){if(token===epoch)fail(e)}
+}
+function selectSource(uid){return run(token=>detail(uid,token))}
+function trialsForRevision(r){
+  const label=$('trial-label'),rows=$('trial-rows'),section=$('trials');
+  rows.replaceChildren();section.open=false;section.hidden=true;
+  if(!training)return;
+  const match=training.trials.find(t=>t.candidate===r.model);
+  const role=r.model===training.deployed?'Selected manager':
+      r.model===training.starter?'Starter manager':
+      match?'Trial '+match.round+' · '+match.reason:'';
+  if(!role)return;
+  section.hidden=false;
+  label.textContent=role+' · Development decisions for seed '+training.seed;
+  const percent=v=>(100*v).toFixed(2)+'%';
+  for(const t of training.trials){
+    const row=node('details',undefined,'trial');
+    const heading=node('summary');
+    const grid=node('span',undefined,'trial-grid');
+    grid.append(node('strong',t.round+' · '+t.edit),node('span',
+      percent(t.before.utility)+' → '+percent(t.after.utility),'mono'),
+      node('span',t.reason,t.accepted?'kept':'meta'));
+    heading.append(grid);
+    const line=t.development_users+' development histories · '+t.rl_updates+' RL updates · '+
+       t.rollouts+' sampled transactions · withdrawal check '+(t.safe?'passed':'failed');
+    const signals='Training failure rate '+percent(t.training_diagnosis.failure_rate)+
+       ' · proposal probability before masking '+percent(t.head_before_masking[t.edit]);
+    row.append(heading,node('p',t.expectation),node('p',signals,'meta'),node('p',line,'meta'),
+      node('p','Parent '+t.parent,'mono'),node('p','Candidate '+t.candidate,'mono'));
+    rows.append(row);
+  }
+}
+function compareFile(expected){
+  const box=node('div'),input=node('input'),result=node('span','Only the SHA-256 digest is compared. Files stay on this device.','meta');
+  input.type='file';input.setAttribute('aria-label','Compare original with stored digest');
+  result.setAttribute('aria-live','polite');
+  let sequence=0;
+  input.onchange=async()=>{
+    const order=++sequence, file=input.files[0];
+    if(!file){result.textContent='No file selected.';return}
+    if(file.size>8388608){result.textContent='Larger than the 8 MiB limit.';return}
+    result.textContent='Checking…';
+    try{
+      const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+      const actual=Array.from(new Uint8Array(bytes),c=>c.toString(16).padStart(2,'0')).join('');
+      if(sequence===order)result.textContent=actual===expected?'Matches the stored SHA-256.':'Different SHA-256.';
+    }catch(e){if(sequence===order)result.textContent='Could not check this file.'}
+  };
+  box.append(input,result);
+  return box;
+}
+function revision(r){
+  trialsForRevision(r);
+  for(const b of $('trail').children)b.setAttribute('aria-pressed',String(+b.dataset.rev===r.rev));
+  const changes=Object.keys(r.recipe).filter(k=>r.recipe[k]);
+  const msg=r.mode==='initial'?'Starting policy':(r.mode==='rollback'?'Restored policy r'+r.base:'From r'+r.base)
+      +' · '+r.stats.reused+' reused · '+r.stats.rewritten+' rewritten · '+r.stats.excluded+' excluded';
+  const code=node('code',r.model.slice(0,12));code.title=r.model;
+  $('revinfo').replaceChildren(node('strong',msg),' · '+(changes.join(', ')||'Literal keys')+' · ',code);
+}
+function list(){
+  const rows=$('records');rows.replaceChildren();
+  if(!items.length)rows.append(node('p','No live sources','meta'));
+  const sorted=hits.length?hits.map(h=>items.find(x=>x.id===h.id)).filter(Boolean):items;
+  for(const s of sorted){
+    const hit=hits.find(h=>h.id===s.id);
+    const b=node('button',undefined,'item');
+    b.dataset.id=s.id;
+    b.setAttribute('aria-pressed',String(s.id===selected));
+    const group=node('div');
+    group.append(node('strong',s.title||s.kind+' · '+s.id.slice(0,8)),
+        node('small',s.kind+' · '+(s.plan||'excluded')+(hit?' · '+hit.score.toFixed(2):'')));
+    b.append(node('time','t'+s.at),group); b.onclick=()=>selectSource(s.id);
+    rows.append(b);
+  }
+}
+async function detail(uid,token){
+  selected=uid;
+  const a=$('detail');a.replaceChildren();list();
+  if(!uid){a.append(node('p',items.length?'No source matched. Select a record to inspect it.':'Use the SDK or API to add a source.'));return}
+  const s=await api('inspect',{uid,raw:true});
+  if(token!==epoch)return;
+  const head=node('div',undefined,'row');
+  head.append(node('h2',s.title||s.kind),node('small',s.kind+' · t'+s.available+(s.updated?' · corrected':'')));
+  a.append(head,node('blockquote',s.text));
+  if(s.kind==='image'&&s.body_b64){
+    const f=node('figure'),img=node('img'); img.alt=s.title||'Source image';
+    img.src='data:'+s.media+';base64,'+s.body_b64;
+    f.append(img,node('figcaption','Most frequent palette color · RGB '+s.locator.rgb.join(', ')+' · '+(s.locator.share*100).toFixed(1)+'% of sample'));
+    a.append(f);
+  }
+  const dl=node('dl');
+  function field(k,v,cls){const d=node('dd',undefined,cls);d.append(v);dl.append(node('dt',k),d)}
+  const match=hits.find(h=>h.id===uid)?.matched||[];
+  const terms=node('div');
+  for(const t of s.keys)terms.append(node('mark',t,match.includes(t)?'match':''));
+  field('Index',s.plan? s.plan+' · written in r'+s.materialized_at_revision+' · active in r'+s.revision:'Excluded from current index');
+  field('Terms',terms,'mono');
+  field('Source ID',s.id,'mono');
+  if(s.kind==='task'){
+    const linked=await api('receipt',{uid});
+    if(token!==epoch)return;
+    const info=node('span',linked.state);
+    for(const id of linked.evidence){
+      const jump=node('button',id.slice(0,12),'link');
+      jump.onclick=()=>{hits=[];selectSource(id)};
+      info.append(' · ',jump);
+    }
+    field('Receipt',info);
+  }
+  if(s.parents.length){
+    const parents=node('div');
+    for(const p of s.parents){
+      const link=node('button',p.slice(0,12),'link');
+      link.onclick=()=>{hits=[];selectSource(p)};
+      parents.append(link,' ');
+    }
+    field('Derived from',parents);
+  }
+  const src=node('span',s.media+' · '+s.locator.method+' · ');
+  if(s.body_b64){
+    const file=node('a','Save original');
+    file.href='data:application/octet-stream;base64,'+s.body_b64;
+    file.download=s.id+({'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg','application/json':'.json'}[s.media]||'.txt');
+    src.append(file);
+  }else src.append('Raw bytes expired');
+  field('Original',src);
+  field('SHA-256',s.sha256,'mono');
+  if(globalThis.crypto?.subtle)field('Compare file',compareFile(s.sha256));
+  field('Locator',JSON.stringify(s.locator),'mono');
+  a.append(dl);
+}
+async function load(token){
+  clearView();
+  const [all,revs,stats,trials]=await Promise.all([
+    api('list'),api('revisions'),api('storage'),api('trials').catch(()=>null)
+  ]);
+  if(token!==epoch)return;
+  items=all;training=trials;ready=true;
+  const latest=revs.at(-1);
+  $('summary').textContent=latest.space+' · '+items.length+' sources · '+stats.postings+' postings · active r'+latest.rev;
+  const trail=$('trail');trail.replaceChildren();
+  for(const r of revs){
+    const b=node('button',undefined,'rev');b.dataset.rev=r.rev;
+    b.append(node('small','r'+r.rev+(r.rev===latest.rev?' · active':'')),node('span',r.mode));
+    b.onclick=()=>revision(r);trail.append(b);
+  }
+  revision(latest);trail.scrollLeft=trail.scrollWidth;
+  await detail(items.find(s=>s.id===selected)?.id||items.find(s=>s.kind==='image')?.id||items[0]?.id,token);
+}
+$('search').onsubmit=e=>{
+  e.preventDefault();
+  if(!ready)return;
+  return run(async token=>{
+    $('error').textContent='';
+    const answer=await api('ask',{question:$('query').value,reader:$('reader').value});
+    if(token!==epoch)return;
+    hits=answer.hits;
+    $('response').replaceChildren(node('b',answer.answer||'No supported answer'),
+      node('span',' · '+hits.length+' retrieved · r'+answer.revision,'meta'));
+    await detail(answer.source||hits[0]?.id,token);
+  });
+};
+$('reset').onclick=()=>{$('query').selectedIndex=0;return run(load)};
+$('refresh').onclick=()=>run(load);
+run(load);
+</script>
+</html>
