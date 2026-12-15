@@ -100,18 +100,32 @@ function node(tag,txt,style){
   if(style)n.className=style;
   return n;
 }
-let items=[], historyRows=[], selected, hits=[], epoch=0;
+let items=[], selected, hits=[], epoch=0, ready=false;
+// Begin live transport
 async function api(name,args={}){
   const r=await fetch('/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
   const d=await r.json();
   if(!r.ok)throw Error(d.error);
   return d.result;
 }
+// End live transport
+function clearView(){
+  ready=false;items=[];hits=[];
+  for(const id of ['records','detail','response','trail','revinfo','summary','error']){
+    $(id).replaceChildren();
+  }
+}
 function fail(e){
-  ++epoch;
-  $('records').replaceChildren();$('detail').replaceChildren();$('response').replaceChildren();
+  clearView();
   $('error').textContent=e.message+' · Refresh to reload current evidence';
 }
+// A refresh supersedes every older response, including errors and partial requests.
+async function run(work){
+  const token=++epoch;
+  try{await work(token)}
+  catch(e){if(token===epoch)fail(e)}
+}
+function selectSource(uid){return run(token=>detail(uid,token))}
 function revision(r){
   for(const b of $('trail').children)b.setAttribute('aria-pressed',String(+b.dataset.rev===r.rev));
   const changes=Object.keys(r.recipe).filter(k=>r.recipe[k]);
@@ -132,12 +146,12 @@ function list(){
     const group=node('div');
     group.append(node('strong',s.title||s.kind+' · '+s.id.slice(0,8)),
         node('small',s.kind+' · '+(s.plan||'excluded')+(hit?' · '+hit.score.toFixed(2):'')));
-    b.append(node('time','t'+s.at),group); b.onclick=()=>detail(s.id).catch(fail);
+    b.append(node('time','t'+s.at),group); b.onclick=()=>selectSource(s.id);
     rows.append(b);
   }
 }
-async function detail(uid){
-  const token=++epoch;selected=uid;
+async function detail(uid,token){
+  selected=uid;
   const a=$('detail');a.replaceChildren();list();
   if(!uid){a.append(node('p',items.length?'No source matched. Select a record to inspect it.':'Use the SDK or API to add a source.'));return}
   const s=await api('inspect',{uid,raw:true});
@@ -165,7 +179,7 @@ async function detail(uid){
     const info=node('span',linked.state);
     for(const id of linked.evidence){
       const jump=node('button',id.slice(0,12),'link');
-      jump.onclick=()=>{hits=[];detail(id).catch(fail)};
+      jump.onclick=()=>{hits=[];selectSource(id)};
       info.append(' · ',jump);
     }
     field('Receipt',info);
@@ -174,7 +188,7 @@ async function detail(uid){
     const parents=node('div');
     for(const p of s.parents){
       const link=node('button',p.slice(0,12),'link');
-      link.onclick=()=>{hits=[];detail(p).catch(fail)};
+      link.onclick=()=>{hits=[];selectSource(p)};
       parents.append(link,' ');
     }
     field('Derived from',parents);
@@ -191,10 +205,11 @@ async function detail(uid){
   field('Locator',JSON.stringify(s.locator),'mono');
   a.append(dl);
 }
-async function load(){
-  $('error').textContent='';hits=[];$('response').replaceChildren();++epoch;
+async function load(token){
+  clearView();
   const [all,revs,stats]=await Promise.all([api('list'),api('revisions'),api('storage')]);
-  items=all;historyRows=revs;
+  if(token!==epoch)return;
+  items=all;ready=true;
   const latest=revs.at(-1);
   $('summary').textContent=latest.space+' · '+items.length+' sources · '+stats.postings+' postings · active r'+latest.rev;
   const trail=$('trail');trail.replaceChildren();
@@ -204,21 +219,23 @@ async function load(){
     b.onclick=()=>revision(r);trail.append(b);
   }
   revision(latest);trail.scrollLeft=trail.scrollWidth;
-  await detail(items.find(s=>s.id===selected)?.id||items.find(s=>s.kind==='image')?.id||items[0]?.id);
+  await detail(items.find(s=>s.id===selected)?.id||items.find(s=>s.kind==='image')?.id||items[0]?.id,token);
 }
-$('search').onsubmit=async e=>{
+$('search').onsubmit=e=>{
   e.preventDefault();
-  try{
+  if(!ready)return;
+  return run(async token=>{
     $('error').textContent='';
     const answer=await api('ask',{question:$('query').value,reader:$('reader').value});
+    if(token!==epoch)return;
     hits=answer.hits;
     $('response').replaceChildren(node('b',answer.answer||'No supported answer'),
       node('span',' · '+hits.length+' retrieved · r'+answer.revision,'meta'));
-    await detail(answer.source||hits[0]?.id);
-  } catch(err){fail(err)}
+    await detail(answer.source||hits[0]?.id,token);
+  });
 };
-$('reset').onclick=()=>{hits=[];$('response').replaceChildren();$('query').value='';load().catch(fail)};
-$('refresh').onclick=()=>load().catch(fail);
-load().catch(fail);
+$('reset').onclick=()=>{$('query').value='';return run(load)};
+$('refresh').onclick=()=>run(load);
+run(load);
 </script>
 </html>

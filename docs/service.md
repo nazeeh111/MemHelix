@@ -4,7 +4,7 @@ Create one `Memory(path, space="default", manager=None)` per logical space. A ne
 
 ## Task results
 
-Use a task ID when choosing an action that depends on a receipt. Ordinary text retrieval may return a related task description before its result arrives. A typed lookup scans only that task’s direct, live outcome children. It reports pending, unavailable, conflict, or received. Only a unique available result with one literal assignment can produce a suggested value. The caller controls whether any action happens.
+Use a task ID when choosing an action that depends on a receipt. Ordinary text retrieval may return a related task description before its result arrives. A typed lookup scans only that task’s direct, live outcome children. It reports pending, unavailable, conflict, or received. Only a unique available result with one literal assignment and one strictly earlier task parent can produce a suggested value. A result shared by several tasks produces a conflict. Inspect the linked IDs or correct the parent links to resolve it. Additional non-task sources can document a receipt. The caller controls whether any action happens.
 
 ```python
 from memhelix import Memory

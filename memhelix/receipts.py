@@ -10,16 +10,19 @@ from .store import Memory
 
 
 def receipt(store: Memory, uid: str):
-    """Resolve only direct outcome children of this task in a single read transaction."""
+    """An actionable receipt must have one unambiguous, strictly earlier task parent."""
     if not isinstance(uid, str):
-        raise ValueError("expected a task ID")
+        raise TypeError("expected a task ID")
     with store._tx():
         task = store._row(uid)
         if task["kind"] != "task":
             raise ValueError("only task IDs can be resolved")
         now, revision = store._state()
         linked = store.db.execute(
-            """SELECT s.id,c.plan FROM parents p JOIN sources s ON p.child=s.id
+            """SELECT s.id,s.at,c.plan,
+                      (SELECT count(*) FROM parents q JOIN sources t ON q.parent=t.id
+                        WHERE q.child=s.id AND t.kind='task') AS tasks
+               FROM parents p JOIN sources s ON p.child=s.id
                LEFT JOIN cards c ON c.id=s.id
                WHERE p.parent=? AND s.space=? AND s.kind='outcome' AND s.at<=?
                ORDER BY s.at,s.rowid""",
@@ -38,7 +41,8 @@ def receipt(store: Memory, uid: str):
         }
         if store._inspect(uid)["plan"] is None or any(r["plan"] is None for r in linked):
             result["state"] = "unavailable"
-        elif len(linked) > 1:
+        elif len(linked) > 1 or any(r["tasks"] != 1 or r["at"] <= task["at"] for r in linked):
+            # Shared outcomes remain inspectable, but do not assign a joint value to each job.
             result["state"] = "conflict"
         elif linked:
             info = store._inspect(linked[0]["id"])

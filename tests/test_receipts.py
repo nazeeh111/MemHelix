@@ -1,8 +1,8 @@
-from io import StringIO
 import json
 import unittest
+from io import StringIO
 
-from memhelix import Memory, Manager
+from memhelix import Manager, Memory
 from memhelix.receipts import receipt, stdio
 
 
@@ -34,8 +34,36 @@ class TaskReceipts(unittest.TestCase):
             with self.assertRaises(KeyError):
                 receipt(db, first)
 
+    def test_joint_result_cannot_select_for_either_task(self):
+        with Memory(":memory:") as db:
+            first = db.put("task", "Sort carnations", at=1)
+            second = db.put("task", "Choose irises", at=2)
+            note = db.put("document", "Florist delivery note", at=2)
+            shared = db.put("outcome", "Flower count = 11", parents=[first, second, note], at=2)
+            for change in (
+                lambda: None,
+                lambda: db.migrate(Manager.load()),
+                lambda: db.rollback(1),
+            ):
+                change()
+                for task in (first, second):
+                    info = receipt(db, task)
+                    self.assertEqual(info["state"], "conflict")
+                    self.assertEqual(info["evidence"], [shared])
+                    self.assertIsNone(info["action"])
+                    self.assertIsNone(info["answer"])
+            corrected = db.correct(shared, "Carnation count = 11", parents=[first, note])
+            self.assertEqual(receipt(db, first)["source"], corrected)
+            self.assertEqual(receipt(db, first)["action"]["value"], "11")
+            self.assertEqual(receipt(db, second)["state"], "pending")
+            db.delete(note)
+            db.rollback(1)
+            self.assertEqual(receipt(db, first)["state"], "pending")
+
     def test_plain_outcome_never_fabricates_a_selector(self):
         with Memory(":memory:") as db:
+            with self.assertRaises(TypeError):
+                receipt(db, None)
             job = db.put("task", "Collect crate")
             uid = db.put("outcome", "Customer unavailable", parents=[job])
             data = StringIO()

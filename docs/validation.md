@@ -10,11 +10,11 @@ The reader isolation test pauses a writer during replacement. A second connectio
 
 ## Live interfaces
 
-`MEMHELIX_TCP_TEST=1 python -m unittest discover -v` enables the live TCP check. CI installs the package and uses a real client. The stream service and an in-process HTTP parser test also run without network access. The packaged walkthrough is static and uses only synthetic inputs. The browser viewer is a read-only client. It does not subscribe to updates, so refresh it after a concurrent change.
+`MEMHELIX_TCP_TEST=1 python -m unittest discover -v` enables the live TCP check. CI installs the package and uses a real client. The stream service and an in-process HTTP parser test also run without network access. The packaged walkthrough is static and uses only synthetic inputs. The browser viewer is a read-only client. It does not subscribe to updates, so refresh it after a concurrent change. Refresh clears the current view and supersedes pending requests, including a delayed error. Run `node --test tests/inspector.test.mjs` with Node 20 or newer and the Python environment active to exercise out-of-order results. A minimal document interface also runs the offline walkthrough against the actual demo output. These are functional checks of the JavaScript controller, without browser layout testing.
 
 ## Interpretation
 
-* No external task action executes. A select value is inert. Check the explicit receipt endpoint before making decisions that depend on completion.
+* No external task action executes. A select value is inert. A receipt with several task parents remains visible as conflicting evidence and issues no selection. Check the explicit receipt endpoint before making decisions that depend on completion.
 * The color test covers generated swatches. The public runs use captioned dialogue. The image extractor has no object recognition and cannot describe arbitrary photographs.
 * All migration results are conditional on the retained evidence ledger. Rebuilding from original bytes alone has less information in the source-expiry condition. Rebuilding from previously extracted observations would remove this asymmetry.
 * The bootstrap pairs entire histories and seeds. The generated families share a vocabulary and templates. Public sample sizes are four and six histories. No policy is selected using these final outcomes.

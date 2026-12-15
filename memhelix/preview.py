@@ -6,8 +6,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from .store import Memory
 from .receipts import receipt
+from .store import Memory
 
 
 def walkthrough(path):
@@ -36,8 +36,8 @@ def walkthrough(path):
                 },
             }
     html = Path(__file__).with_name("inspector.html").read_text()
-    start = html.index("async function api(")
-    end = html.index("function fail(", start)
+    start = html.index("// Begin live transport")
+    end = html.index("// End live transport", start) + len("// End live transport")
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
     script = (
         "const recorded = "
