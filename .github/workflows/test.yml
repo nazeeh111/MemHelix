@@ -34,5 +34,6 @@ jobs:
           memhelix audit --db demo.sqlite
           memhelix-evolve demo --db governed.sqlite
           memhelix-evolve validate --db governed.sqlite
+          memhelix-view preview --output decisions.html
           memhelix trials
           memhelix preview preview.html

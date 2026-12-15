@@ -1,0 +1,156 @@
+import json
+import os
+import queue
+import tempfile
+import threading
+import unittest
+from html.parser import HTMLParser
+from http.server import HTTPServer
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+from memhelix.evolution import Manager
+from memhelix.fixtures import document
+from memhelix.workbench import STEPS, Client, Tour, endpoint, preview
+
+from .test_api import Wire
+
+
+class Structure(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.links = []
+        self.tags = []
+        self.choices = 0
+        self.checked = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append(tag)
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.append(a["id"])
+        if tag == "a":
+            self.links.append(a.get("href", ""))
+        if tag == "input" and a.get("type") == "radio":
+            self.choices += 1
+            if "checked" in a:
+                self.checked.append(a["id"])
+
+
+class Workbench(unittest.TestCase):
+    def request(self, handler, path, body=None, status=200, *, form=False):
+        raw = (urlencode(body) if form else json.dumps(body)).encode() if body is not None else b""
+        mime = "application/x-www-form-urlencoded" if form else "application/json"
+        head = f"{'GET' if body is None else 'POST'} {path} HTTP/1.1\r\nHost: 127.0.0.1:8766\r\nContent-Type: {mime}\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n"
+        wire = Wire(head.encode() + raw)
+        handler(wire, ("127.0.0.1", 1443), SimpleNamespace(server_port=8766))
+        header, response = wire.response.getvalue().split(b"\r\n\r\n", 1)
+        self.assertEqual(int(header.split()[1]), status, response[:150])
+        if status != 303:
+            self.assertIn(b"Cache-Control: no-store", header)
+        return response.decode()
+
+    def test_nine_step_walkthrough(self):
+        with Manager() as m:
+            t = Tour(m)
+            web = endpoint(m, t)
+            for i, (_, name, _, _) in enumerate(STEPS):
+                if i > 0:
+                    self.request(web, "/next", {"stage": i - 1}, 303, form=True)
+                text = self.request(web, "/")
+                self.assertIn(f"<h1>{name}</h1>", text)
+                if i == 1:
+                    self.assertIn("2 possible policies", text)
+                    self.assertIn("hypothetical", text)
+                    self.request(web, "/next", {"stage": 0}, 409, form=True)
+                if i == 2:
+                    self.assertIn("<h2>paid</h2>", text)
+                if i == 3:
+                    self.assertIn("<h2>teal</h2>", text)
+                if i == 7:
+                    self.assertIn("<h2>orange</h2>", text)
+                    self.assertNotIn("Accepted purple", text)
+                if i == 8:
+                    self.assertIn("<h2>lilac</h2>", text)
+                    self.assertNotIn("Accepted blue", text)
+            self.request(web, "/v2/withdraw", {"ids": ["fake"]}, 405)
+            self.assertTrue(m.validate())
+
+    def test_portable_example(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "tour.html"
+            preview(dest)
+            text = dest.read_text()
+            structure = Structure()
+            structure.feed(text)
+            self.assertEqual(structure.choices, len(STEPS))
+            self.assertEqual(structure.checked, ["s1"])
+            self.assertNotIn("script", structure.tags)
+            self.assertNotIn("form", structure.tags)
+            self.assertIn("image/png;base64", text)
+            self.assertEqual(len(set(structure.ids)), len(structure.ids))
+            self.assertGreater(len(structure.links), 40)
+            keys = set(structure.ids)
+            self.assertTrue(all(k.startswith("#") and k[1:] in keys for k in structure.links))
+            with self.assertRaises(FileExistsError):
+                preview(dest)
+
+    def test_edited_source_never_appears_in_rendered_view(self):
+        with Manager() as m:
+            web = endpoint(m)
+
+            def post(op, **args):
+                return json.loads(self.request(web, "/v2/" + op, args))["result"]
+
+            uid = post("add", kind="chat", body="Blue <before>", value="Blue", scope="shade")
+            before = self.request(web, "/inspect", {"text": "color", "scope": "shade"}, form=True)
+            self.assertIn("&lt;before&gt;", before)
+            self.assertIn("<h2>Blue</h2>", before)
+            new = post(
+                "correct", uid=uid, kind="chat", body="Green after", value="Green", scope="shade"
+            )
+            current = self.request(web, "/inspect", {"text": "color", "scope": "shade"}, form=True)
+            self.assertNotIn("Blue", current)
+            self.assertIn("<h2>Green</h2>", current)
+            self.request(web, "/v2/inspect", {"uid": uid}, 404)
+            post("withdraw", ids=[new])
+            post("rebuild")
+            post("rollback", cutoff=0)
+            self.assertNotIn("Green", self.request(web, "/"))
+            self.assertTrue(post("validate"))
+
+    @unittest.skipUnless(os.getenv("MEMHELIX_TCP_TEST") == "1", "enable in network-capable CI")
+    def test_real_http(self):
+        ready = queue.Queue()
+
+        def run():
+            with Manager() as m, HTTPServer(("127.0.0.1", 0), endpoint(m)) as server:
+                ready.put(server)
+                server.serve_forever(poll_interval=0.05)
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        server = ready.get(timeout=10)
+        try:
+            c = Client(server.server_port)
+            source = c.request(
+                "add",
+                kind="document",
+                body=document("Status green"),
+                value="green",
+                media_type="application/pdf",
+                scope="x",
+            )
+            self.assertEqual(c.request("answer", text="status", scope="x")["value"], "green")
+            with urlopen(f"http://127.0.0.1:{server.server_port}/", timeout=5) as response:
+                self.assertIn(source.encode(), response.read())
+            c.request("withdraw", ids=[source])
+            self.assertEqual(c.request("answer", text="status", scope="x")["status"], "decline")
+            self.assertTrue(c.request("validate"))
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+        self.assertFalse(thread.is_alive())

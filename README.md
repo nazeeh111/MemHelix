@@ -12,7 +12,9 @@ This is a research preview for trusted local use. Its small open-weight manager 
 
 A document can change which retrieval rule a manager learns, even when the rule it tested was never shown to the user. The adaptive manager keeps those dependencies. Withdraw an item and it repairs past comparisons before serving again. When feedback is missing, it can still return decisions shared by every possible replay. If they disagree, it can show two explanations that differ in a single judgment.
 
-After installation from this branch, run the generated example in a fresh local workspace.
+Open the [nine-step walkthrough](downloads/decisions.html) after download, or run the live inspector on [localhost](http://127.0.0.1:8766/) with `memhelix-view demo`. The [adaptive SDK and HTTP guide](docs/adaptive.md) explains the feedback contract and the two examples below.
+
+After installation from this branch, run the terminal example in a fresh local workspace.
 
 ```sh
 memhelix-evolve demo --db governed.sqlite

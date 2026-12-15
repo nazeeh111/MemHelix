@@ -19,6 +19,7 @@ Issues = "https://github.com/nazeeh111/MemHelix/issues"
 
 [project.scripts]
 memhelix = "memhelix.__main__:main"
+memhelix-view = "memhelix.workbench:main"
 memhelix-evolve = "memhelix.evolution.__main__:main"
 
 [tool.setuptools]
@@ -26,7 +27,7 @@ packages = ["memhelix", "memhelix.evolution"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-memhelix = ["models/*.json", "inspector.html"]
+memhelix = ["models/*.json", "inspector.html", "workbench.css"]
 "memhelix.evolution" = ["prior.json"]
 
 [tool.ruff]
