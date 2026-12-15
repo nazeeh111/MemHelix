@@ -64,6 +64,16 @@ class Service(unittest.TestCase):
         self.assertIn("error", self.dispatch("/v1/put", {"kind": "unknown", "body": "x"}, 400))
         self.assertIn("error", self.dispatch("/v1/migrate", {"manager": "unknown"}, 400))
 
+    def test_decisions_match_the_served_policy(self):
+        current = self.dispatch("/v1/revisions", {})[-1]["model"]
+        result = self.dispatch("/v1/trials", {})
+        self.assertEqual(result["deployed"], current)
+        self.assertEqual([r["accepted"] for r in result["trials"]], [True, False, False, False])
+        self.assertIn("error", self.dispatch("/v1/trials", {"write": True}, 400))
+        out = StringIO()
+        stdio(self.store, [json.dumps({"operation": "trials"})], out)
+        self.assertEqual(json.loads(out.getvalue())["result"], result)
+
     def test_task_route(self):
         task = self.dispatch("/v1/put", {"kind": "task", "body": "Aster courier = Bay"})
         self.assertEqual(self.dispatch("/v1/receipt", {"uid": task})["state"], "pending")

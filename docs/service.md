@@ -27,6 +27,12 @@ with Memory(":memory:") as db:
 
 Use `memhelix receipt --db example.sqlite TASK_ID` or `Client().request("receipt", uid=task_id)` with the CLI server. This application-level lookup was added after the frozen evaluation exposed premature decisions. The study reports the original reader’s results.
 
+## Checking a source
+
+Select a result to see the original observation, its locator, evidence ID, parents, stored terms, and the revision that last wrote the index entry. For an image the inspector also shows the measured palette sample. For a text PDF the locator gives offsets by page. The revision strip changes the policy information above the search box. The evidence pane always shows the live ledger.
+
+Use **Compare file** in a browser with Web Crypto to compare a local original to the stored SHA-256 digest. The file stays on your device. To repeat extraction and compare the text and locator as well, run `memhelix verify --db example.sqlite SOURCE_ID path/to/original`. This command exits with code 0 for a verified match, 1 for a mismatch or missing ID. The same check works after raw-byte expiry when you supply the original. A deleted ID cannot be verified. The SDK method is `store.verify(uid, original_bytes)`.
+
 ## Operations
 
 Use Python methods or send a JSON object with the same keyword arguments to `POST /v1/<operation>` on the loopback server. The response contains `result` or `error`. HTTP status codes include 200, 400, 404, 413 and 415. The HTTP SDK uses `Client(port=8765).request(operation, **args)`. In the stream service, send one object per line and read one response per line.
@@ -43,6 +49,7 @@ printf '%s\n' '{"operation":"put","args":{"kind":"chat","body":"Pine meeting roo
 | `advance` | Move the availability clock forward, optionally to `at`. Each write defaults to the next tick. Equal ticks share a session. |
 | `receipt` | `uid` of an existing task. Returns state and linked evidence, with no lexical fallback. |
 | `ask` | `question`, optional `reader` (`linear` or `quadratic`), `action` boolean. Returns a citation, top three ranked IDs and matched terms. A null answer means the reader declined. A select action is data for the caller, never executed here. |
+| `trials` | No arguments. Returns the packaged policy hashes, proposal probabilities and development decisions. |
 | `list`, `revisions`, `storage`, `audit` | Current sources, revision receipts, byte accounting, and a fresh check of visible cards, links and raw sources. No arguments. |
 | `inspect` | `uid` and optional `raw=true` to include `body_b64`. View text, extraction locator, SHA-256, parent links, materialization revision, current plan and index keys. |
 | `verify` | `uid` and original bytes as `body`. Check digest and repeat extraction. |
@@ -68,6 +75,8 @@ To install a trained local JSON checkpoint, use `memhelix install --db example.s
 
 
 ## Understanding a proposal
+
+Open **Development decisions** below the revision strip to inspect the starter, promoted or rejected model that matches the revision digest. The panel shows the training diagnosis, expected change, sampled transactions, utility before and after, and decision. It stays hidden for a model outside the packaged lineage. Select a different revision to check its policy. The live database never supplies the training examples.
 
 Run `memhelix trials` for the deployment seed’s development decisions and `memhelix trials --round 1` to see the initial failure report, proposer probabilities, budget, candidate hash, before/after metrics and reason. The probabilities precede the mask for disallowed or previously tried edits. Failure shares are averaged over diagnostic histories. Each row compares the candidate with the retained parent on the same eight development users. Different rows draw different users, so the prior score need not equal the previous row’s trial score.
 

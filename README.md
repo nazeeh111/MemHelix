@@ -27,7 +27,7 @@ Run `memhelix demo --live` for an unattended HTTP check or `memhelix demo` witho
 
 The first switch inspects seven records. A courier result arrives later. The room changes, a booking and its derived summary are deleted, and the demo rebuilds, rolls back, and reapplies the promoted manager. It verifies three withdrawn terms and five current answers with source IDs. Revision history contains policy and count information. Historical payloads are never restored.
 
-Run `memhelix trials` to see the proposed edits and gate decisions behind the shipped policy. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. Only generated demo records go into that file.
+Open **Development decisions** or run `memhelix trials` to see why each edit passed or failed. Use **Compare file** to check an original against its stored digest locally. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. Only generated demo records go into that file.
 
 ## Wait for a task receipt
 

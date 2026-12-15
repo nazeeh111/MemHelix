@@ -2,6 +2,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { webcrypto } from "node:crypto";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
@@ -96,6 +97,7 @@ for (const op of ["list", "ask", "inspect"]) {
 
 test("a normal search still renders the citation and its keys", async () => {
   const c = await inspector();
+  assert.equal(c.ui.trials.hidden, true);
   c.ask();
   await nextTurn();
   assert.match(c.ui.response.textContent, /Lakeview/);
@@ -120,14 +122,37 @@ test("offline walkthrough traces image, document, chat, task and receipt without
   ui.query.replaceWith = el => { ui.query = el; };
   ui.reader.value = "linear";
   const document = {getElementById: id => ui[id], createElement: () => new Element()};
-  runInNewContext(page.split("<script>")[1].split("</script>")[0], {document});
+  const context = {document, crypto: webcrypto};
+  runInNewContext(page.split("<script>")[1].split("</script>")[0], context);
   await nextTurn();
   assert.equal(ui.error.textContent, "");
   assert.match(ui.summary.textContent, /6 sources.*active r5/);
   assert.match(ui.detail.textContent, /RGB/);
   assert.equal(ui.trail.children.length, 5);
+  assert.equal(ui.trials.hidden, false);
+  assert.match(ui["trial-label"].textContent, /Selected manager.*seed 11/);
+  assert.equal(ui["trial-rows"].children.length, 4);
+  assert.match(ui["trial-rows"].textContent, /72.28% → 95.65%Promoted/);
+  assert.match(ui["trial-rows"].textContent, /Rejected on tie/);
+  assert.match(ui["trial-rows"].textContent, /Rejected on lower utility/);
+  assert.doesNotMatch(ui["trial-rows"].textContent, /undefined|NaN/);
+  const png = Object.values(runInNewContext("recorded.inspect", context))
+    .find(r => r.media === "image/png");
+  const original = Buffer.from(png.body_b64, "base64");
+  const box = context.compareFile(png.sha256);
+  const [input, status] = box.children;
+  input.files = [{size: original.length, arrayBuffer: async () => original}];
+  await input.onchange();
+  assert.match(status.textContent, /^Matches/);
+  input.files = [{size: original.length - 1, arrayBuffer: async () => original.subarray(1)}];
+  await input.onchange();
+  assert.match(status.textContent, /^Different/);
+  input.files = [{size: 8388609}];
+  await input.onchange();
+  assert.match(status.textContent, /^Larger/);
   ui.trail.children[3].onclick();
   assert.match(ui.revinfo.textContent, /Restored policy r1/);
+  assert.match(ui["trial-label"].textContent, /Starter manager/);
   for (const [q, answer, proof] of [
     ["Orchid meeting room?", "Indigo", "chat-json"],
     ["Orchid image color?", "teal", "palette-v1"],

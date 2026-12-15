@@ -28,7 +28,17 @@ def main():
     trials = sub.add_parser("trials", help="inspect packaged training decisions")
     trials.add_argument("--round", type=int, choices=range(1, 5))
     trials.add_argument("--json", action="store_true")
-    for name in ("serve", "stdio", "inspect", "audit", "revisions", "ask", "install", "rollback"):
+    for name in (
+        "serve",
+        "stdio",
+        "inspect",
+        "verify",
+        "audit",
+        "revisions",
+        "ask",
+        "install",
+        "rollback",
+    ):
         cmd = sub.add_parser(name)
         cmd.add_argument("--db", required=True)
         cmd.add_argument("--space", default="default")
@@ -36,6 +46,9 @@ def main():
             cmd.add_argument("--port", type=int, default=8765)
         elif name == "inspect":
             cmd.add_argument("id", nargs="?")
+        elif name == "verify":
+            cmd.add_argument("id")
+            cmd.add_argument("original", type=Path)
         elif name == "ask":
             cmd.add_argument("question")
             cmd.add_argument("--reader", default="linear", choices=["linear", "quadratic"])
@@ -86,6 +99,20 @@ def main():
                 value = store.rollback(args.revision)
             elif args.command == "inspect":
                 value = store.inspect(args.id) if args.id else store.list()
+            elif args.command == "verify":
+                from .media import MAX_BYTES
+
+                try:
+                    with args.original.open("rb") as src:
+                        body = src.read(MAX_BYTES + 1)
+                except OSError:
+                    parser.error("cannot read comparison file")
+                try:
+                    ok = len(body) <= MAX_BYTES and store.verify(args.id, body)
+                except KeyError:
+                    ok = False
+                print(json.dumps({"source": args.id, "verified": ok}))
+                return 0 if ok else 1
             elif args.command == "ask":
                 value = store.ask(args.question, reader=args.reader)
             elif args.command == "audit":
@@ -96,4 +123,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -7,6 +7,7 @@ from http.server import ThreadingHTTPServer
 
 from . import server
 from .store import Memory
+from .trials import decisions
 
 
 def receipt(store: Memory, uid: str):
@@ -56,12 +57,22 @@ def receipt(store: Memory, uid: str):
         return result
 
 
+def _status(store, operation, args):
+    if not isinstance(args, dict):
+        raise TypeError("expected a JSON object")
+    if operation == "trials" and not args:
+        return decisions()
+    if operation == "receipt":
+        return receipt(store, **args)
+    raise ValueError("invalid status query")
+
+
 def handler(store):
-    """Extend the original JSON handler with one typed route outside the benchmark."""
+    """Expose read-only metadata and task status outside the frozen benchmark."""
 
     class TaskHandler(server.handler(store)):
         def do_POST(self):
-            if self.path != "/v1/receipt":
+            if self.path not in ("/v1/receipt", "/v1/trials"):
                 return super().do_POST()
             if not self.valid_origin():
                 return self.send(403, {"error": "local access only"})
@@ -72,11 +83,11 @@ def handler(store):
                 if not 0 < size <= 4096:
                     return self.send(413, {"error": "invalid length"})
                 data = json.loads(self.rfile.read(size))
-                result = receipt(store, **data)
+                result = _status(store, self.path[4:], data)
             except KeyError:
                 return self.send(404, {"error": "no live task"})
             except (ValueError, TypeError):
-                return self.send(400, {"error": "invalid task input or evidence"})
+                return self.send(400, {"error": "invalid status query or evidence"})
             self.send(200, {"result": result})
 
     return TaskHandler
@@ -90,10 +101,10 @@ def stdio(store, input_stream, output_stream):
     for line in input_stream:
         try:
             req = json.loads(line)
-            if req["operation"] != "receipt":
+            if req["operation"] not in ("receipt", "trials"):
                 server.stdio(store, [line], output_stream)
                 continue
-            value = {"result": receipt(store, **req["args"])}
+            value = {"result": _status(store, req["operation"], req.get("args", {}))}
         except (TypeError, KeyError, ValueError):
             value = {"error": "invalid request or no live task"}
         print(json.dumps(value, allow_nan=False), file=output_stream, flush=True)

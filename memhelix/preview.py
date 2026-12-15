@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .receipts import receipt
 from .store import Memory
+from .trials import decisions
 
 
 def walkthrough(path):
@@ -26,6 +27,7 @@ def walkthrough(path):
                 "list": items,
                 "revisions": store.revisions(),
                 "storage": store.storage(),
+                "trials": decisions(),
                 "receipt": {
                     s["id"]: receipt(store, s["id"]) for s in items if s["kind"] == "task"
                 },

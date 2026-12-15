@@ -65,6 +65,15 @@ a{color:var(--accent)}
 #error{color:#8b3a23}
 .link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
 #summary{font-variant-numeric:tabular-nums}
+#trials{margin:0 0 20px;border:1px solid var(--hair);background:white;border-radius:8px;padding:0 16px}
+summary{cursor:pointer;padding:11px 0}
+#trial-label{font-size:14px;color:var(--accent);font-weight:500}
+#trials p{margin-bottom:8px}
+.trial{border-top:1px solid var(--hair);font-size:14px;padding-left:12px;overflow-wrap:anywhere}
+.trial-grid{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px;width:calc(100% - 24px);vertical-align:top}
+.trial-grid strong{min-width:9em;text-transform:capitalize}
+.kept{color:var(--accent);font-weight:600}
+dd input[type=file]{width:100%;display:block;background:var(--paper);font-size:13px;padding:6px;margin-bottom:6px}
 @media(max-width:740px){
  main{width:calc(100% - 32px);margin-top:20px}
  header{gap:8px;padding:12px 16px}header small{display:none}
@@ -83,6 +92,11 @@ a{color:var(--accent)}
 <div class="heading"><h1>Revision inspector</h1><span id="summary" class="meta"></span></div>
 <nav id="trail" aria-label="Inspect revision"></nav>
 <div id="revinfo" aria-live="polite"></div>
+<details id="trials" hidden>
+<summary id="trial-label"></summary>
+<p class="meta">Each row compares supported answers and actions before and after one edit. Development users differ by round. A tie keeps the prior policy.</p>
+<div id="trial-rows"></div>
+</details>
 <form id="search"><input id="query" required maxlength="1024" placeholder="Ask a question about stored evidence" aria-label="Question">
 <select id="reader" aria-label="Answer model"><option value="linear">Linear reader</option><option value="quadratic">Quadratic reader</option></select><button class="primary">Trace answer</button></form>
 <p id="error" role="alert"></p>
@@ -100,7 +114,7 @@ function node(tag,txt,style){
   if(style)n.className=style;
   return n;
 }
-let items=[], selected, hits=[], epoch=0, ready=false;
+let items=[], selected, hits=[], epoch=0, ready=false, training;
 // Begin live transport
 async function api(name,args={}){
   const r=await fetch('/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
@@ -110,7 +124,8 @@ async function api(name,args={}){
 }
 // End live transport
 function clearView(){
-  ready=false;items=[];hits=[];
+  ready=false;items=[];hits=[];training=undefined;
+  $('trials').hidden=true;$('trial-rows').replaceChildren();
   for(const id of ['records','detail','response','trail','revinfo','summary','error']){
     $(id).replaceChildren();
   }
@@ -126,7 +141,56 @@ async function run(work){
   catch(e){if(token===epoch)fail(e)}
 }
 function selectSource(uid){return run(token=>detail(uid,token))}
+function trialsForRevision(r){
+  const label=$('trial-label'),rows=$('trial-rows'),section=$('trials');
+  rows.replaceChildren();section.open=false;section.hidden=true;
+  if(!training)return;
+  const match=training.trials.find(t=>t.candidate===r.model);
+  const role=r.model===training.deployed?'Selected manager':
+      r.model===training.starter?'Starter manager':
+      match?'Trial '+match.round+' · '+match.reason:'';
+  if(!role)return;
+  section.hidden=false;
+  label.textContent=role+' · Development decisions for seed '+training.seed;
+  const percent=v=>(100*v).toFixed(2)+'%';
+  for(const t of training.trials){
+    const row=node('details',undefined,'trial');
+    const heading=node('summary');
+    const grid=node('span',undefined,'trial-grid');
+    grid.append(node('strong',t.round+' · '+t.edit),node('span',
+      percent(t.before.utility)+' → '+percent(t.after.utility),'mono'),
+      node('span',t.reason,t.accepted?'kept':'meta'));
+    heading.append(grid);
+    const line=t.development_users+' development histories · '+t.rl_updates+' RL updates · '+
+       t.rollouts+' sampled transactions · withdrawal check '+(t.safe?'passed':'failed');
+    const signals='Training failure rate '+percent(t.training_diagnosis.failure_rate)+
+       ' · proposal probability before masking '+percent(t.head_before_masking[t.edit]);
+    row.append(heading,node('p',t.expectation),node('p',signals,'meta'),node('p',line,'meta'),
+      node('p','Parent '+t.parent,'mono'),node('p','Candidate '+t.candidate,'mono'));
+    rows.append(row);
+  }
+}
+function compareFile(expected){
+  const box=node('div'),input=node('input'),result=node('span','Only the SHA-256 digest is compared. Files stay on this device.','meta');
+  input.type='file';input.setAttribute('aria-label','Compare original with stored digest');
+  result.setAttribute('aria-live','polite');
+  let sequence=0;
+  input.onchange=async()=>{
+    const order=++sequence, file=input.files[0];
+    if(!file){result.textContent='No file selected.';return}
+    if(file.size>8388608){result.textContent='Larger than the 8 MiB limit.';return}
+    result.textContent='Checking…';
+    try{
+      const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+      const actual=Array.from(new Uint8Array(bytes),c=>c.toString(16).padStart(2,'0')).join('');
+      if(sequence===order)result.textContent=actual===expected?'Matches the stored SHA-256.':'Different SHA-256.';
+    }catch(e){if(sequence===order)result.textContent='Could not check this file.'}
+  };
+  box.append(input,result);
+  return box;
+}
 function revision(r){
+  trialsForRevision(r);
   for(const b of $('trail').children)b.setAttribute('aria-pressed',String(+b.dataset.rev===r.rev));
   const changes=Object.keys(r.recipe).filter(k=>r.recipe[k]);
   const msg=r.mode==='initial'?'Starting policy':(r.mode==='rollback'?'Restored policy r'+r.base:'From r'+r.base)
@@ -202,14 +266,17 @@ async function detail(uid,token){
   }else src.append('Raw bytes expired');
   field('Original',src);
   field('SHA-256',s.sha256,'mono');
+  if(globalThis.crypto?.subtle)field('Compare file',compareFile(s.sha256));
   field('Locator',JSON.stringify(s.locator),'mono');
   a.append(dl);
 }
 async function load(token){
   clearView();
-  const [all,revs,stats]=await Promise.all([api('list'),api('revisions'),api('storage')]);
+  const [all,revs,stats,trials]=await Promise.all([
+    api('list'),api('revisions'),api('storage'),api('trials').catch(()=>null)
+  ]);
   if(token!==epoch)return;
-  items=all;ready=true;
+  items=all;training=trials;ready=true;
   const latest=revs.at(-1);
   $('summary').textContent=latest.space+' · '+items.length+' sources · '+stats.postings+' postings · active r'+latest.rev;
   const trail=$('trail');trail.replaceChildren();
