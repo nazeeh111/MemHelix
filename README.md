@@ -6,7 +6,7 @@ MemHelix is a local Python service for tracing an answer back to a conversation,
 
 This is a research preview for trusted local use. Its small open-weight manager and two extractive readers run on CPU. It measures image palette colors, reads PDF text layers and selects literal values or sentences. It has no general visual question answering, hosted judge or autonomous external actions.
 
-[Study and null results](results/README.md) · [Paper](paper/paper.pdf) · [LaTeX](paper/arxiv-source.zip) · [Reproduce](docs/reproduce.md)
+[Downloads](https://github.com/nazeeh111/MemHelix/releases) · [Study and null results](results/README.md) · [Paper](paper/paper.pdf) · [LaTeX](paper/arxiv-source.zip) · [Reproduce](docs/reproduce.md)
 
 ## Try a migration
 
@@ -27,11 +27,11 @@ Run `memhelix demo --live` for an unattended HTTP check or `memhelix demo` witho
 
 The first switch inspects seven records. A courier result arrives later. The room changes, a booking and its derived summary are deleted, and the demo rebuilds, rolls back, and reapplies the promoted manager. It verifies three withdrawn terms and five current answers with source IDs. Revision history contains policy and count information. Historical payloads are never restored.
 
-Open **Development decisions** or run `memhelix trials` to see why each edit passed or failed. Use **Compare file** to check an original against its stored digest locally. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. Only generated demo records go into that file.
+Open **Development decisions** or run `memhelix trials` to see why each edit passed or failed. Use **Compare file** to check an original against its stored digest locally. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. The file contains generated demo records and the packaged development results.
 
 ## Wait for a task receipt
 
-Use an explicit task ID for completion checks. The general text reader can pick a related value before the result arrives. A receipt lookup returns a state. To suggest a value it requires a single directly linked outcome exclusive to that task.
+Use an explicit task ID for completion checks. The general text reader can pick a related value before the result arrives. The task lookup suggests a value only for a single outcome linked exclusively to that task.
 
 ```python
 from memhelix import Memory
@@ -62,7 +62,11 @@ On 64 generated migration histories, five seeds and two source conditions, the e
 | Rebuild from available originals | 62.1% | 77.2% |
 | Selectively migrate | 100.0% | 93.2% |
 
-Selective minus rebuild was **+15.96 points** on later utility, with a paired 95% interval of [15.59, 16.34]. The comparison gives selective migration more usable evidence under expiry. Rolling back to the old policy after later sessions retained 99.0% of the earlier successes. All 30,720 repeated checks for retired IDs passed. [Deletion scope and verification](docs/validation.md) describe what those checks cover.
+Selective minus rebuild was **+15.96 points** on later utility, with a paired 95% interval of [15.59, 16.34]. The comparison gives selective migration more usable evidence under expiry.
+
+**With access to the same extracted evidence, the accuracy gap vanished.** A [follow-up control](results/README.md#full-reindex-with-equal-evidence) discarded all postings and rebuilt them from retained extractions. All 320 pairs agreed on ordered search cards at the switch and per-history outcome counts. A full reindex wrote 22 cards per switch. Selective migration wrote 20.2 on average. Both scanned every live source.
+
+Rolling back to the old policy after later sessions retained 99.0% of the earlier successes. All 30,720 repeated checks for retired IDs passed. [Deletion scope and verification](docs/validation.md) describe what those checks cover.
 
 ### Where the learned manager failed
 
@@ -72,7 +76,9 @@ Selective minus rebuild was **+15.96 points** on later utility, with a paired 95
 
 ## Reproduce the comparisons
 
-This is a **partial reconstruction** of [MemRSI](https://arxiv.org/abs/2611.36706). It uses the released teacher batches, captioned episodes and executable credit routers, a different speaker split, small local models and lexical metrics. It does not replicate the authors' GPU run or judge scores. MemEvolve-R and Reglos-R are compatible mechanism controls. [Upstream checks](results/upstream.json) distinguish replay of released scores from new experiments.
+A [fresh training run](results/retraining.json) from the [pre-scoring code](https://github.com/nazeeh111/MemHelix/commit/14467508f1e37e97a103dd9e2e44471305e38bdc) reproduced all 229 checkpoint hashes and all 267 stage records across five seeds, excluding resource measurements. The check includes rejected proposals and their training traces.
+
+This is a **partial reconstruction** of [MemRSI](https://arxiv.org/abs/2611.36706v2). It uses the released teacher batches, captioned episodes and executable credit routers, a different speaker split, small local models and lexical metrics. It does not replicate the authors' GPU run or judge scores. MemEvolve-R and Reglos-R are compatible mechanism controls. [Upstream checks](results/upstream.json) distinguish replay of released scores from new experiments. The [teacher replay](results/README.md#teacher-replay-after-the-study) executes all 69 released training batches with the original transaction code.
 
 ```sh
 python -m unittest discover -v

@@ -19,6 +19,21 @@ Each condition has 320 runs per arm. The same E0 prefix is scored before the swi
 
 All 30,720 checks for missing retired IDs and 11,520 replacement checks passed. A failed control aborts that run. These checks revisit the same sentinels across four phases. They do not quantify privacy outside the live store.
 
+### Full reindex with equal evidence
+
+This [post-study control](../docs/validation.md#rebuilding-from-the-same-retained-evidence) gives both methods access to all retained extractions, even with eight original inputs expired. A dry run records the selective index inside a transaction. After undoing it, we discard all cards and postings, rebuild them from extractions and commit the full reindex.
+
+Ordered cards agreed in 320/320 paired runs. The full reindex wrote 22.0 cards per run versus 20.2 for selective migration. In 320/320 comparisons, counts of correct answers and actions, retained answers, abstentions, support hits, unsupported responses and integrity checks matched the archived selective arm for that seed and history. The archive omits individual answer texts.
+
+| Measure | Full reindex | Selective minus full | 95% interval |
+|---|---:|---:|---:|
+| At switch | 100.0 | 0.00 | [0.00, 0.00] |
+| After suffix | 100.0 | 0.00 | [0.00, 0.00] |
+| After rollback | 99.0 | 0.00 | [0.00, 0.00] |
+| Later answers and actions | 93.2 | 0.00 | [0.00, 0.00] |
+
+The additional runs made 5,120 checks for retired IDs and 1,920 for current corrections. They are separate from the primary totals. See the [summary](reindex.json) and [paired ledger](reindex.json.gz).
+
 ## New generated histories
 
 Joint utility requires an exact answer or selected value plus a support citation, or correct refusal. Hit measures top-three recall on answerable probes. Unsupported uses non-abstaining responses as its denominator. Miss measures abstention on answerable probes. Refusal uses only negative probes.
@@ -300,6 +315,40 @@ Both methods select the same vocabulary change first in every seed. The fixed ra
 | 71 | 4.4 → 4.4 rejected | 4.4 → 4.4 rejected | 4.4 → 4.4 rejected | 4.4 → 4.8 kept |
 
 The public E1–E4 curve follows all stages. The gated path uses only the last accepted parent. Following a rejection these can denote different policies. The [router check](router-check.json) measures the same sampled actions with different credit rules.
+
+## Full retraining check
+
+An [isolated copy](https://github.com/nazeeh111/MemHelix/commit/14467508f1e37e97a103dd9e2e44471305e38bdc) started with an empty run directory. The fit export was built again from the pinned upstream release. Each of the five seeds repeated public fitting, service fitting and the full-replay credit control, including rejected trials. The original decisions and weights remained fixed as the comparison target. No test outcomes entered retraining.
+
+The [comparison](retraining.json) covers 267 stages across both tracks. 10/10 seed and track selections matched. After excluding resource measurements, 267 stage records matched exactly. The stage fingerprints include parents, checkpoint hashes, training traces and decisions. We repeated the runs in the original software environment. Different numerical libraries may change the least significant bits.
+
+## Teacher replay after the study
+
+The [separate audit](teacher-replay.json) executed all 69 released teacher batches against the authors' executor. We matched 663 displayed records to unique prior records by exact text. The upstream formatter reproduced 998 displayed incoming observations, including 32 shortened by its 700-character limit. The small writer sees the full episode text. For 16 of 17 updates the local position differed from the stored position. All 2,197 declared turn and image links resolved to IDs already received in that history.
+
+| History | Batches | Displayed | ADD | UPDATE | Remapped | Questions | Covered at arrival | Still covered |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 12 | 115 | 121 | 2 | 2 | 49 | 49 | 49 |
+| 2 | 14 | 141 | 120 | 3 | 2 | 67 | 67 | 67 |
+| 3 | 14 | 135 | 102 | 8 | 8 | 60 | 52 | 52 |
+| 4 | 11 | 103 | 105 | 4 | 4 | 61 | 60 | 60 |
+| 5 | 18 | 169 | 146 | 0 | 0 | 53 | 51 | 51 |
+
+A question counts as covered when every annotated clue ID occurs in live record metadata. Arrival is the end of the session in which all clues become available. The last column rechecks the same questions against the final records. Coverage measures provenance only. It cannot tell whether the record preserves a fact or whether an answer is correct. Of 279 initially covered questions, 279 remained covered at every later session end (1,806 repeated checks).
+
+We started each replay from the same pre-session bank and omitted one of 611 operations in turn. The score is the average over newly available questions of the fraction of each question's clues cited in the resulting bank. Omissions changed this score for 51 additions and 0 updates. An update can replace the text without affecting clue coverage. The next table counts question-level comparisons for all single-operation omissions. Positive means the included operation increases coverage.
+
+| Operation | Question comparisons | Positive | Negative |
+|---|---:|---:|---:|
+| ADD | 2716 | 131 | 0 |
+| UPDATE | 99 | 0 | 0 |
+
+To isolate the routing rule, we fed the same full-minus-omitted score differences to E2, E3 and E4 twice per batch, once with a fixed advantage of +1 and once with −1. A batch counts as changed if any action's allocation differs by more than 1e−12 for either sign. We used all omissions, outside the four-omission training budget. This diagnostic has no gradient updates and uses no development or test questions.
+
+| Operations | Batches | E2 vs E3 changed | E3 vs E4 changed | Max mass error |
+|---|---:|---:|---:|---:|
+| add_only | 52 | 0 | 4 | 2.22e-16 |
+| mixed | 17 | 3 | 4 | 2.22e-16 |
 
 ## Operational follow-up
 

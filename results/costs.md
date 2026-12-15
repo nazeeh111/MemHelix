@@ -181,3 +181,32 @@ Medians unless marked p95. The retain arm did not switch. The rollback control r
 | missing/selective / final | 12374 | 4796 | 13680 | 30629 | 202112 |
 
 Mean bytes. Postings count the logical term and source-ID payload. The SQLite file includes all tables, retirement entries, indexes, unused pages and revision records. File size and logical payloads are different accounting bases. The in-memory study also includes key and text byte proxies, word counts and served excerpt sizes in the full summary. Preliminary interrupted runs, packaging, setup of external software and authoring the paper are excluded.
+
+## Additional checks
+
+Measured separately from the main runs. These figures include the local input preparation within each check.
+
+| Check | CPU s | Elapsed s | Peak MiB |
+|---|---:|---:|---:|
+| [Sampled credit comparison](router-check.json) | 0.63 | 23.34 | 59.4 |
+| [Teacher executor and all omissions](teacher-replay.json) | 7.01 | 213.13 | 74.4 |
+| [Selected policy replay](replay.json) | 5.35 | 309.13 | 69.1 |
+| [Task lookup](receipt-check.json) | 2.14 | 30.71 | 53.5 |
+
+## Separate repeat and equal-evidence control
+
+Worker seconds are summed over the workers, including periods of overlap. The training repeat counts gallery, service and replay-control jobs. The reindex experiment includes setup and all checks on the disposable stores.
+
+| Run | CPU s | Worker s | Peak MiB |
+|---|---:|---:|---:|
+| Full retraining | 279.82 | 9563.37 | 90.3 |
+| Full reindex | 121.30 | 2819.42 | 66.6 |
+
+| Full reindex | Median ms | p95 ms |
+|---|---:|---:|
+| Clear, check and rewrite | 5.01 | 487.39 |
+| Clear, check and rewrite CPU | 3.52 | 6.10 |
+| Both projections, comparison and commit | 70.15 | 1023.34 |
+| Later answer | 2.16 | 269.70 |
+
+Mean final file size was 197.3 KiB. The selective dry run may warm the full plan. The switch timings include both paths and cannot measure a relative speedup. The extra controls are excluded from the main training and evaluation totals.

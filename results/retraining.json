@@ -1,0 +1,87 @@
+{
+  "all_selections_matched": true,
+  "checkpoints_matched": true,
+  "differences": [],
+  "freeze": "9d8273b188c1c58eab194bbae6bb06a90c0412b0a65083b8e9b97c9293166e24",
+  "records": [
+    {
+      "seed": 11,
+      "selection_matched": true,
+      "stages": 20,
+      "stages_digest": "884a35f3f51fd808dd9da9da9378338d7cda891e34d88a3d2ab387597e9b7e94",
+      "track": "gallery"
+    },
+    {
+      "seed": 23,
+      "selection_matched": true,
+      "stages": 21,
+      "stages_digest": "98f363caec310fe35f11f4a794cabd68c0c063db7752230539754ded28e22ed0",
+      "track": "gallery"
+    },
+    {
+      "seed": 37,
+      "selection_matched": true,
+      "stages": 20,
+      "stages_digest": "09de78686d34e9e3f13c80c0a2035b61bca2257722e71e5d254b1c82c83123cc",
+      "track": "gallery"
+    },
+    {
+      "seed": 53,
+      "selection_matched": true,
+      "stages": 20,
+      "stages_digest": "29754be44f38ed1c0d945ac6f42de94a6245175db7d082fb49c8f14eee58850b",
+      "track": "gallery"
+    },
+    {
+      "seed": 71,
+      "selection_matched": true,
+      "stages": 21,
+      "stages_digest": "f42d2c2450cc7aa2a70d23c325ec4f922cb2866501af1e601141a620b3cf6203",
+      "track": "gallery"
+    },
+    {
+      "seed": 11,
+      "selection_matched": true,
+      "stages": 33,
+      "stages_digest": "6c366a5a9e0d7f12cde7b073dfd16c5c8a1d4897f1b96bb16204d985bb1ec22c",
+      "track": "service"
+    },
+    {
+      "seed": 23,
+      "selection_matched": true,
+      "stages": 33,
+      "stages_digest": "7e0f4d06ea10d00514ae2a74b36d0bce87de62e94b0668c9fab8bde26eb735a6",
+      "track": "service"
+    },
+    {
+      "seed": 37,
+      "selection_matched": true,
+      "stages": 33,
+      "stages_digest": "a6b7bdbc11ebec3ff8cc7ee86e613e975638910663d136155f41aa111eaa823a",
+      "track": "service"
+    },
+    {
+      "seed": 53,
+      "selection_matched": true,
+      "stages": 33,
+      "stages_digest": "7e5eabe7f2da0e671b9778d62e55dd1e646f0144b63bbc0e167f00dc86feaba8",
+      "track": "service"
+    },
+    {
+      "seed": 71,
+      "selection_matched": true,
+      "stages": 33,
+      "stages_digest": "453e9c9cb0c7920a1a6ef07cb76bb7867ff3773f44fed955e2eafaccf8488a49",
+      "track": "service"
+    }
+  ],
+  "selected_maps_matched": true,
+  "stages": 267,
+  "unique_checkpoints": 229,
+  "worker_totals": {
+    "cpu_s": 279.82202,
+    "peak_rss_bytes": 94683136,
+    "processes": 15,
+    "wall_s": 9563.366698292
+  }
+}

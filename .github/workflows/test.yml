@@ -18,7 +18,12 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
       - run: node --test tests/inspector.test.mjs
-      - run: python -m research.check_results
+      - name: Check numerical receipts and regenerate reports
+        run: |
+          python -m research.check_results
+          python -m research.report
+          python -m research.paper
+          git diff --exit-code -- results/verification.json results/README.md results/costs.md paper/values.tex
       - run: python -m unittest discover -v
         env:
           MEMHELIX_TCP_TEST: "1"

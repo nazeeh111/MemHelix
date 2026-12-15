@@ -1,6 +1,12 @@
 {
+  "additional_reindex_cases": 320,
   "extra_receipt_ablations": 4824,
+  "retraining": {
+    "exact_match": true,
+    "stages": 267
+  },
   "seal": "9d8273b188c1c58eab194bbae6bb06a90c0412b0a65083b8e9b97c9293166e24",
+  "teacher_omissions": 611,
   "verified": {
     "gallery": {
       "cases": 4,
@@ -33,5 +39,6 @@
       "matched_summaries": 30
     }
   },
-  "verified_ranking_distributions": 40
+  "verified_ranking_distributions": 40,
+  "verified_score_rows": 118
 }

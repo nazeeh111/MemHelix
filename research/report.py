@@ -18,6 +18,136 @@ def tab(headers, rows):
     )
 
 
+def teacher_report():
+    audit = json.loads((RESULTS / "teacher-replay.json").read_text())
+    t = audit["counts"]
+    rows = [
+        [
+            i + 1,
+            h["sessions"],
+            h["displayed"],
+            h["ADD"],
+            h.get("UPDATE", 0),
+            h["remapped"],
+            h["questions"],
+            h["fully_linked_at_arrival"],
+            h["still_fully_linked"],
+        ]
+        for i, h in enumerate(audit["histories"])
+    ]
+    columns = [
+        "History",
+        "Batches",
+        "Displayed",
+        "ADD",
+        "UPDATE",
+        "Remapped",
+        "Questions",
+        "Covered at arrival",
+        "Still covered",
+    ]
+    return [
+        "## Teacher replay after the study",
+        f"The [separate audit](teacher-replay.json) executed all {t['sessions']} released teacher batches "
+        f"against the authors' executor. We matched {t['displayed']} displayed records to unique "
+        f"prior records by exact text. The upstream formatter reproduced {t['verified_observations']:,} "
+        f"displayed incoming observations, including {t['shortened_observations']} shortened by "
+        "its 700-character limit. The small writer sees the full episode text. "
+        f"For {t['remapped']} of {t['UPDATE']} updates the local "
+        f"position differed from the stored position. All {t['declared_links']:,} declared turn and "
+        "image links resolved to IDs already received in that history.",
+        tab(columns, rows),
+        "A question counts as covered when every annotated clue ID occurs in live record metadata. "
+        "Arrival is the end of the session in which all clues become available. The last column "
+        "rechecks the same questions against the final records. Coverage measures provenance only. "
+        "It cannot tell whether the record preserves a fact or whether an answer is correct. "
+        f"Of {t['fully_linked_at_arrival']} initially covered questions, "
+        f"{t['fully_linked_throughout']} remained covered at every later session end "
+        f"({t['later_session_checks']:,} repeated checks).",
+        f"We started each replay from the same pre-session bank and omitted one of {t['omissions']} operations in turn. "
+        "The score is the average over newly available questions of the fraction of each question's "
+        f"clues cited in the resulting bank. Omissions changed this score for {t['nonzero_ADD']} "
+        f"additions and {t['nonzero_UPDATE']} updates. An update can replace the text without "
+        "affecting clue coverage. The next table counts question-level comparisons for all "
+        "single-operation omissions. Positive means the included operation increases coverage.",
+        tab(
+            ["Operation", "Question comparisons", "Positive", "Negative"],
+            [
+                [op, t["questions_compared_" + op], t["positive_" + op], t["negative_" + op]]
+                for op in ("ADD", "UPDATE")
+            ],
+        ),
+        "To isolate the routing rule, we fed the same full-minus-omitted score differences to "
+        "E2, E3 and E4 twice per batch, once with a fixed advantage of +1 and once with −1. "
+        "A batch counts as changed if any action's allocation differs by more than 1e−12 "
+        "for either sign. We used all omissions, outside the four-omission training budget. "
+        "This diagnostic has no gradient updates and uses no development or test questions.",
+        tab(
+            ["Operations", "Batches", "E2 vs E3 changed", "E3 vs E4 changed", "Max mass error"],
+            [
+                [
+                    name,
+                    d["sessions_with_questions"],
+                    d["changed_e2_e3"],
+                    d["changed_e3_e4"],
+                    f"{d['max_mass_error']:.3g}",
+                ]
+                for name, d in audit["credit_unit_probes"].items()
+            ],
+        ),
+    ]
+
+
+def reindex_report():
+    c = json.loads((RESULTS / "reindex.json").read_text())
+    fields = [
+        ("retention", "At switch"),
+        ("later_retention", "After suffix"),
+        ("rollback_retention", "After rollback"),
+        ("utility", "Later answers and actions"),
+    ]
+    rows = []
+    for key, name in fields:
+        d = c["selective_minus_full"][key]
+        rows.append([name, pct(d["full_mean"]), delta(d["mean"]), interval(d)])
+    return [
+        "### Full reindex with equal evidence",
+        "This [post-study control](../docs/validation.md#rebuilding-from-the-same-retained-evidence) "
+        "gives both methods access to all retained extractions, even with eight original inputs expired. "
+        "A dry run records the selective index inside a transaction. After undoing it, we discard "
+        "all cards and postings, rebuild them from extractions and commit the full reindex.",
+        f"Ordered cards agreed in {c['same_ordered_cards']}/{c['cases']} paired runs. "
+        f"The full reindex wrote {c['rewritten']:.1f} cards per run versus "
+        f"{c['selective_writes']:.1f} for selective migration. In {c['same_counts']}/{c['cases']} "
+        "comparisons, counts of correct answers and actions, retained answers, abstentions, "
+        "support hits, unsupported responses and integrity checks matched the archived selective "
+        "arm for that seed and history. The archive omits individual answer texts.",
+        tab(["Measure", "Full reindex", "Selective minus full", "95% interval"], rows),
+        f"The additional runs made {c['retired_id_checks']:,} checks for retired IDs and "
+        f"{c['replacement_checks']:,} for current corrections. They are separate from the "
+        "primary totals. See the [summary](reindex.json) and [paired ledger](reindex.json.gz).",
+    ]
+
+
+def repeat_report():
+    rpt = json.loads((RESULTS / "retraining.json").read_text())
+    equal = sum(r["selection_matched"] for r in rpt["records"])
+    return [
+        "## Full retraining check",
+        "An [isolated copy](https://github.com/nazeeh111/MemHelix/commit/14467508f1e37e97a103dd9e2e44471305e38bdc) "
+        "started with an empty run directory. The fit export was built again from the pinned "
+        "upstream release. Each of the five seeds repeated public fitting, service fitting and "
+        "the full-replay credit control, including rejected trials. The original decisions and "
+        "weights remained fixed as the comparison target. No test outcomes entered retraining.",
+        f"The [comparison](retraining.json) covers {rpt['stages']} stages across both tracks. "
+        f"{equal}/{len(rpt['records'])} seed and track selections matched. "
+        f"After excluding resource measurements, {rpt['stages'] - len(rpt['differences'])} stage records matched exactly. "
+        "The stage fingerprints include parents, checkpoint hashes, training traces and decisions. "
+        "We repeated the runs in the original software environment. Different numerical libraries "
+        "may change the least significant bits.",
+    ]
+
+
 def report(data):
     s = data["parts"]
     lines = [
@@ -73,6 +203,7 @@ def report(data):
     lines.append(
         f"All {n:,} checks for missing retired IDs and {v:,} replacement checks passed. A failed control aborts that run. These checks revisit the same sentinels across four phases. They do not quantify privacy outside the live store."
     )
+    lines.extend(reindex_report())
     for p, title in (
         ("service", "New generated histories"),
         ("shift", "Frozen task shift"),
@@ -250,7 +381,13 @@ def report(data):
         )
     lines.append(
         tab(
-            ["Seed", "Recursive order", "Fixed ranking", "Retained rounds", "Identical checkpoint"],
+            [
+                "Seed",
+                "Recursive order",
+                "Fixed ranking",
+                "Retained rounds",
+                "Identical checkpoint",
+            ],
             rows,
         )
     )
@@ -270,6 +407,8 @@ def report(data):
     lines.append(
         "The public E1–E4 curve follows all stages. The gated path uses only the last accepted parent. Following a rejection these can denote different policies. The [router check](router-check.json) measures the same sampled actions with different credit rules."
     )
+    lines.extend(repeat_report())
+    lines.extend(teacher_report())
     lines.append("## Operational follow-up")
     lines.append(
         "The original reader could pick a related task before a result arrived. A separate ID-based lookup added after the study requires a live outcome linked to the requested task. Its [contract tests](receipt-check.json) are independent of model selection and do not replace any failed probes."
@@ -410,6 +549,66 @@ def costs(data):
     sections.append(
         "Mean bytes. Postings count the logical term and source-ID payload. The SQLite file includes all tables, retirement entries, indexes, unused pages and revision records. File size and logical payloads are different accounting bases. The in-memory study also includes key and text byte proxies, word counts and served excerpt sizes in the full summary. Preliminary interrupted runs, packaging, setup of external software and authoring the paper are excluded."
     )
+    sections.extend(
+        [
+            "## Additional checks",
+            "Measured separately from the main runs. These figures include the local input preparation within each check.",
+            tab(
+                ["Check", "CPU s", "Elapsed s", "Peak MiB"],
+                [
+                    [
+                        f"[{label}]({file})",
+                        f"{d['cpu_s']:.2f}",
+                        f"{d['wall_s']:.2f}",
+                        f"{d['peak_rss_bytes'] / 2**20:.1f}",
+                    ]
+                    for label, file in [
+                        ("Sampled credit comparison", "router-check.json"),
+                        ("Teacher executor and all omissions", "teacher-replay.json"),
+                        ("Selected policy replay", "replay.json"),
+                        ("Task lookup", "receipt-check.json"),
+                    ]
+                    for d in [json.loads((RESULTS / file).read_text())["cost"]]
+                ],
+            ),
+        ]
+    )
+    repeat = json.loads((RESULTS / "retraining.json").read_text())["worker_totals"]
+    equal = json.loads((RESULTS / "reindex.json").read_text())["cost"]
+    sections += [
+        "## Separate repeat and equal-evidence control",
+        "Worker seconds are summed over the workers, including periods of overlap. The "
+        "training repeat counts gallery, service and replay-control jobs. The reindex "
+        "experiment includes setup and all checks on the disposable stores.",
+        tab(
+            ["Run", "CPU s", "Worker s", "Peak MiB"],
+            [
+                [
+                    name,
+                    f"{c['cpu_s']:.2f}",
+                    f"{c['wall_s']:.2f}",
+                    f"{c['peak_rss_bytes'] / 2**20:.1f}",
+                ]
+                for name, c in [("Full retraining", repeat), ("Full reindex", equal)]
+            ],
+        ),
+        tab(
+            ["Full reindex", "Median ms", "p95 ms"],
+            [
+                [label, f"{equal[k]['median_ms']:.2f}", f"{equal[k]['p95_ms']:.2f}"]
+                for k, label in (
+                    ("full_plan", "Clear, check and rewrite"),
+                    ("full_plan_cpu", "Clear, check and rewrite CPU"),
+                    ("both_plans_and_commit", "Both projections, comparison and commit"),
+                    ("reads", "Later answer"),
+                )
+            ],
+        ),
+        f"Mean final file size was {equal['final_file_bytes'] / 1024:.1f} KiB. "
+        "The selective dry run may warm the full plan. The switch timings include both paths "
+        "and cannot measure a relative speedup. The extra controls are excluded from the "
+        "main training and evaluation totals.",
+    ]
     return "\n\n".join(sections) + "\n"
 
 

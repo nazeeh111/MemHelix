@@ -15,7 +15,7 @@ from memhelix import Manager, Memory
 from memhelix.__main__ import demo
 from memhelix.fixtures import document, swatch
 from memhelix.media import checksum
-from memhelix.policy import MODEL_DIR
+from memhelix.policy import MODEL_DIR, SYNONYMS
 
 
 class Persistence(unittest.TestCase):
@@ -73,6 +73,37 @@ class Persistence(unittest.TestCase):
                 for term in ("flintquartz", "oldcedar", "reedwillow"):
                     with self.assertRaisesRegex(ValueError, "withdrawn"):
                         store.put("chat", term)
+
+    def test_shared_concept_postings_follow_individual_sources(self):
+        # "dispatch" is absent from all inputs. Only the selected recipe creates this hit.
+        alias = SYNONYMS["dispatch"]
+        with Memory(self.path, manager=self.base) as store:
+            old = store.put("chat", "Redclover", title="Courier")
+            child = store.put("document", "Delivery = Windlass", parents=[old])
+            other = store.put("chat", "Route = Greenfinch")
+            self.assertEqual(store.ask("dispatch")["evidence"], [])
+            store.migrate(self.candidate)
+            self.assertEqual(set(store.ask("dispatch")["evidence"]), {old, child, other})
+            fixed = store.correct(old, "Mintgrove", title="")
+            self.assertNotIn(alias, store.inspect(fixed)["keys"])
+            self.assertEqual(store.ask("dispatch")["evidence"], [other])
+            store.migrate(self.base, mode="rebuild")
+        with Memory(self.path) as store:
+            self.assertEqual(store.ask("dispatch")["evidence"], [])
+            store.rollback(2)
+            self.assertGone(store, (old, child), ("redclover", "windlass"))
+            self.assertEqual(store.ask("mintgrove")["evidence"], [fixed])
+            self.assertEqual(store.ask("dispatch")["evidence"], [other])
+            store.delete(other)
+            store.migrate(self.candidate, mode="rebuild")
+            store.rollback(2)
+        with Memory(self.path) as store:
+            self.assertGone(store, (old, child, other), ("redclover", "windlass", "greenfinch"))
+            self.assertIsNone(
+                store.db.execute("SELECT 1 FROM postings WHERE term=?", (alias,)).fetchone()
+            )
+            self.assertEqual(store.ask("dispatch")["evidence"], [])
+            self.assertEqual(store.ask("mintgrove")["evidence"], [fixed])
 
     def test_atomicity_on_bad_input_and_midway_failure(self):
         with Memory(self.path, manager=self.base) as s:

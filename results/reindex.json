@@ -1,0 +1,81 @@
+{
+  "binding": "bb2496a1184f0cbcdb2bd1566853639bccdadf39e403e19f312feec3466aa06f",
+  "cases": 320,
+  "cost": {
+    "both_plans_and_commit": {
+      "median_ms": 70.14975,
+      "p95_ms": 1023.3376038500002
+    },
+    "cpu_s": 121.298927,
+    "final_file_bytes": 202086.4,
+    "full_plan": {
+      "median_ms": 5.0065415,
+      "p95_ms": 487.38763270000004
+    },
+    "full_plan_cpu": {
+      "median_ms": 3.519,
+      "p95_ms": 6.096050000000001
+    },
+    "peak_rss_bytes": 69877760,
+    "reads": {
+      "median_ms": 2.1638955,
+      "p95_ms": 269.7027672999999
+    },
+    "wall_s": 2819.416519247002
+  },
+  "freeze": "9d8273b188c1c58eab194bbae6bb06a90c0412b0a65083b8e9b97c9293166e24",
+  "migration_sha256": "e2f5e8812cb60c2f1ebb5dbfb496cc6f4b21ba44faed721ee57195e3b50fc720",
+  "replacement_checks": 1920,
+  "retired_id_checks": 5120,
+  "rewritten": 22,
+  "same_counts": 320,
+  "same_ordered_cards": 320,
+  "selective_minus_full": {
+    "later_retention": {
+      "draws": 4000,
+      "full_mean": 1.0,
+      "hi": 0.0,
+      "histories": 64,
+      "history_sd": 0.0,
+      "lo": 0.0,
+      "mean": 0.0,
+      "seed_sd": 0.0,
+      "seeds": 5
+    },
+    "retention": {
+      "draws": 4000,
+      "full_mean": 1.0,
+      "hi": 0.0,
+      "histories": 64,
+      "history_sd": 0.0,
+      "lo": 0.0,
+      "mean": 0.0,
+      "seed_sd": 0.0,
+      "seeds": 5
+    },
+    "rollback_retention": {
+      "draws": 4000,
+      "full_mean": 0.9903485186688311,
+      "hi": 0.0,
+      "histories": 64,
+      "history_sd": 0.0,
+      "lo": 0.0,
+      "mean": 0.0,
+      "seed_sd": 0.0,
+      "seeds": 5
+    },
+    "utility": {
+      "draws": 4000,
+      "full_mean": 0.9320652173913043,
+      "hi": 0.0,
+      "histories": 64,
+      "history_sd": 0.0,
+      "lo": 0.0,
+      "mean": 0.0,
+      "seed_sd": 0.0,
+      "seeds": 5
+    }
+  },
+  "selective_writes": 20.2,
+  "sha256": "a326d66f1f09709c1abc19a58e06f2683d9285e7e33e39e1ab44a5a2c394a46b"
+}

@@ -53,7 +53,7 @@ printf '%s\n' '{"operation":"put","args":{"kind":"chat","body":"Pine meeting roo
 | `list`, `revisions`, `storage`, `audit` | Current sources, revision receipts, byte accounting, and a fresh check of visible cards, links and raw sources. No arguments. |
 | `inspect` | `uid` and optional `raw=true` to include `body_b64`. View text, extraction locator, SHA-256, parent links, materialization revision, current plan and index keys. |
 | `verify` | `uid` and original bytes as `body`. Check digest and repeat extraction. |
-| `correct` | `uid`, `body` and optional `media`, `title`, `parents`, `at`. Atomically retire the prior version and descendants, returning a new ID. A metadata-only correction can reuse identical bytes. |
+| `correct` | `uid`, `body` and optional `media`, `title`, `parents`, `at`. Atomically retire the prior version and descendants, returning a new ID. Omitted metadata retains its existing value. Supply a new title or `title=""` when the label also needs correction. A metadata-only correction can reuse identical bytes. |
 | `delete` | `uid`, optional `at`. Retire the root and every declared descendant. Returns their IDs. |
 | `expire` | `uid`. Remove original bytes while retaining extracted evidence and the digest. This simulates a missing source. Use delete to forget. |
 | `migrate` | `manager` (Python object, or packaged name `starter` or `manager` over JSON), optional `expected` revision and `mode` (`selective` or `rebuild`). |

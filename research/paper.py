@@ -140,6 +140,35 @@ def generate(data, folder=Path("paper")):
     def effect(part, name, scope="linear", metric=None):
         return parts[part]["contrasts"][scope + "/" + name][metric or parts[part]["estimator"]]
 
+    replay = json.loads((RESULTS / "teacher-replay.json").read_text())
+    if replay["freeze"] != data["freeze"]:
+        raise ValueError("teacher replay does not match the study")
+    for field, name in (
+        ("sessions", "TeacherSessions"),
+        ("ADD", "TeacherAdds"),
+        ("UPDATE", "TeacherUpdates"),
+        ("displayed", "TeacherDisplayed"),
+        ("remapped", "TeacherRemapped"),
+        ("omissions", "TeacherOmissions"),
+        ("nonzero_ADD", "TeacherChangedAdds"),
+    ):
+        value(name, replay["counts"][field])
+    probes = replay["credit_unit_probes"]
+    value("TeacherMixed", probes["mixed"]["sessions_with_questions"])
+    value("TeacherMixedChanges", probes["mixed"]["changed_e2_e3"])
+    value("TeacherPure", probes["add_only"]["sessions_with_questions"])
+
+    reindex = json.loads((RESULTS / "reindex.json").read_text())
+    repeat = json.loads((RESULTS / "retraining.json").read_text())
+    if any(r["freeze"] != data["freeze"] for r in (reindex, repeat)):
+        raise ValueError("supplementary checks do not match selection")
+    value("RepeatStages", repeat["stages"])
+    value("RepeatMatches", repeat["stages"] - len(repeat["differences"]))
+    value("SameInputs", reindex["cases"])
+    value("EqualCards", reindex["same_ordered_cards"])
+    value("EqualCounts", reindex["same_counts"])
+    value("EqualDelta", delta(reindex["selective_minus_full"]["utility"]["mean"]))
+
     m = "migration"
     rows, costs = [], []
     for condition in ("complete", "missing"):
