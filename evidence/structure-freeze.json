@@ -1,0 +1,13 @@
+{
+  "digest": "8cac6a0aaf737f2d7fc856259838874006107c029bd5d30a72479c0d4610ff0d",
+  "spec": {
+    "files": {
+      "docs/questionnaires.md": "6d4c2bb8b6e3d7082cf62d96cd6d213914fd314bdc58dd4133232cfbed265161",
+      "memhelix/strategy.py": "2b762ca252de56cfa2938aaffd5da5a3fcaf982066e58898905b7690e62c2bbf",
+      "study/structure.py": "a18c4c4c0f97bc7edf6f63ce8b58f1fb72a6c6c552714ae25b05953402efc387",
+      "study/tree.py": "95cf7c5b6759012600b27da3fce3b3b7566561d9aa1d48c20c8bf5215283aed4"
+    },
+    "parent": "5a4ad0d275b4c49ed418d0311d8d63b865ad4dfeef7e0ffe352a6a443be8e344",
+    "seed": 11
+  }
+}
