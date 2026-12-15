@@ -2,6 +2,25 @@
 
 Create one `Memory(path, space="default", manager=None)` per logical space. A new space starts on the packaged promoted model unless you pass a `Manager`. Reopening uses the stored weights. Each space has its own clock, source IDs, withdrawals, policy and revisions. Spaces are namespaces for one trusted operator. They provide no authentication boundary.
 
+## Task results
+
+Use a task ID when choosing an action that depends on a receipt. Ordinary text retrieval may return a related task description before its result arrives. A typed lookup scans only that task’s direct, live outcome children. It reports pending, unavailable, conflict, or received. Only a unique available result with one literal assignment can produce a suggested value. The caller controls whether any action happens.
+
+```python
+from memhelix import Memory
+from memhelix.receipts import receipt
+
+with Memory(":memory:") as db:
+    uid = db.put("task", "Ship the sample")
+    assert receipt(db, uid)["state"] == "pending"
+    result = db.put("outcome", "Courier = Wren", parents=[uid])
+    assert receipt(db, uid)["source"] == result
+    db.delete(result)
+    assert receipt(db, uid)["action"] is None
+```
+
+Use `memhelix receipt --db example.sqlite TASK_ID` or `Client().request("receipt", uid=task_id)` with the CLI server. This application-level lookup was added after the frozen evaluation exposed premature decisions. The study reports the original reader’s results.
+
 ## Operations
 
 Use Python methods or send a JSON object with the same keyword arguments to `POST /v1/<operation>` on the loopback server. The response contains `result` or `error`. HTTP status codes include 200, 400, 404, 413 and 415. The HTTP SDK uses `Client(port=8765).request(operation, **args)`. In the stream service, send one object per line and read one response per line.
@@ -16,6 +35,7 @@ printf '%s\n' '{"operation":"put","args":{"kind":"chat","body":"Pine meeting roo
 | `put` | `kind`, `body`, optional `title`, `media`, `parents`, `at`. Returns the new source ID. Declare every input to a derived observation as a parent. |
 | `put_session` | `entries` with the same fields except `at`. One optional outer `at`. Commits all entries or none. Writers see the same strictly earlier prefix. |
 | `advance` | Move the availability clock forward, optionally to `at`. Each write defaults to the next tick. Equal ticks share a session. |
+| `receipt` | `uid` of an existing task. Returns state and linked evidence, with no lexical fallback. |
 | `ask` | `question`, optional `reader` (`linear` or `quadratic`), `action` boolean. Returns a citation, top three ranked IDs and matched terms. A null answer means the reader declined. A select action is data for the caller, never executed here. |
 | `list`, `revisions`, `storage`, `audit` | Current sources, revision receipts, byte accounting, and a fresh check of visible cards, links and raw sources. No arguments. |
 | `inspect` | `uid` and optional `raw=true` to include `body_b64`. View text, extraction locator, SHA-256, parent links, materialization revision, current plan and index keys. |
@@ -39,3 +59,10 @@ Raw bytes, extracted text, locators, card and postings for a withdrawn ID are re
 Deletion is scoped to the source and supplied dependency links. Independently entered paraphrases, backups, old database copies, snapshots already delivered to clients and external exports are outside that scope. No physical media erasure guarantee is made. Refresh the browser to read the current ledger after changes. Keep the database on a protected filesystem. The service binds to loopback, has no user authentication or encryption, and is for trusted local inputs only. Avoid untrusted files or exposing the port to a network.
 
 To install a trained local JSON checkpoint, use `memhelix install --db example.sqlite path/to/model.json`. Models are finite numeric arrays and bounded recipe flags. No model-provided code is executed. The SDK does not train on your private database.
+
+
+## Understanding a proposal
+
+Run `memhelix trials` for the deployment seed’s development decisions and `memhelix trials --round 1` to see the initial failure report, proposer probabilities, budget, candidate hash, before/after metrics and reason. The probabilities precede the mask for disallowed or previously tried edits. Failure shares are averaged over diagnostic histories. Each row compares the candidate with the retained parent on the same eight development users. Different rows draw different users, so the prior score need not equal the previous row’s trial score.
+
+For another seed from the source checkout, run `python -m research.decisions --seed 23`. Add `--trial 2 --export candidate.json` to extract a specific proposed model with its receipt. Without `--trial`, export gives the selected model. Use a separate scratch database to explore rejected proposals.

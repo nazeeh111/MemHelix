@@ -24,17 +24,21 @@ Open [the local revision inspector](http://127.0.0.1:8765/). Ask **Orchid image 
 
 The first switch inspects seven records. A courier result arrives later. The room changes, a booking and its derived summary are deleted, and the demo rebuilds, rolls back, and reapplies the promoted manager. It verifies three withdrawn terms and five current answers with source IDs. Revision history contains policy and count information. Historical payloads are never restored.
 
+Run `memhelix trials` to see the proposed edits and gate decisions behind the shipped policy. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. Only generated demo records go into that file.
+
 ## Embed it
 
 ```python
 from memhelix import Memory
+from memhelix.receipts import receipt
 
 with Memory(":memory:") as memory:
     job = memory.put("task", "Orchid courier request = Wren")
-    receipt = memory.put("outcome", "Orchid courier confirmed outcome = North-19",
+    assert receipt(memory, job)["state"] == "pending"
+    result_id = memory.put("outcome", "Orchid courier confirmed outcome = North-19",
                          parents=[job])
-    answer = memory.ask("Orchid courier outcome?", action=True)
-    print(answer["action"], memory.inspect(receipt)["parents"])
+    answer = receipt(memory, job)
+    print(answer["action"], memory.inspect(result_id)["parents"])
     memory.delete(job)
     assert not memory.ask("North-19")["evidence"]
 ```

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from memhelix import Client, Memory
 from memhelix.fixtures import document, swatch
-from memhelix.server import handler, serve, stdio
+from memhelix.receipts import handler, serve, stdio
 
 
 class Wire:
@@ -64,6 +64,16 @@ class Service(unittest.TestCase):
         self.assertIn("error", self.dispatch("/v1/put", {"kind": "unknown", "body": "x"}, 400))
         self.assertIn("error", self.dispatch("/v1/migrate", {"manager": "unknown"}, 400))
 
+    def test_task_route(self):
+        task = self.dispatch("/v1/put", {"kind": "task", "body": "Aster courier = Bay"})
+        self.assertEqual(self.dispatch("/v1/receipt", {"uid": task})["state"], "pending")
+        uid = self.dispatch(
+            "/v1/put", {"kind": "outcome", "body": "Assigned courier = Reed", "parents": [task]}
+        )
+        self.assertEqual(self.dispatch("/v1/receipt", {"uid": task})["source"], uid)
+        self.dispatch("/v1/delete", {"uid": task})
+        self.assertIn("error", self.dispatch("/v1/receipt", {"uid": task}, 404))
+
     def test_stream(self):
         lines = [
             "bad",
@@ -83,6 +93,9 @@ class Service(unittest.TestCase):
             thread.start()
             try:
                 client = Client(server.server_port)
+                job = client.request("put", kind="task", body="Deliver parcel")
+                self.assertEqual(client.request("receipt", uid=job)["state"], "pending")
+                client.request("delete", uid=job)
                 image, pdf = client.request(
                     "put_session",
                     entries=[

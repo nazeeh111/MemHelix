@@ -139,7 +139,7 @@ function list(){
 async function detail(uid){
   const token=++epoch;selected=uid;
   const a=$('detail');a.replaceChildren();list();
-  if(!uid){a.append(node('p','Use the SDK or API to add a source.'));return}
+  if(!uid){a.append(node('p',items.length?'No source matched. Select a record to inspect it.':'Use the SDK or API to add a source.'));return}
   const s=await api('inspect',{uid,raw:true});
   if(token!==epoch)return;
   const head=node('div',undefined,'row');
@@ -159,6 +159,17 @@ async function detail(uid){
   field('Index',s.plan? s.plan+' · written in r'+s.materialized_at_revision+' · active in r'+s.revision:'Excluded from current index');
   field('Terms',terms,'mono');
   field('Source ID',s.id,'mono');
+  if(s.kind==='task'){
+    const linked=await api('receipt',{uid});
+    if(token!==epoch)return;
+    const info=node('span',linked.state);
+    for(const id of linked.evidence){
+      const jump=node('button',id.slice(0,12),'link');
+      jump.onclick=()=>{hits=[];detail(id).catch(fail)};
+      info.append(' · ',jump);
+    }
+    field('Receipt',info);
+  }
   if(s.parents.length){
     const parents=node('div');
     for(const p of s.parents){
@@ -203,7 +214,7 @@ $('search').onsubmit=async e=>{
     hits=answer.hits;
     $('response').replaceChildren(node('b',answer.answer||'No supported answer'),
       node('span',' · '+hits.length+' retrieved · r'+answer.revision,'meta'));
-    await detail(answer.source||hits[0]?.id||items[0]?.id);
+    await detail(answer.source||hits[0]?.id);
   } catch(err){fail(err)}
 };
 $('reset').onclick=()=>{hits=[];$('response').replaceChildren();$('query').value='';load().catch(fail)};

@@ -24,3 +24,5 @@ jobs:
           cd "$RUNNER_TEMP"
           memhelix demo --db demo.sqlite
           memhelix audit --db demo.sqlite
+          memhelix trials
+          memhelix preview preview.html

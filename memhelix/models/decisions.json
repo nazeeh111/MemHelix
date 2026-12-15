@@ -1,0 +1,259 @@
+{
+  "deployed": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+  "seed": 11,
+  "starter": "833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf",
+  "trials": [
+    {
+      "accepted": true,
+      "after": {
+        "answer_accuracy": 0.9285714285714286,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9565217391304348
+      },
+      "before": {
+        "answer_accuracy": 0.5982142857142857,
+        "hit3": 0.8618421052631579,
+        "success": 0.9166666666666666,
+        "unsupported_rate": 0.14549689858713774,
+        "utility": 0.7228260869565217
+      },
+      "candidate": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+      "development_users": 8,
+      "edit": "concepts",
+      "expectation": "Group equivalent terms when relevant evidence has little literal overlap.",
+      "head_before_masking": {
+        "concepts": 0.7995595819552771,
+        "contrast": 0.007794167831454779,
+        "facets": 0.17644584762905752,
+        "precision": 0.008929872717351886,
+        "recency": 0.0037262091037310796,
+        "replay": 0.0035443207631273717
+      },
+      "parent": "833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf",
+      "reason": "Promoted",
+      "recipe": {
+        "concepts": true,
+        "contrast": false,
+        "facets": false,
+        "precision": false,
+        "recency": false,
+        "replay": false
+      },
+      "rl_updates": 10,
+      "rollouts": 320,
+      "round": 1,
+      "safe": true,
+      "training_diagnosis": {
+        "abstained": 0.4938267920804685,
+        "abstention_rate": 0.4076086956521739,
+        "action": 0.08948266806722688,
+        "extraction": 0.0,
+        "failure_rate": 0.29891304347826086,
+        "false_recall": 0.0,
+        "image": 0.24962996562261267,
+        "installed_concepts": 0.0,
+        "installed_contrast": 0.0,
+        "installed_facets": 0.0,
+        "installed_precision": 0.0,
+        "installed_recency": 0.0,
+        "installed_replay": 0.0,
+        "low_overlap": 0.0,
+        "old": 0.4849797873694932,
+        "retrieval": 0.3658983479755539,
+        "short_plan": 0.0,
+        "wrong_source": 0.1402748599439776
+      }
+    },
+    {
+      "accepted": false,
+      "after": {
+        "answer_accuracy": 0.90625,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9429347826086957
+      },
+      "before": {
+        "answer_accuracy": 0.90625,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9429347826086957
+      },
+      "candidate": "bd024f00ddeb25235f600b0ee79e6e86b70250fb47cb129215f75f3901725cec",
+      "development_users": 8,
+      "edit": "precision",
+      "expectation": "Discount lone matches and records with many unrelated keys.",
+      "head_before_masking": {
+        "concepts": 0.1962892034742815,
+        "contrast": 0.008183400692094916,
+        "facets": 0.2564459408855672,
+        "precision": 0.3351932749770521,
+        "recency": 0.19941248651291402,
+        "replay": 0.004475693458090139
+      },
+      "parent": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+      "reason": "Rejected on tie",
+      "recipe": {
+        "concepts": true,
+        "contrast": false,
+        "facets": false,
+        "precision": true,
+        "recency": false,
+        "replay": false
+      },
+      "rl_updates": 10,
+      "rollouts": 320,
+      "round": 2,
+      "safe": true,
+      "training_diagnosis": {
+        "abstained": 1.0,
+        "abstention_rate": 0.26358695652173914,
+        "action": 0.0,
+        "extraction": 0.0,
+        "failure_rate": 0.08967391304347827,
+        "false_recall": 0.0,
+        "image": 0.0,
+        "installed_concepts": 1.0,
+        "installed_contrast": 0.0,
+        "installed_facets": 0.0,
+        "installed_precision": 0.0,
+        "installed_recency": 0.0,
+        "installed_replay": 0.0,
+        "low_overlap": 0.0,
+        "old": 0.41041666666666665,
+        "retrieval": 0.0,
+        "short_plan": 0.0,
+        "wrong_source": 0.0
+      }
+    },
+    {
+      "accepted": false,
+      "after": {
+        "answer_accuracy": 0.875,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9239130434782609
+      },
+      "before": {
+        "answer_accuracy": 0.875,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9239130434782609
+      },
+      "candidate": "5cc510b27dcd26cd20088efeefbba9a989528b350e9a0983e0445fe3980b2e3f",
+      "development_users": 8,
+      "edit": "facets",
+      "expectation": "Expose media type, task state and source tails that a short pointer can lose.",
+      "head_before_masking": {
+        "concepts": 0.1962892034742815,
+        "contrast": 0.008183400692094916,
+        "facets": 0.2564459408855672,
+        "precision": 0.3351932749770521,
+        "recency": 0.19941248651291402,
+        "replay": 0.004475693458090139
+      },
+      "parent": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+      "reason": "Rejected on tie",
+      "recipe": {
+        "concepts": true,
+        "contrast": false,
+        "facets": true,
+        "precision": false,
+        "recency": false,
+        "replay": false
+      },
+      "rl_updates": 10,
+      "rollouts": 320,
+      "round": 3,
+      "safe": true,
+      "training_diagnosis": {
+        "abstained": 1.0,
+        "abstention_rate": 0.26358695652173914,
+        "action": 0.0,
+        "extraction": 0.0,
+        "failure_rate": 0.08967391304347827,
+        "false_recall": 0.0,
+        "image": 0.0,
+        "installed_concepts": 1.0,
+        "installed_contrast": 0.0,
+        "installed_facets": 0.0,
+        "installed_precision": 0.0,
+        "installed_recency": 0.0,
+        "installed_replay": 0.0,
+        "low_overlap": 0.0,
+        "old": 0.41041666666666665,
+        "retrieval": 0.0,
+        "short_plan": 0.0,
+        "wrong_source": 0.0
+      }
+    },
+    {
+      "accepted": false,
+      "after": {
+        "answer_accuracy": 0.8839285714285714,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0035714285714285713,
+        "utility": 0.9293478260869565
+      },
+      "before": {
+        "answer_accuracy": 0.8883928571428572,
+        "hit3": 1.0,
+        "success": 1.0,
+        "unsupported_rate": 0.0,
+        "utility": 0.9320652173913043
+      },
+      "candidate": "5d11781050d5e67cb7f73bbcea55c72b26b64df27697a4aeae592d77aebfa9f4",
+      "development_users": 8,
+      "edit": "recency",
+      "expectation": "Move later matching observations ahead of older distractors.",
+      "head_before_masking": {
+        "concepts": 0.1962892034742815,
+        "contrast": 0.008183400692094916,
+        "facets": 0.2564459408855672,
+        "precision": 0.3351932749770521,
+        "recency": 0.19941248651291402,
+        "replay": 0.004475693458090139
+      },
+      "parent": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+      "reason": "Rejected on lower utility",
+      "recipe": {
+        "concepts": true,
+        "contrast": false,
+        "facets": false,
+        "precision": false,
+        "recency": true,
+        "replay": false
+      },
+      "rl_updates": 10,
+      "rollouts": 320,
+      "round": 4,
+      "safe": true,
+      "training_diagnosis": {
+        "abstained": 1.0,
+        "abstention_rate": 0.26358695652173914,
+        "action": 0.0,
+        "extraction": 0.0,
+        "failure_rate": 0.08967391304347827,
+        "false_recall": 0.0,
+        "image": 0.0,
+        "installed_concepts": 1.0,
+        "installed_contrast": 0.0,
+        "installed_facets": 0.0,
+        "installed_precision": 0.0,
+        "installed_recency": 0.0,
+        "installed_replay": 0.0,
+        "low_overlap": 0.0,
+        "old": 0.41041666666666665,
+        "retrieval": 0.0,
+        "short_plan": 0.0,
+        "wrong_source": 0.0
+      }
+    }
+  ]
+}

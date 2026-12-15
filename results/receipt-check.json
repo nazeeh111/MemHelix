@@ -1,0 +1,15 @@
+{
+  "cost": {
+    "cpu_s": 4.015466,
+    "peak_rss_bytes": 43859968,
+    "wall_s": 303.10584183299216
+  },
+  "passed": {
+    "after": 384,
+    "before": 384,
+    "pending": 128,
+    "rollback": 64
+  },
+  "scope": "post-study deterministic task-ID contract only",
+  "users": 64
+}

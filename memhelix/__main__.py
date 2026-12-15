@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .fixtures import document, swatch
 from .policy import MODEL_DIR, Manager
-from .server import serve, stdio
+from .receipts import receipt, serve, stdio
 from .store import Memory
 
 
@@ -36,10 +36,10 @@ def demo(path=":memory:"):
         obsolete = store.put("chat", "Withdrawn booking = lodestar")
         derived = store.put("document", "Dispatch summary = ghostword", parents=[obsolete])
         before = store.ask("Orchid meeting room?")
-        earlier = store.ask("Confirmed outcome?")
+        earlier = receipt(store, job)
         migration = store.migrate(final, expected=1)
         # A result is available only on receipt, not when its task was issued.
-        receipt = store.put(
+        received_id = store.put(
             "outcome",
             "Orchid courier confirmed outcome = North-19",
             parents=[job],
@@ -70,9 +70,9 @@ def demo(path=":memory:"):
             ("Orchid image color?", image, "teal"),
             ("Orchid invoice code?", invoice, "Cobalt-73"),
             ("Orchid courier request?", job, "Wren"),
-            ("Orchid courier outcome?", receipt, "North-19"),
+            ("Orchid courier outcome?", received_id, "North-19"),
         ):
-            result = store.ask(question, action=uid == receipt)
+            result = store.ask(question, action=uid == received_id)
             if result["source"] != uid or result["answer"] != answer:
                 raise RuntimeError(
                     f"unexpected source or answer for {question}: {result['answer']}"
@@ -81,6 +81,8 @@ def demo(path=":memory:"):
                 {k: result[k] for k in ("answer", "action", "source")}
                 | {"question": question, "sha256": result["citation"]["sha256"]}
             )
+        if earlier["state"] != "pending" or receipt(store, job)["source"] != received_id:
+            raise RuntimeError("task result is not linked to its receipt")
         if earlier["answer"] is not None or set(removed) != {obsolete, derived}:
             raise RuntimeError("availability or lineage violation")
         return {
@@ -98,6 +100,9 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("demo", help="replay generated inputs").add_argument("--db", default=":memory:")
     sub.add_parser("preview", help="save an offline walkthrough of the demo").add_argument("path")
+    trials = sub.add_parser("trials", help="inspect packaged training decisions")
+    trials.add_argument("--round", type=int, choices=range(1, 5))
+    trials.add_argument("--json", action="store_true")
     for name in ("serve", "stdio", "inspect", "audit", "revisions", "ask", "install", "rollback"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--db", required=True)
@@ -114,8 +119,21 @@ def main():
             cmd.add_argument("--mode", choices=["selective", "rebuild"], default="selective")
         elif name == "rollback":
             cmd.add_argument("revision", type=int)
+    task = sub.add_parser("receipt", help="check a specific task without guessing")
+    task.add_argument("--db", required=True)
+    task.add_argument("--space", default="default")
+    task.add_argument("id")
     args = parser.parse_args()
-    if args.command == "preview":
+    if args.command == "trials":
+        from .trials import decisions, describe
+
+        value = decisions()
+        if args.round:
+            value = value["trials"][args.round - 1]
+        elif not args.json:
+            print(describe(value))
+            return
+    elif args.command == "preview":
         from .preview import walkthrough
 
         value = walkthrough(args.path)
@@ -135,7 +153,9 @@ def main():
                     except KeyboardInterrupt:
                         pass
                     return
-            if args.command == "install":
+            if args.command == "receipt":
+                value = receipt(store, args.id)
+            elif args.command == "install":
                 value = store.migrate(Manager.load(args.model), mode=args.mode)
             elif args.command == "rollback":
                 value = store.rollback(args.revision)

@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 from .store import Memory
+from .receipts import receipt
 
 
 def walkthrough(path):
@@ -20,11 +21,14 @@ def walkthrough(path):
         results = demo(database)
         with Memory(database) as store:
             items = store.list()
-            questions = [r["question"] for r in results["answers"]] + ["lodestar"]
+            questions = [r["question"] for r in results["answers"]] + ["Harbor reimbursement?"]
             data = {
                 "list": items,
                 "revisions": store.revisions(),
                 "storage": store.storage(),
+                "receipt": {
+                    s["id"]: receipt(store, s["id"]) for s in items if s["kind"] == "task"
+                },
                 "inspect": {s["id"]: store.inspect(s["id"], raw=True) for s in items},
                 "ask": {
                     r: {q: store.ask(q, reader=r) for q in questions}
@@ -47,7 +51,7 @@ for(const q of Object.keys(recorded.ask.linear)){
 $('query').replaceWith(chooser);chooser.style.flex='1';chooser.style.minWidth='0';
 $('refresh').textContent='Reset view';
 async function api(name,args={}){
-  if(name==='inspect')return recorded.inspect[args.uid];
+  if(name==='inspect'||name==='receipt')return recorded[name][args.uid];
   if(name==='ask')return recorded.ask[args.reader][args.question];
   return recorded[name];
 }
