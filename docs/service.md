@@ -2,6 +2,12 @@
 
 Create one `Memory(path, space="default", manager=None)` per logical space. A new space starts on the packaged promoted model unless you pass a `Manager`. Reopening uses the stored weights. Each space has its own clock, source IDs, withdrawals, policy and revisions. Spaces are namespaces for one trusted operator. They provide no authentication boundary.
 
+## Live walkthrough
+
+Use `memhelix demo --step` for a fresh temporary store, its own loopback server and the HTTP SDK. During each pause, refresh the printed inspector URL. The seven stops show the starter policy, the first migration, delivery, withdrawal and correction, reconstruction, rollback and the selected policy. The checks verify both binary inputs against their digests and extracted observations at every stop. The final JSON contains the seven states, the switch work counts and five cited answers.
+
+Omit the pauses with `memhelix demo --live`. The server closes on exit. An optional `--db` must name a new path, and keeps the data for a later `serve` call. The ordinary `memhelix demo` runs the same operations directly with no socket. The CLI demonstration uses generated data only.
+
 ## Task results
 
 Use a task ID when choosing an action that depends on a receipt. Ordinary text retrieval may return a related task description before its result arrives. A typed lookup scans only that task’s direct, live outcome children. It reports pending, unavailable, conflict, or received. Only a unique available result with one literal assignment and one strictly earlier task parent can produce a suggested value. A result shared by several tasks produces a conflict. Inspect the linked IDs or correct the parent links to resolve it. Additional non-task sources can document a receipt. The caller controls whether any action happens.

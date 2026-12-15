@@ -11,7 +11,7 @@ from .store import Memory
 
 
 def walkthrough(path):
-    from .__main__ import demo
+    from .demo import demo
 
     output = Path(path)
     if output.exists():

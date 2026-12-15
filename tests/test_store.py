@@ -215,6 +215,12 @@ class Persistence(unittest.TestCase):
         self.assertEqual(result["answers"][-1]["action"]["value"], "North-19")
         self.assertIsNone(result["outcome_before_receipt"])
         self.assertTrue(result["audit"]["valid"])
+        phases = result["phases"]
+        self.assertEqual([r["revision"] for r in phases], [1, 2, 2, 2, 3, 4, 5])
+        self.assertEqual([r["live"] for r in phases], [7, 7, 8, 6, 6, 6, 6])
+        self.assertEqual([r["receipt"] for r in phases], ["pending"] * 2 + ["received"] * 5)
+        self.assertEqual([r["room"] for r in phases], ["Lakeview"] * 3 + ["Indigo"] * 4)
+        self.assertEqual([r["retired"] for r in phases], [0] * 3 + [3] * 4)
         with self.assertRaisesRegex(ValueError, "new database"):
             demo(self.path)
 

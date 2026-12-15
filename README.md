@@ -10,7 +10,7 @@ This is a research preview for trusted local use. Its small open-weight manager 
 
 ## Try a migration
 
-Python 3.11 or newer is required.
+Use Python 3.11 or newer. The interactive demo runs a local HTTP server on a temporary port, prints the inspector URL, and pauses between changes.
 
 ```sh
 git clone https://github.com/nazeeh111/MemHelix.git
@@ -18,11 +18,12 @@ cd MemHelix
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-memhelix demo --db example.sqlite
-memhelix serve --db example.sqlite
+memhelix demo --step
 ```
 
-Open [the local revision inspector](http://127.0.0.1:8765/). Ask **Orchid image color?** and inspect the original PNG and measured RGB. Ask **Orchid meeting room?** to find the corrected value `Indigo`. The demo generates its inputs and requires a fresh path. Run `memhelix demo` without a path for a disposable check.
+Open the printed URL. Ask **Orchid image color?** to inspect the original PNG and measured RGB. Select **Courier request** to watch the receipt change from pending to received. Press Enter in the terminal to advance and refresh the inspector. Trace **Orchid meeting room?** before and after the correction to see the answer change from `Lakeview` to `Indigo`.
+
+Run `memhelix demo --live` for an unattended HTTP check or `memhelix demo` without a socket. To keep the generated example, use `memhelix demo --db example.sqlite` on a fresh path. Reopen it with `memhelix serve --db example.sqlite` and visit [the local inspector](http://127.0.0.1:8765/).
 
 The first switch inspects seven records. A courier result arrives later. The room changes, a booking and its derived summary are deleted, and the demo rebuilds, rolls back, and reapplies the promoted manager. It verifies three withdrawn terms and five current answers with source IDs. Revision history contains policy and count information. Historical payloads are never restored.
 
@@ -30,7 +31,7 @@ Run `memhelix trials` to see the proposed edits and gate decisions behind the sh
 
 ## Wait for a task receipt
 
-Use an explicit task ID for completion checks. The general text reader can pick a related value before the result arrives. A receipt lookup returns a state and requires a unique, directly linked outcome before it suggests a value.
+Use an explicit task ID for completion checks. The general text reader can pick a related value before the result arrives. A receipt lookup returns a state. To suggest a value it requires a single directly linked outcome exclusive to that task.
 
 ```python
 from memhelix import Memory
@@ -71,7 +72,7 @@ Selective minus rebuild was **+15.96 points** on later utility, with a paired 95
 
 ## Reproduce the comparisons
 
-This is a **partial reconstruction** of [MemRSI](https://arxiv.org/abs/2611.36706). It uses the released teacher batches, captioned episodes and executable credit routers, a different speaker split, small local models and lexical metrics. It does not replicate the authors' GPU run or judge scores. MemEvolve-R and Reglos-R are compatible mechanism controls. [Upstream checks](results/upstream.json) distinguish validation of released records from new experiments.
+This is a **partial reconstruction** of [MemRSI](https://arxiv.org/abs/2611.36706). It uses the released teacher batches, captioned episodes and executable credit routers, a different speaker split, small local models and lexical metrics. It does not replicate the authors' GPU run or judge scores. MemEvolve-R and Reglos-R are compatible mechanism controls. [Upstream checks](results/upstream.json) distinguish replay of released scores from new experiments.
 
 ```sh
 python -m unittest discover -v
