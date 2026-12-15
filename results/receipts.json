@@ -1,0 +1,41 @@
+{
+  "freeze": "9d8273b188c1c58eab194bbae6bb06a90c0412b0a65083b8e9b97c9293166e24",
+  "parts": {
+    "gallery": {
+      "executions": 172,
+      "histories": 4,
+      "rows": 480,
+      "sha256": "15d5a942d5e3aa81ad2a3680c645ac45ddda3f86d6093254fe8ec1d0eaf7adda"
+    },
+    "locomo": {
+      "executions": 334,
+      "histories": 6,
+      "rows": 720,
+      "sha256": "aea6d35574dfa1a4bf491dddcf1a16ae9ee62ef5f907878c4a8b6bac216368df"
+    },
+    "migration": {
+      "executions": 1920,
+      "histories": 64,
+      "rows": 1920,
+      "sha256": "e2f5e8812cb60c2f1ebb5dbfb496cc6f4b21ba44faed721ee57195e3b50fc720"
+    },
+    "online": {
+      "executions": 480,
+      "histories": 48,
+      "rows": 480,
+      "sha256": "a19f30670f6630996fcd7968fc80a737620993b7702b6f97c1eb3b190e7c3f60"
+    },
+    "service": {
+      "executions": 2540,
+      "histories": 64,
+      "rows": 9600,
+      "sha256": "f97f74e96f0ab6142267b0c920f0abd34c392ae77ac7e9b43f634cf12310451f"
+    },
+    "shift": {
+      "executions": 1912,
+      "histories": 48,
+      "rows": 7200,
+      "sha256": "8324b66391321eba2658509d8709605e9f3d78b05e94ea31b4e45c7b8cbadb4f"
+    }
+  }
+}

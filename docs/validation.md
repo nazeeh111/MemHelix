@@ -1,0 +1,21 @@
+# Validation boundaries
+
+## Live evidence
+
+Run `python -m unittest tests.test_store.Persistence.test_deleted_memory_stays_absent_after_migration_and_rollback -v`. This regression opens a fresh on-disk database, removes a task, an expired linked outcome and a descendant with two parents, and corrects an independent fact. It reopens the file for each selective switch, full rebuild and rollback, then checks application reads and the source, card and posting tables. It also tries replaying withdrawn bytes.
+
+The graph test in `tests/test_lifecycle.py` independently propagates withdrawals among declared parents and compares the resulting membership across 144 operations. It reopens between operations, changes policies, checks every retired ID and checks for the generated marker bytes in the closed SQLite files. This is a bounded test of those files. It offers no physical erasure guarantee for snapshots, backups, earlier exports, unrelated paraphrases or operating-system storage.
+
+The reader isolation test pauses a writer during replacement. A second connection can still query the prior committed revision until the writer commits. The failure injection test interrupts a rebuild, then checks that the old index and revision remain intact. Session tests use an explicit policy where adding one source within a session would change the next write. The service and reward simulation must agree on plans, terms, ranks and citations.
+
+## Live interfaces
+
+`MEMHELIX_TCP_TEST=1 python -m unittest discover -v` enables the live TCP check. CI installs the package and uses a real client. The stream service and an in-process HTTP parser test also run without network access. The packaged walkthrough is static and uses only synthetic inputs. The browser viewer is a read-only client. It does not subscribe to updates, so refresh it after a concurrent change.
+
+## Interpretation
+
+* No external task action executes. A select value is inert. Check the explicit receipt endpoint before making decisions that depend on completion.
+* The color test covers generated swatches. The public runs use captioned dialogue. The image extractor has no object recognition and cannot describe arbitrary photographs.
+* All migration results are conditional on the retained evidence ledger. Rebuilding from original bytes alone has less information in the source-expiry condition. Rebuilding from previously extracted observations would remove this asymmetry.
+* The bootstrap pairs entire histories and seeds. The generated families share a vocabulary and templates. Public sample sizes are four and six histories. No policy is selected using these final outcomes.
+* The fixed-ranker comparison uses the initial E0 network to rank all four reports while each candidate still trains. The first proposal is shared and no subsequent changes pass. `python -m research.check_results` independently replays 40 ranking distributions across both methods and all seeds, verifies matched training steps, and checks the selected weights for equality. The experiment cannot establish that a larger or open-ended search would also tie.

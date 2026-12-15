@@ -176,7 +176,17 @@ def comparisons(part, receipts):
             grouped[group_key(part, row)][row["seed"], record["i"]] = row
     public = part in ("gallery", "locomo")
     target = "token_f1" if public else "utility"
+    # Exploratory decomposition of token F1, computed after all decisions.
+    if public:
+        for pairs in grouped.values():
+            for row in pairs.values():
+                row["positive_f1"] = (row["f1"] - row["refused"]) / row["positive"]
+                row["always_decline"] = row["negative"] / row["n"]
     totals = {k: aggregate(v, part, target) for k, v in grouped.items()}
+    if public:
+        for k, pairs in grouped.items():
+            totals[k]["positive_f1"] = paired(matrix(pairs, "positive_f1"), 0)
+            totals[k]["always_decline"] = paired(matrix(pairs, "always_decline"), 0)
     protagonist = {"migration": "selective", "online": "online"}.get(
         part, "promoted" if public else "recursive"
     )
@@ -192,6 +202,8 @@ def comparisons(part, receipts):
             if part == "migration"
             else (target,)
         )
+        if public:
+            fields = (*fields, "positive_f1")
         differences[name] = {k: paired(matrix(main, k), matrix(rows, k)) for k in fields}
         if part == "migration":
             for k in ("wall_ns", "cpu_ns"):
@@ -235,7 +247,20 @@ def training_report():
                 if "updates" in info:
                     counts["updates"] += info["updates"]
                     counts["head_updates"] += info.get("head_updates", 0)
-                    counts.update(info.get("counts", {}))
+                    counts["counterfactual_histories"] += info.get("diagnostic_histories", 0)
+                    if info.get("proposal"):
+                        counts["report_histories"] += 8
+                    if "accepted" in info:
+                        counts["gate_histories"] += 16 if part == "service" else 6
+                        counts["guard_checks"] += 1
+                        if not info["accepted"]:
+                            counts["rejected_block_updates"] += info["updates"]
+                            counts["rejected_head_updates"] += info.get("head_updates", 0)
+                    if isinstance(info.get("counts"), dict):
+                        counts.update(info["counts"])
+                    elif name == "warm":
+                        counts["teacher_turns"] += info["rows"]
+                        counts["sft_updates"] += info["updates"]
                 if "accepted" in info:
                     trial_log.append(
                         {
@@ -251,6 +276,13 @@ def training_report():
                 if name.startswith("all-"):
                     for label in ("support", "four_support"):
                         coverage.update({label + "_" + k: v for k, v in info[label].items()})
+                if "search" in info:
+                    for test in info["search"]:
+                        counts["search_histories"] += 8 * test["searched"]
+                        counts["gate_histories"] += 16
+                        counts["guard_checks"] += 1
+                        if name == "reglos":
+                            counts["critic_histories"] += 16
                 stages[name].append(row)
             if part == "service":
                 deployed = selected["recursive"]
@@ -305,7 +337,7 @@ def main():
         result["parts"][part] = comparisons(part, records)
     save(RESULTS / "summary.json", result)
     with (RESULTS / "scores.csv").open("w", newline="") as fp:
-        writer = csv.writer(fp)
+        writer = csv.writer(fp, lineterminator="\n")
         writer.writerow(
             [
                 "experiment",

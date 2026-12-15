@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
+      - run: python -m research.check_results
       - run: python -m unittest discover -v
         env:
           MEMHELIX_TCP_TEST: "1"

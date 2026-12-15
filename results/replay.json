@@ -1,0 +1,18 @@
+{
+  "cost": {
+    "cpu_s": 5.345559000000001,
+    "peak_rss_bytes": 72466432,
+    "wall_s": 309.13468683397514
+  },
+  "matched": {
+    "E0": true,
+    "recursive": true,
+    "warm": true
+  },
+  "path": {
+    "E0": "833b87a24a4de04a569721f9bf9f311184bbf9bb004fa59c72026b6571f9f3cf",
+    "recursive": "67ca7b07fab5e6491d7825060a23e99e2e7cc026cd73df3c72fbe269e8ba7e97",
+    "warm": "8ab7aa6ad2c6857804bf789bad679a9c83d387b19c5c06a277a5425c32416c7c"
+  },
+  "seed": 11
+}

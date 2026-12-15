@@ -6,6 +6,8 @@ MemHelix is a local Python service for tracing an answer back to a conversation,
 
 This is a research preview for trusted local use. Its small open-weight manager and two extractive readers run on CPU. It measures image palette colors, reads PDF text layers and selects literal values or sentences. It has no general visual question answering, hosted judge or autonomous external actions.
 
+[Study and null results](results/README.md) · [Paper](paper/paper.pdf) · [LaTeX](paper/arxiv-source.zip) · [Reproduce](docs/reproduce.md)
+
 ## Try a migration
 
 Python 3.11 or newer is required.
@@ -26,7 +28,9 @@ The first switch inspects seven records. A courier result arrives later. The roo
 
 Run `memhelix trials` to see the proposed edits and gate decisions behind the shipped policy. For a portable recorded walkthrough, use `memhelix preview walkthrough.html` with a new filename. Only generated demo records go into that file.
 
-## Embed it
+## Wait for a task receipt
+
+Use an explicit task ID for completion checks. The general text reader can pick a related value before the result arrives. A receipt lookup returns a state and requires a unique, directly linked outcome before it suggests a value.
 
 ```python
 from memhelix import Memory
@@ -36,7 +40,7 @@ with Memory(":memory:") as memory:
     job = memory.put("task", "Orchid courier request = Wren")
     assert receipt(memory, job)["state"] == "pending"
     result_id = memory.put("outcome", "Orchid courier confirmed outcome = North-19",
-                         parents=[job])
+                           parents=[job])
     answer = receipt(memory, job)
     print(answer["action"], memory.inspect(result_id)["parents"])
     memory.delete(job)
@@ -45,13 +49,37 @@ with Memory(":memory:") as memory:
 
 Use the [SDK and service reference](docs/service.md) for sessions, verification, source expiry, correction scope, and the JSON interface. `memhelix stdio --db local.sqlite` offers the same operations without a listening socket.
 
-## Training and evidence
+## What changed, and what survived?
 
-The [evaluation contract](docs/protocol.md) describes the reconstruction of [MemRSI](https://arxiv.org/abs/2611.36706), independent promotion tests and controls. The packaged starting policy and promoted policy come from the first specified seed. [Upstream checks](results/upstream.json) replay released decision records and validate teacher transactions. These checks do not reproduce the authors' GPU training or judge calls. The full comparison is in progress.
+The packaged manager has 706 parameters. A supervised write policy learns from projected teacher actions. State-conditioned group RL scores candidate plans against later answers. A second head uses failure reports to rank executable edits. Each candidate retrains for a fixed budget. A strict development gate keeps the parent unless supported utility increases and a withdrawal check passes.
+
+On 64 generated migration histories, five seeds and two source conditions, the experiment opened 1,920 SQLite databases. **Complete originals gave the same utility after selective migration and rebuild.** The advantage appeared when eight originals expired but their extracted evidence remained available.
+
+| With eight expired originals | Useful answers retained at switch | Later answers and actions correct |
+| --- | ---: | ---: |
+| Keep the old system | 100.0% | 68.6% |
+| Rebuild from available originals | 62.1% | 77.2% |
+| Selectively migrate | 100.0% | 93.2% |
+
+Selective minus rebuild was **+15.96 points** on later utility, with a paired 95% interval of [15.59, 16.34]. The comparison gives selective migration more usable evidence under expiry. Rolling back to the old policy after later sessions retained 99.0% of the earlier successes. All 30,720 repeated checks for retired IDs passed. [Deletion scope and verification](docs/validation.md) describe what those checks cover.
+
+### Where the learned manager failed
+
+* On a different 64-user generated test the selected manager scored 93.0%. A static full index with aliases tied it. Ranking every edit with the initial network while still training candidates selected the same checkpoints. Only the shared first edit passed. The writer settled on the detail plan for all 12,160 writes. The gain came from added vocabulary keys.
+* The ordinary linear reader acted before delivery on all 1,920 pre-receipt probes. The task-ID lookup above was added separately, with its own [contract tests](results/receipt-check.json). The original failed results remain in the study.
+* On four held-out Mem-Gallery histories the gated reconstruction scored 3.25 token-F1 points versus 11.31 for BM25. On six LoCoMo histories it scored 20.17. Always declining would score 22.44.
+
+## Reproduce the comparisons
+
+This is a **partial reconstruction** of [MemRSI](https://arxiv.org/abs/2611.36706). It uses the released teacher batches, captioned episodes and executable credit routers, a different speaker split, small local models and lexical metrics. It does not replicate the authors' GPU run or judge scores. MemEvolve-R and Reglos-R are compatible mechanism controls. [Upstream checks](results/upstream.json) distinguish validation of released records from new experiments.
 
 ```sh
 python -m unittest discover -v
 MEMHELIX_TCP_TEST=1 python -m unittest tests.test_api -v
+python -m research.freeze verify
+python -m research.check_results
 ```
 
-[MIT license](LICENSE) for original code and our numeric model files. External benchmark data and upstream code stay in their original repositories. See [data and model provenance](docs/provenance.md).
+[Training and ablations](docs/reproduce.md) · [Scores](results/scores.csv) · [Costs](results/costs.md) · [Protocol](docs/protocol.md) · [Pre-test addendum](docs/supplement.md) · [Transport correction](docs/transport-erratum.md)
+
+[MIT license](LICENSE) for original code and numeric checkpoints. The upstream corpora are separate and retain their own terms. See [data and model provenance](docs/provenance.md). Please use generated examples in [issue reports](https://github.com/nazeeh111/MemHelix/issues).

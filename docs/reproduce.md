@@ -30,10 +30,10 @@ Preparation validates the teacher batches and creates a separate tree with 109 t
 
 ## Train
 
-The submitted readers are frozen. To replay their initialization independently, write them to a temporary directory, leaving the frozen files intact.
+The released readers are frozen. To replay their initialization independently, write them to a temporary directory, leaving the frozen files intact.
 
 ```sh
-python -c 'from research.readers import fit, Path; print(fit(output=Path(".local/readers")))'
+python -c 'from pathlib import Path; from research.readers import fit; print(fit(output=Path(".local/readers")))'
 python -m research.fit_gallery
 python -m research.fit_service
 python -m research.credit_control
@@ -71,3 +71,18 @@ For a new study in a separate copy, keep the original release intact, prepare th
 ## Interpretation
 
 Read [the protocol](protocol.md) and [pre-test addendum](supplement.md). The public trajectory always runs E1–E4, including after a rejection. The separately gated path is called `promoted`. The service tracks test useful retention, action selection, missed abstention, false recall and temporal availability. The online stream is a separate, intentionally simple two-channel trust problem. An action is a choice among cited values. No real-world side effect or account access is simulated as a successful external action.
+
+### Check the released artifacts
+
+```sh
+python -m research.check_results
+python -m research.report
+python -m research.paper
+python -m research.bundle
+```
+
+The result checker verifies the exact experiment cells and counts, all ledger digests, deletion and replacement checks, macro means and replay coverage. The paper build requires pdfLaTeX and Poppler. It writes the submission ZIP, extracts that ZIP into a clean directory, compiles the extracted source three times without shell escape and renders the PDF pages. See [paper instructions](../paper/README.md).
+
+After preparing the fit-only data, `python -m research.replay_selection` independently repeats the chosen seed's supervised initialization, initial RL and one selected continuation without reading evaluation examples or selecting a new edit. The saved [replay record](../results/replay.json) reports the three hash comparisons and its separate cost. The promotion archive also supports `python -m research.decisions --seed 23 --trial 2` to view a specific proposal. `python -m research.check_credit` compares the three anchored routers on the exact same sampled transactions.
+
+The runtime receipt interface and its [post-study contract checks](../results/receipt-check.json) are outside the original scoring path. Reproduce that operational check independently with `python -m research.receipt_check`. The unmodified failed pre-receipt decisions remain in the frozen study.

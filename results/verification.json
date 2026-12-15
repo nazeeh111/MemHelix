@@ -1,0 +1,37 @@
+{
+  "extra_receipt_ablations": 4824,
+  "seal": "9d8273b188c1c58eab194bbae6bb06a90c0412b0a65083b8e9b97c9293166e24",
+  "verified": {
+    "gallery": {
+      "cases": 4,
+      "cells": 480,
+      "matched_summaries": 24
+    },
+    "locomo": {
+      "cases": 6,
+      "cells": 720,
+      "matched_summaries": 24
+    },
+    "migration": {
+      "cases": 64,
+      "cells": 1920,
+      "matched_summaries": 6
+    },
+    "online": {
+      "cases": 48,
+      "cells": 480,
+      "matched_summaries": 4
+    },
+    "service": {
+      "cases": 64,
+      "cells": 9600,
+      "matched_summaries": 30
+    },
+    "shift": {
+      "cases": 48,
+      "cells": 7200,
+      "matched_summaries": 30
+    }
+  },
+  "verified_ranking_distributions": 40
+}
