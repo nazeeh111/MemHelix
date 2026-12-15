@@ -20,6 +20,7 @@ jobs:
       - run: node --test tests/inspector.test.mjs
       - name: Check numerical receipts and regenerate reports
         run: |
+          python -c "from study.seal import verify; print(verify())"
           python -m research.check_results
           python -m research.report
           python -m research.paper
@@ -31,5 +32,7 @@ jobs:
           cd "$RUNNER_TEMP"
           memhelix demo --live --db demo.sqlite
           memhelix audit --db demo.sqlite
+          memhelix-evolve demo --db governed.sqlite
+          memhelix-evolve validate --db governed.sqlite
           memhelix trials
           memhelix preview preview.html

@@ -1,7 +1,7 @@
 MemHelix is an independent project. The source distribution does not include
 the upstream benchmark corpora or model adapters.
 
-The study uses the MemRSI release by Litong Liu and colleagues and the
+The original pilot uses the MemRSI release by Litong Liu and colleagues and the
 Mem-Gallery benchmark by Yuanchen Bei and colleagues. Their pinned upstream
 release identifies the following copyright and licence.
 
@@ -26,3 +26,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The 0.2 study computes aggregate statistics and numerical policies from
+transformed public training examples and generated examples. No raw corpus,
+language model file, or third-party inference engine is redistributed.
+
+CLINC150 by Larson et al. (2019), CC BY 3.0
+https://github.com/clinc/oos-eval
+https://creativecommons.org/licenses/by/3.0/
+
+Schema-Guided Dialogue by Rastogi et al. (2020), CC BY-SA 4.0
+https://github.com/google-research-datasets/dstc8-schema-guided-dialogue
+https://creativecommons.org/licenses/by-sa/4.0/
+
+BANKING77 by Casanueva et al. (2020), CC BY 4.0
+https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data
+https://creativecommons.org/licenses/by/4.0/
+
+The code is MIT licensed. The 0.2 numerical prior and study data under
+evidence/ are offered under CC BY-SA 4.0. Source membership, normalization,
+sampling, scoring and transformations are specified in docs/study.md.

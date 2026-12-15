@@ -1,0 +1,72 @@
+# Registered study of withdrawal during adaptation
+
+The primary question is whether a service can still identify a particular answer when retraining on surviving evidence does not identify a unique final policy. A second question asks how much evidence can influence learning without ever supplying a logged answer. This study is an original test of those questions. Earlier memory-manager reconstructions are a pilot with separate inputs, methods and results.
+
+## Order of operations
+
+1. Fix the mathematical target in [Replay and identification](replay.md). Develop on isolated practice histories. Compile and smoke-test the frozen language reader using generated cases.
+2. Publish an implementation and protocol hash before training the study histories. It covers the policy, promotion rule, readers, source adapters, evaluation, sampling and acquisition code, model hash and corpus revisions. The supervised starting point comes from separate training records.
+3. Run adaptation to completion in a separate process. Checkpoint every history and seed. Publish the digest of the complete set of fitted controllers and acquisition decisions before opening the reserved evaluation partitions. Refuse incomplete archives. Candidate selection and audit order receive no evaluation questions, scores or labels.
+4. Evaluate every committed row on the reserved later queries. The same snapshot supplies two deterministic readers and a separately sampled frozen language reader. Measure once and keep null and harmful results. If an implementation defect requires changing a frozen component, retain its prior digest, disclose the change and identify any exposed data. Never silently retune.
+
+The splits are public. The barrier is process separation and a recorded order of operations. It gives no secrecy against a party intentionally inspecting the corpora. In particular CLINC distributes all splits in a single file. The training parser returns only its training array. The study makes no assumption that the language model did not see public text in pretraining.
+
+## Inputs and population
+
+| Data | Histories | Adaptation inputs | Later queries |
+|---|---:|---|---|
+| [CLINC150](https://github.com/clinc/oos-eval/tree/828f8093932c8fe6ca7936c3d2e52903b1c523de) | 40 | in-scope training utterances | native test |
+| [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets/tree/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data) | 35 | training utterances, task unseen at initialization | native test |
+| [Schema-Guided Dialogue](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue/tree/e852981ae34990f4358979625854259302feaa78) | 40 | training files after the first 24 | new dialogues from native test |
+| Print orders | 32 | generated teams, unseen at initialization | new generated orders |
+
+A history supplies 144 decisions in six rounds of twelve fit requests followed by twelve separate validation requests. There are twelve additional pending requests for the audit experiment. Each of five seeds (11, 23, 37, 53, 71) permutes independent sessions within a history, varies intervention ties and changes audit ties. The permutations preserve within-session order. Observations become available one logical tick after their request. Later evaluation uses forty queries per history reused across seeds and interventions. The 147 histories, 735 fitted runs, 2,205 paired interventions and 5,880 distinct later queries are different denominators.
+
+For intent classification, deduplicate case-folded, whitespace-normalized text globally within each corpus. Exclude matching training text from evaluation. Order labels by training frequency and name and distribute them in alternating directions across ten CLINC or seven banking groups. Divide shuffled examples into four or five nonoverlapping cohorts per group. Each cohort starts with sixty labeled examples. The task is routing by retrieval within a restricted vocabulary, with no out-of-scope examples. The first 18 shuffled CLINC training records per class are reserved for prior fitting, the next 16 for practice. Banking contributes to neither. Utterances are public human-language examples. User identities and chronological histories are not supplied by these intent corpora. Their stream order, outcomes, delays and withdrawals are simulations.
+
+For dialogue state tracking, choose one user turn and one previously mentioned service slot that is not explicitly named in that turn's actions. Prefer conflicts when any are available, then sample uniformly. Earlier annotated actions supply slot values and roles. The current utterance and slot name form the request. Evaluate against the first annotated state value after case and whitespace normalization, or an explicit decline for an absent slot. Slot scopes are dialogue-specific. No dialogue crosses roles. This is a carry-over subtask using annotated mentions. The first twelve training files supply the prior, the next twelve supply practice. Cross-dialogue ordering is simulated. No speaker-identity claim is made for this dataset.
+
+In the controlled task, each simulated team has a fixed vector of channel reliabilities. A latent order color is uniform over twelve colors. Independently per channel, report this value with the probability in the table below and otherwise a distinct distractor. Use decoded conversation turns, a generated PNG, a PDF text layer and a printer receipt. The answer is the latent color, except that a proof-dependent team should hold when the receipt has not arrived. The manager cannot observe the reliability profile.
+
+| Team | Chat | Image | PDF | Receipt |
+|---|---:|---:|---:|---:|
+| 0 | .80 | .55 | .32 | .40 |
+| 1, proof dependent | .25 | .43 | .23 | .94 |
+| 2 | .34 | .29 | .84 | .53 |
+| 3 | .40 | .82 | .37 | .51 |
+
+Eight histories per profile. Receipt arrival precedes the decision with probability .72 and otherwise follows it. This isolates user variation, missing confirmations and online adaptation. These are constructed users and records. The controls in this task use direct measurement sources with no extra derived parents. The service demo exercises transitive lineage separately.
+
+## Training and promotion
+
+Each of nine programs emits the first value in an ordered list of at most three items, or declines. The programs use token, character trigram, phrase or hybrid overlap, latest evidence, latest user assertion or example, latest outcome, earliest evidence, or unconditional decline. Exact scope membership is required. Unscoped lexical matches require positive overlap. A fixed routing state uses lexical agreement and request length for intent histories, or recent conflicts and role in a named scope. A second frozen reader uses plurality with ties in list order.
+
+A supervised model estimates each state and program's probability of success by adding one hit and one miss and rounds eight times this estimate. Those 72 starting logits remain fixed. On the fit stream each program receives integer reward one for matching the delivered categorical label and zero otherwise. This is a full-information contextual bandit with cumulative rewards. Multiply rewards by four, add prior logits and propose up to two state changes with the largest positive gain after a unit switching cost. Break ties by program order, then state order. Only strictly better validation accuracy on that round's distinct batch promotes a proposal. A tie keeps the parent. No downstream model updates.
+
+A fixed logger uses the supervised policy for the action bit. A hit identifies the true class and a miss excludes the exact action. The observed bit depends on its cited source, so losing that source removes this development request. Independently delivered fit labels survive input removal. For paired full-feedback replay, reveal independent labels for exactly the retained validation requests. Also reveal a random 25 percent of otherwise unknown development labels as a sensitivity analysis. The reference conditions on surviving logs. The result does not identify potential outcomes of unchosen interventions.
+
+## Interventions and controls
+
+Uniform withdrawal of ten percent of training sources, rounded up, is primary. Stress cases remove the same number ranked by distinct requests where a program returns the source, and remove up to that count from influential sources never cited by the fixed logger. Break ties with the same seeded random order. The latter pool may be smaller or empty. Report realized counts. All are synthetic interventions. No selection uses later performance.
+
+Recompute all input lists from scratch, refresh a complete affected time suffix, refresh every program on a query touched by any retired list, or refill just the touched lists and refresh all downstream features. Require equality of lessons, evidence, ordered observations, reverse links, sufficient statistics and every reachable edge. Compare to retaining the old policy with live inputs, removing only directly revoked feedback, refreshing only queries whose logged citation was withdrawn, and refreshing on previously tested pairs plus routing anchors. Compare stale terminal policies, reachable sets and later actions. Recompile the serving projection both selectively and from surviving sources.
+
+Full-feedback alternatives include the supervised prior, a single program fitted globally, a proposer anchored to the original parent, first-round optimization, a one-pass optimization over all fit data validated on all separate gates, an ungated fit policy, and a ridge model with state, program availability and every pairwise agreement feature. The ridge model predicts residuals over the same prior with penalty four and must beat the prior on the validation set. Include individual static programs and raw-history BM25 recalculated per cutoff. The new trial is limited to managers that can be executed under this contract. No cross-study leaderboard inference is permitted.
+
+## Identification, acquisition and transfer
+
+Compare the full set of compatible policies projected onto a particular answer with withholding all answers until the policy is unique. Also show one-path pessimistic and optimistic policies. Both single paths can differ from full replay. The fixed questionnaire is the set of essential judgments from the coupled replay. Compare to all unknowns, any program disagreement on a reachable comparison, and disagreements remaining in unresolved branches.
+
+For the controller as a whole, compare random unknowns, unresolved disagreements, recent disagreements, newly affected disagreements, interval margin, terminal sensitivity, uniform among essential judgments and one-step expected contraction with uniform mass over distinct response classes. Use matched label caps of one, two and four, stopping if already resolved. For a pending decision select the first ambiguous one among twelve unlabeled practice requests. Compare whole-policy terminal sensitivity to targeted disagreement, terminal sensitivity, uniform essential and bounded minimax selection until the requested answer is identified. The bounded search uses 192 nodes and six essential rows after trying the analytic bounds. Report fallback rates. Only requested labels become available. This analysis is conditional on finding a disputed request. It does not acquire labels from the forty final queries.
+
+Compare the unchanged prior on unseen tasks with adaptation on the local stream. Reuse the deployed policies with the plurality reader and recomputed routing states. Separately, for seed 11 and uniform withdrawal, take the first four shuffled evaluation questions per history. Keep the first reader's routing state. Use [Qwen3-0.6B Q4_K_M](https://ollama.com/library/qwen3%3A0.6b-q4_K_M/blobs/7f4030143c1c) to choose among at most three distinct retrieved values and a decline option by constrained next-token logits. The model sees the question and retrieved evidence, never the reference label. Reuse identical lists on the same question. Separately report at most one extra later request per history where compatible policies give different evidence lists. Never pool this enriched stratum into the main transfer estimate. Reader transfer uses the original frozen controllers without any reader-specific tuning.
+
+## Analysis
+
+Primary endpoints use the first reader, random withdrawal and zero audit labels. Report the increase in answer identification over waiting for a unique policy, and the rate at which citation-only repair gives a different full-information policy from fresh retraining. Require zero disagreements with full replay on any identified answer of the exact method. A single violation falsifies the implementation claim. Treat later accuracy as a separate empirical outcome. Report ties and losses.
+
+Report exact-match accuracy over all queries, useful correct nonempty answers over nonempty targets, retention among previously correct nonempty answers still present in surviving evidence, wrong emitted values, answers without surviving support, emissions when the correct response is empty, explicit declines and unresolved outcomes. An unresolved request earns zero task reward. A unanimous decline can earn one. There are separate metrics for action disagreement with fresh replay and the signed difference in task accuracy. A certified answer can be task-incorrect.
+
+Use paired differences and report task-specific estimates. For 95 percent descriptive percentile intervals use at least 5,000 draws with independent resampling of clusters and permutation seeds, keeping arms paired. Cluster by label group for intent data, by history for dialogue and generated orders. Use the same clusters and no seed resampling for the single-seed language reader. Also show the range across seeds. Treat the small number of independent groups, public inputs and synthetic histories as limits on inference. No post-selection tests of significance or claims about human user populations.
+
+Report logical input and witness bytes, Python object footprint estimates, process peak memory, program lists and rows recomputed, training and validation work, CPU and elapsed costs, projection migration and serving latency, audit counts and model prompt tokens. Exclude the preparatory clone of a shared in-memory ledger from paired repair timings. Charge deployment migration separately. Record software and model identities. No paid API calls or hosted inference are planned. Time and memory depend on the execution environment.

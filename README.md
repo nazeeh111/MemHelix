@@ -8,6 +8,20 @@ This is a research preview for trusted local use. Its small open-weight manager 
 
 [Downloads](https://github.com/nazeeh111/MemHelix/releases) · [Study and null results](results/README.md) · [Paper](paper/paper.pdf) · [LaTeX](paper/arxiv-source.zip) · [Reproduce](docs/reproduce.md)
 
+## Learn from a history you may need to correct
+
+A document can change which retrieval rule a manager learns, even when the rule it tested was never shown to the user. The adaptive manager keeps those dependencies. Withdraw an item and it repairs past comparisons before serving again. When feedback is missing, it can still return decisions shared by every possible replay. If they disagree, it can show two explanations that differ in a single judgment.
+
+After installation from this branch, run the generated example in a fresh local workspace.
+
+```sh
+memhelix-evolve demo --db governed.sqlite
+memhelix-evolve inspect --db governed.sqlite
+memhelix-evolve validate --db governed.sqlite
+```
+
+The example covers decoded conversations, PNG and PDF evidence, a delayed task result, label acquisition, correction, deletion and rollback. A certified action is the one that fresh replay would choose. It can be wrong about the task. The [mathematical contract](docs/replay.md) and [registered evaluation](docs/study.md) define the assumptions and comparisons. The linked version 0.1 paper and results below describe the earlier pilot.
+
 ## Try a migration
 
 Use Python 3.11 or newer. The interactive demo runs a local HTTP server on a temporary port, prints the inspector URL, and pauses between changes.

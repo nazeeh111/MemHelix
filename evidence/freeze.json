@@ -1,0 +1,69 @@
+{
+  "digest": "5a4ad0d275b4c49ed418d0311d8d63b865ad4dfeef7e0ffe352a6a443be8e344",
+  "spec": {
+    "corpora": {
+      "clinc": [
+        "clinc/oos-eval",
+        "828f8093932c8fe6ca7936c3d2e52903b1c523de"
+      ],
+      "sgd": [
+        "google-research-datasets/dstc8-schema-guided-dialogue",
+        "e852981ae34990f4358979625854259302feaa78"
+      ],
+      "tasks": [
+        "PolyAI-LDN/task-specific-datasets",
+        "57ec275d8078af65b7731c2a98be812d844a6d6b"
+      ]
+    },
+    "engine": "1579b02545274244eb159d204218d8dfab37baf0",
+    "files": {
+      "docs/replay.md": "943c6f7bf84249b28b30ee4a1e2bd0558e0649bce0f5a5bb5ddab280b80563b1",
+      "docs/study.md": "b0496e399cc47213cb37cffc88cd285b7b08a60cc3a39ae21d77eff5237b67e0",
+      "memhelix/evolution/__init__.py": "19aa03ec6e5e2605a2ed3584e3a3030389ee99ee17ab86f0caa1b0292b8f6912",
+      "memhelix/evolution/__main__.py": "df3b2fcba53027035a3eaf1d1129737daaa8c74b42d6526d8168e585fce8cc18",
+      "memhelix/evolution/audit.py": "fd84df1fc1ee07ab83b69c814830b221b84886aa1fd81c0f99fe26a5b7dc4c77",
+      "memhelix/evolution/coupling.py": "b0693ae4488a47784bd63af6e02147ab2b55f908a39d4de13c17a598d7900716",
+      "memhelix/evolution/demo.py": "635a54f85ba08d01905b075152263ca950e50dcd0f50691c75f9b0890677ef26",
+      "memhelix/evolution/gates.py": "6df4fb26f0b47fd3cf97d841dad201578f09c9a3ebda24d1253bdff7701716db",
+      "memhelix/evolution/index.py": "44435effb3d0628eda2d4f29ab9b4d14584b3bfa1a4ecc3df2ad13ee19ac6c7e",
+      "memhelix/evolution/prior.json": "7b9bb3a6fcdcf48e6a6f7704dc6d16e6b566cbe0b367cce315cf1edd03bf09b2",
+      "memhelix/evolution/repair.py": "6570dbd6612b8fa34138239f079e792abb7fb4436c29202bfa63f71f895965f1",
+      "memhelix/evolution/service.py": "9284801e579b8e486160035ad8d05211045e1c808d44ac9b17a0409ea1b7ce19",
+      "memhelix/evolution/serving.py": "47f23fdab6833c738c788a1ba30c13dd4b15713a120bb0097510009123de277d",
+      "memhelix/evolution/weights.py": "8063430d8dd9cbb50ef2661eb711118e23114868542b7cb845ae706f7d30eadc",
+      "memhelix/fixtures.py": "18627beb3482141803e2aa5456f6d56bbe672e4f16312a8876b4f40035751bca",
+      "memhelix/media.py": "e6a25662db5d76cf60f606c3b645bbe120ba2eea6a3b7e418b10618e4fa8815a",
+      "memhelix/policy.py": "782f619c98ff48a2a0aa3adcce9ff03a23e924ae4a0735f0955dc2817e192d24",
+      "study/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "study/adapt.py": "39e3ec52110867f263a824828cac2769f385eaf60ff6bed6d85186cde3104657",
+      "study/baselines.py": "369bb74b6ea6e140bf65cdf307483e0215e03eeeec392b0fbed8833d7f193b79",
+      "study/choice.cpp": "7ab0c7b3b48479ad62ef96fd703b16c01f92b90a8617d7a3eb116881f7bf5d25",
+      "study/choice.py": "54a5ef5f3b44c46c103aaa35486c66628b6b5f0f29c9a6769e282ee13686fe8b",
+      "study/data.py": "f7784b553734c04370d246b3e806327409ceaff31ba6b10bf8572d8889c4963b",
+      "study/evaluate.py": "9bcb8ef3516ce9c8d054c472feb9e70a34187838d6303b3ea36ae19a4002949a",
+      "study/instruments.py": "0370bbb6ef82256a1c3060a045c828648e33f4dfe5343b36f9ca5cecf9cda799",
+      "study/prior.py": "692d1c91b4b9430a7cb2038c3f0822cecb0bb3afdcdc22cd70362aa5403be191",
+      "study/run.py": "ff9ecd19cd7d7e8c35381858f66eeca8d619b4b9241fd5bd4d8d800793e74405",
+      "study/seal.py": "fc4dc0a9fed7997e12a1c0c88b4405f127ac2c3927f2c1b486c947103432d33e",
+      "study/streams.py": "5c90bb5b64b148a10aa40e75ad72f57a35f50ec00961fa4471d47556d76f5352",
+      "study/studio.py": "347700e9f54f237427c61fd6d17f9bfdb2c55b2a66f71550a82852bb79b308f2"
+    },
+    "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "model_queries": 4,
+    "queries": 40,
+    "seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "tasks": {
+      "bank": 35,
+      "clinc": 40,
+      "sgd": 40,
+      "studio": 32
+    },
+    "version": 2
+  }
+}

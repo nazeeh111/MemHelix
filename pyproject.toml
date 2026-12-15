@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memhelix"
-version = "0.1.0"
+version = "0.2.0"
 description = "Inspect, learn and migrate source-linked local memory."
 requires-python = ">=3.11"
 license = "MIT"
@@ -19,13 +19,15 @@ Issues = "https://github.com/nazeeh111/MemHelix/issues"
 
 [project.scripts]
 memhelix = "memhelix.__main__:main"
+memhelix-evolve = "memhelix.evolution.__main__:main"
 
 [tool.setuptools]
-packages = ["memhelix"]
+packages = ["memhelix", "memhelix.evolution"]
 include-package-data = false
 
 [tool.setuptools.package-data]
 memhelix = ["models/*.json", "inspector.html"]
+"memhelix.evolution" = ["prior.json"]
 
 [tool.ruff]
 line-length = 99
