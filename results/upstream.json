@@ -1,0 +1,111 @@
+{
+  "dispositions": [
+    {
+      "decision": "RETAIN",
+      "parent": 2,
+      "previous": 0.8591549295774648,
+      "round": 4,
+      "score": 0.8697183098591549,
+      "sha256": "bd1a35fd29f004533c1a825014d397cdb4f4df53659f068fc94cc9648fcd4b73"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 4,
+      "previous": 0.8697183098591549,
+      "round": 5,
+      "score": 0.8532863849765259,
+      "sha256": "e07f02b58f2df5a120faa656d5da1b079b21ab728407dad1ac189c2e4832ca57"
+    },
+    {
+      "decision": "RETAIN",
+      "parent": 4,
+      "previous": 0.8697183098591549,
+      "round": 6,
+      "score": 0.8720657276995305,
+      "sha256": "270c8ac02038ad3eab26bf63361cd23c42aedd32fb0274ab0d150a7faa836a2a"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 6,
+      "previous": 0.8720657276995305,
+      "round": 7,
+      "score": 0.8356807511737089,
+      "sha256": "bf1bc1810be071942413e6b76375645eea9460c0b6b18c858dce1991f44af70a"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 6,
+      "previous": 0.8720657276995305,
+      "round": 8,
+      "score": 0.8673708920187794,
+      "sha256": "b0772cbc6032b8bdcb230f475f40fb9c5053db2dfd050a6217f8c0e099d3ba18"
+    },
+    {
+      "decision": "RETAIN",
+      "parent": 6,
+      "previous": 0.8720657276995305,
+      "round": 9,
+      "score": 0.8802816901408451,
+      "sha256": "950c876621231b2c1b1bee9a29b211632ea05aa5a5d0b3a095a09ed33087f501"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 9,
+      "previous": 0.8802816901408451,
+      "round": 10,
+      "score": 0.8509389671361502,
+      "sha256": "131b30af7c1ac22d62ec02cc55e3014530c68abd4078393ce079e231ef177bf9"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 9,
+      "previous": 0.8802816901408451,
+      "round": 11,
+      "score": null,
+      "sha256": "f586efbd3dd5dc86700895584db7da52ec01bc6a0e83ad4baacabdfb2b795b6d"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 9,
+      "previous": 0.8802816901408451,
+      "round": 12,
+      "score": 0.8573943661971831,
+      "sha256": "ecb9c2c04142edd27e35c06761e1f86b8b29a33e7b590e419c475ebce42de296"
+    },
+    {
+      "decision": "REJECT",
+      "parent": 9,
+      "previous": 0.8802816901408451,
+      "round": 13,
+      "score": 0.8720657276995305,
+      "sha256": "15186d29b6015631562007b5f865101702cc21de190fd767ca70c94a79007447"
+    }
+  ],
+  "episodes_sha256": "e6e3b8a8ae9add62e8745d63d931d7d51c583420d7584d958e6f9be5ec09d622",
+  "executor_first_writes": 11,
+  "fit_tree": {
+    "benchmark/episodes/episodes_train15_grpo_session.jsonl": "4dbcce4892373c5cff5695e3bc59995e6b4b55ae92f487fa70de79b5a6748529",
+    "benchmark/memengine/operation/memory_manager.py": "e38b5669c29024688949db7b60c0237456d6ece1203b095365a4ec953ef6fcd5",
+    "benchmark/sft_data/sft_qwen2vl7b_gemini_train6_caption_only_v1/train.jsonl": "b43bc793fdfd94e5a0693cf324f267cae37a5722867960d6b30059c57f15f1e8",
+    "benchmark/train_memr1/hierarchical_credit.py": "14ca6b995be81c166e274706d71015dd2c79f9879c61f7d53ace31d41c6b9ccc",
+    "benchmark/train_memr1/loao_action_credit.py": "ec663ff042bea300e0584ed9cf8726a5aaaeff19df3a315e16dcd10001d983fb"
+  },
+  "published_frontier": {
+    "count": 426,
+    "exact_match": 0.5610328638497653,
+    "judge_mean": 0.8802816901408451,
+    "judge_rounded_ge_0_5": 0.9272300469483568,
+    "token_f1": 0.7241140795110435
+  },
+  "scope": "Retest dispositions 04-13 from released metrics, not raw judge calls. No earlier disposition files.",
+  "sessions": {
+    "dev": 32,
+    "train": 109
+  },
+  "teacher_actions": {
+    "ADD": 594,
+    "UPDATE": 17
+  },
+  "upstream": "c294fbe0f6236469a53ce9d9f27b3901942e189d",
+  "validated_batches": 69
+}

@@ -1,0 +1,9 @@
+# Provenance
+
+The manager and reader checkpoints here are numeric arrays of our small models. They contain neither third-party adapter parameters nor raw source examples. We train the writer on structural features and projected memory actions. The two readers fit citation relevance from overlap features. Supervised labels use the [MemRSI release](https://github.com/Litong-Liu/MemRSI/tree/c294fbe0f6236469a53ce9d9f27b3901942e189d), distributed by Litong Liu and collaborators under its [MIT license](https://github.com/Litong-Liu/MemRSI/blob/c294fbe0f6236469a53ce9d9f27b3901942e189d/LICENSE). The upstream data guide describes the [Mem-Gallery source](https://github.com/Litong-Liu/MemRSI/blob/c294fbe0f6236469a53ce9d9f27b3901942e189d/docs/DATA.md). The release uses the captioned session export. The demo generates its own images and PDFs.
+
+The reconstruction imports the authors' pure Python transaction validator, executor and credit routers from a separate pinned checkout. Their implementation and datasets retain their upstream terms. The split definition uses published speaker labels. The upstream repository, prompts, dialogue payloads and raw benchmark photos stay out of the distribution.
+
+The six-history LoCoMo evaluation uses the [Snap Research release](https://github.com/snap-research/locomo/tree/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376) by Maharana and colleagues, under its [CC BY-NC 4.0 terms](https://github.com/snap-research/locomo/blob/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/LICENSE.txt). LoCoMo is evaluation-only. Use the external benchmark only where its conditions apply.
+
+Keep all local stores, downloaded data and run directories out of source control. Use the synthetic demo for bug reports and include the model hash and revision number. Do not post personal memory payloads, prompts or database files.

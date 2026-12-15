@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemHelix · Revision inspector</title>
+<style>
+:root{--ink:#182724;--soft:#536360;--hair:#dce3e0;--accent:#00695d;--tint:#e7f4f0;--paper:#f5f7f6;
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,input{background:white;border:1px solid #c7d2ce;border-radius:6px;padding:8px 12px}
+button:hover{background:var(--tint)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;padding:16px max(24px,calc((100% - 1248px)/2));background:white;border-bottom:1px solid var(--hair)}
+header svg{color:var(--accent);width:28px;height:28px}
+strong{font-weight:600}
+header strong{font-size:19px;letter-spacing:-.5px}
+header small{border-left:1px solid var(--hair);padding-left:16px}
+header button{margin-left:auto;font-size:14px}
+main{width:min(1248px,100% - 48px);margin:32px auto 64px}
+h1{font-size:28px;font-weight:500;letter-spacing:-.6px}
+h2{font-size:18px;font-weight:500}
+h3{font-size:15px;font-weight:500;margin-top:20px}
+small,dt,.meta{color:var(--soft);font-size:13px}
+code,.mono,time{font:13px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.heading{margin-bottom:20px}
+#trail{display:flex;overflow-x:auto;gap:8px;padding:4px 2px 8px}
+.rev{border-color:var(--hair);text-align:left;min-width:152px;flex:1 0 auto;position:relative;padding:12px 16px}
+.rev[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.rev[aria-pressed=true] small{color:#cddbd6}
+.rev small,.rev span{display:block}
+.rev span{text-transform:capitalize;margin-top:4px}
+#revinfo{font-size:14px;min-height:40px;padding:8px 0 12px;color:var(--soft);overflow-wrap:anywhere}
+#revinfo strong{color:var(--ink)}
+form{display:flex;align-items:stretch;gap:8px;margin:12px 0}
+input{flex:1;min-width:0;padding:12px 16px}
+.primary{background:var(--accent);color:white;border-color:var(--accent);padding:8px 24px}
+.primary:hover{background:#004f46}
+#response:not(:empty){padding:12px 0 16px}
+#response b{font-weight:500;font-size:20px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(280px,32%) minmax(0,1fr);border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:#fff;margin-top:20px}
+aside{border-right:1px solid var(--hair);background:#fbfcfb}
+aside .row{padding:20px;border-bottom:1px solid var(--hair)}
+#records{max-height:660px;overflow:auto;padding:8px}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;text-align:left;border:0;background:transparent;width:100%;padding:12px;margin-bottom:4px}
+.item div{overflow:hidden}
+.item strong,.item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item strong{font-weight:500}
+.item[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+.item time{border-left:2px solid var(--hair);padding:4px 0 4px 8px;color:var(--soft)}
+.item[aria-pressed=true] time{border-color:var(--accent)}
+article{padding:24px;overflow-wrap:anywhere;min-width:0}
+blockquote{margin:20px 0 16px;border-left:3px solid var(--accent);padding:4px 16px;font:20px/1.55 Georgia,serif;white-space:pre-wrap;max-height:320px;overflow:auto}
+figure img{max-width:100%;max-height:208px;border-radius:4px;display:block}
+figcaption{margin-top:8px;color:var(--soft);font-size:13px}
+dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;margin:24px 0 0;padding-top:20px;border-top:1px solid var(--hair)}
+dd{font-size:14px}
+dt{align-self:baseline}
+mark{display:inline-block;background:var(--paper);padding:2px 6px;border-radius:4px;margin:0 4px 4px 0;color:inherit}
+mark.match{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px #93bdb3}
+a{color:var(--accent)}
+#error{color:#8b3a23}
+.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+#summary{font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+ main{width:calc(100% - 32px);margin-top:20px}
+ header{gap:8px;padding:12px 16px}header small{display:none}
+ h1{font-size:24px}.layout{display:block}aside{border-right:0;border-bottom:1px solid var(--hair)}
+ #records{max-height:212px}.item{padding:8px 12px}
+ article{padding:16px}dl{grid-template-columns:96px minmax(0,1fr);gap:8px}
+ form{display:grid;grid-template-columns:1fr auto}input{grid-column:1/-1;width:100%}
+ .rev{min-width:136px}.primary{padding:8px 16px}
+}
+</style>
+<header>
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h6l10 16h6M3 22h6L19 6h6"/><circle cx="14" cy="14" r="4" fill="white"/><path d="M3 14h5m12 0h5"/></svg>
+<strong>MemHelix</strong><small>Local memory</small><button id="refresh">Refresh</button>
+</header>
+<main>
+<div class="heading"><h1>Revision inspector</h1><span id="summary" class="meta"></span></div>
+<nav id="trail" aria-label="Inspect revision"></nav>
+<div id="revinfo" aria-live="polite"></div>
+<form id="search"><input id="query" required maxlength="1024" placeholder="Ask a question about stored evidence" aria-label="Question">
+<select id="reader" aria-label="Answer model"><option value="linear">Linear reader</option><option value="quadratic">Quadratic reader</option></select><button class="primary">Trace answer</button></form>
+<p id="error" role="alert"></p>
+<div id="response" aria-live="polite"></div>
+<div class="layout">
+<aside><div class="row"><h2>Current evidence</h2><button id="reset" class="link">Show all</button></div><div id="records"></div></aside>
+<article id="detail" aria-label="Source detail"></article>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function node(tag,txt,style){
+  const n=document.createElement(tag);
+  if(txt!==undefined)n.textContent=txt;
+  if(style)n.className=style;
+  return n;
+}
+let items=[], historyRows=[], selected, hits=[], epoch=0;
+async function api(name,args={}){
+  const r=await fetch('/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  return d.result;
+}
+function fail(e){
+  ++epoch;
+  $('records').replaceChildren();$('detail').replaceChildren();$('response').replaceChildren();
+  $('error').textContent=e.message+' · Refresh to reload current evidence';
+}
+function revision(r){
+  for(const b of $('trail').children)b.setAttribute('aria-pressed',String(+b.dataset.rev===r.rev));
+  const changes=Object.keys(r.recipe).filter(k=>r.recipe[k]);
+  const msg=r.mode==='initial'?'Starting policy':(r.mode==='rollback'?'Restored policy r'+r.base:'From r'+r.base)
+      +' · '+r.stats.reused+' reused · '+r.stats.rewritten+' rewritten · '+r.stats.excluded+' excluded';
+  const code=node('code',r.model.slice(0,12));code.title=r.model;
+  $('revinfo').replaceChildren(node('strong',msg),' · '+(changes.join(', ')||'Literal keys')+' · ',code);
+}
+function list(){
+  const rows=$('records');rows.replaceChildren();
+  if(!items.length)rows.append(node('p','No live sources','meta'));
+  const sorted=hits.length?hits.map(h=>items.find(x=>x.id===h.id)).filter(Boolean):items;
+  for(const s of sorted){
+    const hit=hits.find(h=>h.id===s.id);
+    const b=node('button',undefined,'item');
+    b.dataset.id=s.id;
+    b.setAttribute('aria-pressed',String(s.id===selected));
+    const group=node('div');
+    group.append(node('strong',s.title||s.kind+' · '+s.id.slice(0,8)),
+        node('small',s.kind+' · '+(s.plan||'excluded')+(hit?' · '+hit.score.toFixed(2):'')));
+    b.append(node('time','t'+s.at),group); b.onclick=()=>detail(s.id).catch(fail);
+    rows.append(b);
+  }
+}
+async function detail(uid){
+  const token=++epoch;selected=uid;
+  const a=$('detail');a.replaceChildren();list();
+  if(!uid){a.append(node('p','Use the SDK or API to add a source.'));return}
+  const s=await api('inspect',{uid,raw:true});
+  if(token!==epoch)return;
+  const head=node('div',undefined,'row');
+  head.append(node('h2',s.title||s.kind),node('small',s.kind+' · t'+s.available+(s.updated?' · corrected':'')));
+  a.append(head,node('blockquote',s.text));
+  if(s.kind==='image'&&s.body_b64){
+    const f=node('figure'),img=node('img'); img.alt=s.title||'Source image';
+    img.src='data:'+s.media+';base64,'+s.body_b64;
+    f.append(img,node('figcaption','Most frequent palette color · RGB '+s.locator.rgb.join(', ')+' · '+(s.locator.share*100).toFixed(1)+'% of sample'));
+    a.append(f);
+  }
+  const dl=node('dl');
+  function field(k,v,cls){const d=node('dd',undefined,cls);d.append(v);dl.append(node('dt',k),d)}
+  const match=hits.find(h=>h.id===uid)?.matched||[];
+  const terms=node('div');
+  for(const t of s.keys)terms.append(node('mark',t,match.includes(t)?'match':''));
+  field('Index',s.plan? s.plan+' · written in r'+s.materialized_at_revision+' · active in r'+s.revision:'Excluded from current index');
+  field('Terms',terms,'mono');
+  field('Source ID',s.id,'mono');
+  if(s.parents.length){
+    const parents=node('div');
+    for(const p of s.parents){
+      const link=node('button',p.slice(0,12),'link');
+      link.onclick=()=>{hits=[];detail(p).catch(fail)};
+      parents.append(link,' ');
+    }
+    field('Derived from',parents);
+  }
+  const src=node('span',s.media+' · '+s.locator.method+' · ');
+  if(s.body_b64){
+    const file=node('a','Save original');
+    file.href='data:application/octet-stream;base64,'+s.body_b64;
+    file.download=s.id+({'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg','application/json':'.json'}[s.media]||'.txt');
+    src.append(file);
+  }else src.append('Raw bytes expired');
+  field('Original',src);
+  field('SHA-256',s.sha256,'mono');
+  field('Locator',JSON.stringify(s.locator),'mono');
+  a.append(dl);
+}
+async function load(){
+  $('error').textContent='';hits=[];$('response').replaceChildren();++epoch;
+  const [all,revs,stats]=await Promise.all([api('list'),api('revisions'),api('storage')]);
+  items=all;historyRows=revs;
+  const latest=revs.at(-1);
+  $('summary').textContent=latest.space+' · '+items.length+' sources · '+stats.postings+' postings · active r'+latest.rev;
+  const trail=$('trail');trail.replaceChildren();
+  for(const r of revs){
+    const b=node('button',undefined,'rev');b.dataset.rev=r.rev;
+    b.append(node('small','r'+r.rev+(r.rev===latest.rev?' · active':'')),node('span',r.mode));
+    b.onclick=()=>revision(r);trail.append(b);
+  }
+  revision(latest);trail.scrollLeft=trail.scrollWidth;
+  await detail(items.find(s=>s.id===selected)?.id||items.find(s=>s.kind==='image')?.id||items[0]?.id);
+}
+$('search').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    $('error').textContent='';
+    const answer=await api('ask',{question:$('query').value,reader:$('reader').value});
+    hits=answer.hits;
+    $('response').replaceChildren(node('b',answer.answer||'No supported answer'),
+      node('span',' · '+hits.length+' retrieved · r'+answer.revision,'meta'));
+    await detail(answer.source||hits[0]?.id||items[0]?.id);
+  } catch(err){fail(err)}
+};
+$('reset').onclick=()=>{hits=[];$('response').replaceChildren();$('query').value='';load().catch(fail)};
+$('refresh').onclick=()=>load().catch(fail);
+load().catch(fail);
+</script>
+</html>

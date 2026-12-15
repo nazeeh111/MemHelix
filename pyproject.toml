@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memhelix"
+version = "0.1.0"
+description = "Inspect, learn and migrate source-linked local memory."
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+readme = "README.md"
+dependencies = ["numpy>=1.26,<3", "Pillow>=10,<14", "pypdf>=5,<7"]
+
+[project.scripts]
+memhelix = "memhelix.__main__:main"
+
+[tool.setuptools]
+packages = ["memhelix"]
+
+[tool.setuptools.package-data]
+memhelix = ["models/*.json", "inspector.html"]
+
+[tool.ruff]
+line-length = 99
