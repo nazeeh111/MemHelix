@@ -105,6 +105,26 @@ The inspector combines two independent cost bounds. The first uses a bounded min
 
 From the SDK, use `from memhelix.strategy import advise` followed by `advise(m, "finish", scope="today")`. This is read-only. Its `lower` and `upper` describe worst-case cost. `fixed` is the minimum number of judgments needed if all questions have to be chosen in advance. `ask` is the ID to adjudicate next. Recompute after receiving the reply. The structural method is available at `POST /v2/schedule` with `text` and optional `scope`. See the [theory and concrete limits](questionnaires.md).
 
+## Reading the source list
+
+`answer` groups all compatible policies by answer. Each option lists the records that contributed to that choice. With the first reader these are the top results. With the plurality reader these include **every vote**, even a vote for a different value. Removing a dissenting vote could change a tie. The inspector separates matching evidence from other votes.
+
+```python
+from memhelix.evolution import Manager
+from memhelix.workbench import trace
+
+with Manager(reader="plurality") as m:
+    for color in ("blue", "blue", "green"):
+        m.add("chat", color.encode(), value=color, scope="job")
+    record = trace(m, "status", scope="job")["programs"][0]
+    assert record["value"] == "blue"
+    assert len(record["matching"]) == 2 and len(record["other_votes"]) == 1
+    for uid in record["ranked"]:
+        print(m.inspect(uid)["data"]["span"], m.original(uid))
+```
+
+The equivalent HTTP request is `POST /v2/trace` with `text` and optional `scope`. The Python HTTP client exposes `client.trace(text, scope=...)`. In one snapshot, `ranked` lists every returned source in order, `matching` and `other_votes` partition the records actually read, and `unread` lists any remaining candidates. `policies` counts reachable policies selecting that program. Keep the groups separate. Voting is within each rule, never across different rules. Trace IDs refer to the returned workspace version and can be withdrawn by a later edit.
+
 ## Which missing judgments actually matter?
 
 The read-only [canonical comparison](canonical.md) returns the smallest set of judgments that would determine one answer if every question had to be selected in advance. Some requests need no questions even while other decisions are ambiguous. The fixed questionnaire is a different objective from the worst-case adaptive budget above.

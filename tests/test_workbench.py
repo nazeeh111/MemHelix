@@ -143,6 +143,36 @@ class Workbench(unittest.TestCase):
             self.assertNotIn("Green", self.request(web, "/"))
             self.assertTrue(post("validate"))
 
+    def test_dissent_is_not_described_as_support(self):
+        with Manager(reader="plurality") as m:
+            ids = [
+                m.add("chat", f"Status {v}".encode(), value=v, scope="job")
+                for v in ("blue", "blue", "green")
+            ]
+            web = endpoint(m)
+            req = dict(text="status", scope="job")
+
+            def votes():
+                return json.loads(self.request(web, "/v2/trace", req))["result"]["programs"][0]
+
+            before = votes()
+            self.assertEqual(before["matching"], [ids[1], ids[0]])
+            self.assertEqual(before["other_votes"], [ids[2]])
+            self.assertEqual(before["value"], "blue")
+            html = self.request(web, "/inspect", req, form=True)
+            self.assertIn("Other votes", html)
+            summary = html.split("Supporting records", 1)[1].split("</p>", 1)[0]
+            self.assertNotIn(ids[2], summary)
+            self.assertIn(ids[0], summary)
+            m.withdraw(ids[1])
+            m.rebuild()
+            m.rollback(0)
+            outcome = votes()
+            self.assertEqual(outcome["value"], "green")
+            self.assertEqual(outcome["matching"], [ids[2]])
+            self.assertEqual(outcome["other_votes"], [ids[0]])
+            self.assertNotIn(ids[1], self.request(web, "/inspect", req, form=True))
+
     def exercise_http_manager(self, client):
         self.assertEqual(client.inspect()["version"], 0)
         steps = []
@@ -161,6 +191,8 @@ class Workbench(unittest.TestCase):
         self.assertEqual(steps[-1], "Verified against a fresh reconstruction")
         self.assertEqual(client.answer("finish", scope="tomorrow")["value"], "orange")
         self.assertEqual(client.answer("finish", scope="today")["value"], "lilac")
+        trace_response = client.trace("finish", scope="tomorrow")
+        self.assertEqual({r["value"] for r in trace_response["programs"]}, {"orange"})
         self.assertTrue(client.validate())
 
     def test_client_full_migration_with_byte_transport(self):

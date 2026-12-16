@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+from collections import Counter
 from dataclasses import asdict
 from html import escape
 from http.server import HTTPServer
@@ -16,6 +17,7 @@ from .canonical import inspect_questions
 from .evolution import Manager
 from .evolution.__main__ import execute
 from .evolution.demo import demo
+from .evolution.index import PROGRAMS
 from .server import handler
 from .strategy import advise
 
@@ -192,6 +194,55 @@ def history(view):
     )
 
 
+def trace(m, text, *, scope=""):
+    """One snapshot of all reachable programs and records used to vote."""
+    with m._transaction():
+        q = m._question(text, scope)
+        view = m._serve
+        obs = view.observe(q)
+        counts = Counter(p[obs.state] for p in view.reach.final)
+        entries = []
+        for index, n in sorted(counts.items()):
+            hits = obs.hits[index]
+            votes = hits if view.reader == "plurality" else hits[:1]
+            value = obs.choices[index]
+            matching = [uid for uid in votes if view.index.sources[uid].value == value]
+            other = [uid for uid in votes if uid not in matching]
+            if bool(value) != bool(matching):
+                raise ValueError("decision without a matching source")
+            entries.append(
+                dict(
+                    program=PROGRAMS[index],
+                    policies=n,
+                    value=value,
+                    ranked=list(hits),
+                    matching=matching,
+                    other_votes=other,
+                    unread=list(hits[len(votes) :]),
+                )
+            )
+        return dict(version=m._version, reader=view.reader, state=obs.state, programs=entries)
+
+
+def vote_table(answer, prefix):
+    trace_data = answer["trace"]
+    if trace_data["reader"] != "plurality":
+        return ""
+    rows = []
+    for row in trace_data["programs"]:
+        rows.append(
+            f"<tr><td>{e(row['program'])}</td><td>{label(row['value'])}</td>"
+            f"<td>{sources(row['matching'], prefix)}</td>"
+            f"<td>{sources(row['other_votes'], prefix)}</td></tr>"
+        )
+    return (
+        '<p>Votes by retrieval rule</p><div class="scroll"><table><thead><tr>'
+        "<th>Rule</th><th>Decision</th><th>Matching evidence</th><th>Other votes</th>"
+        "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>"
+        '<p class="quiet">Each record casts one vote within a rule. Ties go to the first ranked value.</p>'
+    )
+
+
 def decision(answer, prefix):
     state = answer["status"]
     status = {
@@ -236,9 +287,12 @@ def decision(answer, prefix):
         out.append(f"<h2>{label(answer['value'])}</h2>")
         out.append(
             "<p>Supporting records &nbsp; "
-            + sources(answer["options"][0]["sources"], prefix)
+            + sources(
+                sorted({k for x in answer["trace"]["programs"] for k in x["matching"]}), prefix
+            )
             + "</p>"
         )
+    out.append(vote_table(answer, prefix))
     out.append(
         f'<p class="quiet">Routing state &nbsp; {STATE_NAMES[answer["state"]]}. Identification means all compatible replays agree. It does not establish task correctness.</p></section>'
     )
@@ -250,6 +304,7 @@ def snapshot(m, text, scope, prefix, *, specific=None):
     answer = m.answer(text, scope=scope, explain=True) if text else None
     focus = [] if not specific else [specific]
     if answer:
+        answer["trace"] = trace(m, text, scope=scope)
         if answer["status"] == "ambiguous":
             answer["structural"] = asdict(advise(m, text, scope=scope))
         focus.extend(uid for opt in answer["options"] for uid in opt["sources"])
@@ -402,10 +457,13 @@ def endpoint(m, tour=None):
                         "original",
                         "schedule",
                         "questionnaire",
+                        "trace",
                     ):
                         return self.send(405, {"error": "use the demo step control"})
                     if not isinstance(args, dict) or "op" in args:
                         raise ValueError("expected an argument object")
+                    if op == "trace":
+                        return self.send(200, {"result": trace(m, **args)})
                     if op == "questionnaire":
                         return self.send(200, {"result": inspect_questions(m, **args)})
                     if op == "schedule":
@@ -491,6 +549,9 @@ class Client:
 
     def validate(self):
         return self.request("validate")
+
+    def trace(self, text, *, scope=""):
+        return self.request("trace", text=text, scope=scope)
 
     def questionnaire(self, text, *, scope="", uid=None):
         return self.request("questionnaire", text=text, scope=scope, uid=uid)

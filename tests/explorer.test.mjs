@@ -43,3 +43,64 @@ test("published portable report renders every control combination from the numer
     }
   assert.equal(tests,1152);
 });
+
+test("shipped HTML connects the actual selects, budget restrictions and receipt", async () => {
+  const html=readFileSync(new URL("../downloads/evaluation.html",import.meta.url),"utf8");
+  const code=html.match(/<script type="module">([\s\S]+?)<\/script>/)[1];
+  const elements = {
+    record: {textContent: html.match(/<script id="record" type="application\/json">([^<]+)<\/script>/)[1]},
+    study: {innerHTML:""},
+    digest: {textContent:""}
+  };
+  const selectors=Array.from(html.matchAll(/<select id="([^"]+)">([\s\S]+?)<\/select>/g), ([,id,list]) => {
+    const options = Array.from(list.matchAll(/<option value="([^"]+)"/g), match=>({value:match[1]}));
+    const field = {id, options, value:options[0].value, addEventListener(type,fn) {
+      assert.equal(type,"change");
+      this.change=fn;
+    }};
+    elements[id]=field;
+    return field;
+  });
+  assert.deepEqual(selectors.map(x=>x.id),["task","intervention","reader","budget","method"]);
+  const original=globalThis.document;
+  try {
+    globalThis.document={
+      getElementById: key => elements[key],
+      querySelectorAll: selector => {
+        assert.equal(selector,"select");
+        return selectors;
+      }
+    };
+    await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
+    const choose=(key,value)=>{
+      const f=elements[key];
+      assert.equal(Boolean(f.disabled),false);
+      assert.ok(f.options.some(x=>x.value===value&&!x.disabled));
+      f.value=value;
+      f.change();
+    };
+    assert.equal(elements.digest.textContent, JSON.parse(elements.record.textContent).digest);
+    assert.equal(elements.method.disabled,true);
+    assert.match(elements.study.innerHTML,/Schema|SGD/);
+    choose("task","studio");
+    choose("intervention","uncited");
+    choose("budget","2");
+    choose("method","margin");
+    choose("reader","qwen");
+    assert.equal(elements.intervention.value,"random");
+    assert.equal(elements.intervention.disabled,true);
+    assert.equal(elements.budget.value,"4");
+    assert.equal(elements.method.value,"terminal");
+    assert.match(elements.study.innerHTML,/128 decisions/);
+    choose("reader","first");
+    choose("method","one_step");
+    assert.match(elements.study.innerHTML,/6,400 decisions/);
+    assert.match(elements.study.innerHTML,/91\.2%/);
+    choose("budget","0");
+    assert.equal(elements.method.disabled,true);
+    assert.match(elements.study.innerHTML,/57\.3%/);
+  } finally {
+    if(original===undefined) delete globalThis.document;
+    else globalThis.document=original;
+  }
+});
