@@ -5,7 +5,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PYTHONHASHSEED: "0"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     strategy:
       matrix:
         python: ['3.11', '3.13']
@@ -17,18 +21,42 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
-      - run: node --test tests/inspector.test.mjs
-      - name: Check numerical receipts and regenerate reports
+      - run: node --test tests/inspector.test.mjs tests/explorer.test.mjs
+      - name: Validate pre-evaluation locks, scored decisions and compiler checks
         run: |
-          python -m study.check --training
+          python -m study.check
+          python -m study.retail_report
+          python -m study.reader_check
+          python -m study.matched
+          python -m study.diagnostics
+          python -m study.gate_report
+          python -m study.batch_report
+          python -m study.parity
+          python -m study.order_report
+          python -m study.cubes
+          python -m study.cost_report
+          python -m study.compiler synthetic --check
+          python -m study.compiler training --check
+          python -m tests.check_compiler
+          python -m research.freeze verify
           python -m research.check_results
+      - name: Recreate numerical reports and audit both distributions
+        run: |
+          python -m study.report --check
+          python -m study.tables
+          python -m study.explorer
+          python -m study.distribution
           python -m research.report
           python -m research.paper
-          git diff --exit-code -- results/verification.json results/README.md results/costs.md paper/values.tex
+          git diff --exit-code -- results evidence downloads pilot/values.tex paper/values.tex
       - run: python -m unittest discover -v
         env:
           MEMHELIX_TCP_TEST: "1"
-      - run: |
+      - name: Replay a generated history from scratch
+        run: python -m study.replay studio --history 3 --seed 11 --score
+      - name: Test the shipped wheel outside the source tree
+        run: |
+          python -m pip install --no-index --no-deps --force-reinstall downloads/memhelix-0.2.0-py3-none-any.whl
           cd "$RUNNER_TEMP"
           memhelix demo --live --db demo.sqlite
           memhelix audit --db demo.sqlite

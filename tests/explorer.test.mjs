@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {categories, percentage, render, select} from "../study/explorer.mjs";
+import {categories, chart, checks, percentage, render, select, weighted} from "../study/explorer.mjs";
 
 const tasks = ["bank", "clinc", "sgd", "studio"];
 const readers = ["first", "plurality", "qwen"];
@@ -18,7 +18,7 @@ test("exclusive categories and empty denominators", () => {
 
 test("published portable report renders every control combination from the numeric records", () => {
   const html=readFileSync(new URL("../downloads/evaluation.html",import.meta.url),"utf8");
-  assert.doesNotMatch(html, /https?:\/\/|fetch\(|FILE:HERE|DATA:HERE|FUNCTIONS:HERE/);
+  assert.doesNotMatch(html, /https?:\/\/|fetch\(|FILE:HERE|DATA:HERE|FUNCTIONS:HERE|CHRONOLOGY:HERE|COMPARISONS:HERE/);
   assert.ok(html.includes(readFileSync(new URL("../study/explorer.mjs",import.meta.url),"utf8")));
   const data=JSON.parse(html.match(/<script id="record" type="application\/json">([^<]+)<\/script>/)[1]);
   const verification=JSON.parse(readFileSync(new URL("../evidence/verification.json",import.meta.url),"utf8"));
@@ -58,7 +58,11 @@ test("shipped HTML connects the actual selects, budget restrictions and receipt"
   const elements = {
     record: {textContent: html.match(/<script id="record" type="application\/json">([^<]+)<\/script>/)[1]},
     study: {innerHTML:""},
-    digest: {textContent:""}
+    digest: {textContent:""},
+    weight: {value:"100", addEventListener(kind,fn) {assert.equal(kind,"input"); this.input=fn}},
+    credit: {textContent:""},
+    tally: {innerHTML:""},
+    breakdown: {innerHTML:""}
   };
   const selectors=Array.from(html.matchAll(/<select id="([^"]+)">([\s\S]+?)<\/select>/g), ([,id,list]) => {
     const options = Array.from(list.matchAll(/<option value="([^"]+)"/g), match=>({value:match[1]}));
@@ -88,6 +92,15 @@ test("shipped HTML connects the actual selects, budget restrictions and receipt"
       f.change();
     };
     assert.equal(elements.digest.textContent, JSON.parse(elements.record.textContent).digest);
+    assert.equal(elements.credit.textContent,"1.00");
+    assert.match(elements.tally.innerHTML,/\+6\.45/);
+    assert.match(elements.breakdown.innerHTML,/0\.371/);
+    assert.match(elements.breakdown.innerHTML,/588 matched/);
+    elements.weight.value = "0";
+    elements.weight.input();
+    assert.equal(elements.credit.textContent,"0.00");
+    assert.match(elements.tally.innerHTML,/−3\.80/);
+    assert.match(elements.tally.innerHTML,/\+14\.81/);
     assert.equal(elements.method.disabled,true);
     assert.match(elements.study.innerHTML,/Schema|SGD/);
     choose("task","studio");
@@ -113,4 +126,62 @@ test("shipped HTML connects the actual selects, budget restrictions and receipt"
     if(original===undefined) delete globalThis.document;
     else globalThis.document=original;
   }
+});
+
+test("all 101 weights use recorded correct counts and preserve paired comparisons", () => {
+  const html=readFileSync(new URL("../downloads/evaluation.html",import.meta.url),"utf8");
+  const data=JSON.parse(html.match(/<script id="record" type="application\/json">([^<]+)<\/script>/)[1]);
+  assert.match(html,/id="check-switch".*aria-controls="checks"/);
+  assert.match(html,/id="weight" type="range" min="0" max="100" step="1"/);
+  assert.match(html,/#check-switch:checked~#primary,#check-switch:checked~#chronology\{display:none\}/);
+  for(const bad of [-1,Infinity,NaN,1.01,"1"])assert.throws(()=>weighted(data,bad),RangeError);
+  for(let n=0;n<=100;n++) {
+    const value=weighted(data,n/100);
+    assert.equal(value.length,tasks.length);
+    for(const item of value) {
+      const count=key=>data.numbers[item.task+"/random/first/"+key];
+      const score=x=>(x.useful*(100-n)+n*x.correct)/(100*x.n);
+      assert.ok(Math.abs(item.rate-(score(count("fresh"))-score(count("supervised"))))<1e-9);
+      if(item.task==="sgd")assert.equal(item.rate>0,n>=38);
+    }
+    assert.doesNotMatch(chart(data,n/100),/NaN|undefined|Infinity/);
+  }
+  const result=checks(data);
+  assert.match(result,/−304/);
+  assert.match(result,/\+820/);
+  assert.match(result,/−20\.71/);
+  assert.match(result,/−26\.88/);
+  assert.doesNotMatch(result,/NaN|undefined|Infinity/);
+});
+
+test("dated orders use their own denominator, fixed result digest and selection", () => {
+  const read = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
+  const html=read("downloads/evaluation.html");
+  const data=JSON.parse(read("evidence/retail.json"));
+  const block=html.split('id="chronology"')[1].split("</main>")[0];
+  assert.ok(block.includes(data.training.result));
+  assert.ok(block.includes(data.counts.later_items.toLocaleString("en-US")+" later product requests"));
+  assert.match(block,/same item and quantity still present/);
+  assert.doesNotMatch(block,/null|undefined|NaN|<script/);
+  assert.ok(html.includes('#date-switch:checked~#primary{display:none}'));
+  assert.ok(html.includes('name="study" checked aria-controls="primary"'));
+  assert.ok(html.includes('name="study" aria-controls="chronology"'));
+  const rows=read("evidence/retail.csv").split(/\r?\n/);
+  for(const metric of ["gain","known","accuracy_product_mode","accuracy_consistent"]) {
+    const fields=rows.find(row=>row.startsWith(metric+",")).split(",");
+    const expected=(Number(fields[2])*100).toFixed(2);
+    assert.ok(block.includes(expected));
+  }
+});
+
+
+test("the paired study tab distinguishes approval effects from shared evidence costs", () => {
+  const html=readFileSync(new URL("../downloads/evaluation.html",import.meta.url),"utf8");
+  const checks=html.split('id="checks"')[1].split('id="chronology"')[0];
+  assert.match(checks,/What did validation change/);
+  assert.match(checks,/How many judgments could be shared/);
+  assert.match(checks,/Returning customers/);
+  assert.match(checks,/−0\.03/);
+  assert.match(checks,/4,262<\/td><td>712<\/td><td>684<\/td><td>8/);
+  assert.doesNotMatch(checks,/NaN|undefined|Infinity/);
 });

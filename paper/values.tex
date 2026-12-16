@@ -1,290 +1,311 @@
-% Generated from results/summary.json by research.paper
-\newcommand{\TeacherSessions}{69}
-\newcommand{\TeacherAdds}{594}
-\newcommand{\TeacherUpdates}{17}
-\newcommand{\TeacherDisplayed}{663}
-\newcommand{\TeacherRemapped}{16}
-\newcommand{\TeacherOmissions}{611}
-\newcommand{\TeacherChangedAdds}{51}
-\newcommand{\TeacherMixed}{17}
-\newcommand{\TeacherMixedChanges}{3}
-\newcommand{\TeacherPure}{52}
-\newcommand{\RepeatStages}{267}
-\newcommand{\RepeatMatches}{267}
-\newcommand{\SameInputs}{320}
-\newcommand{\EqualCards}{320}
-\newcommand{\EqualCounts}{320}
-\newcommand{\EqualDelta}{0.00}
-\newcommand{\MigrationTable}{\begin{center}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-\toprule
-Input & Policy & At switch & Later & Rollback & Utility & Unsup. \\
-\midrule
-All & Retain & 100.0 & 99.0 & 99.0 & 68.6 & 16.5 \\
-All & Selective & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
-All & Rebuild & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
-\midrule
-Eight expired & Retain & 100.0 & 99.0 & 99.0 & 68.6 & 16.5 \\
-Eight expired & Selective & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
-Eight expired & Rebuild & 62.1 & 62.1 & 99.0 & 77.2 & 8.6 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\SwitchCost}{\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
-\toprule
-Input & Policy & Writes & KiB & p50 & p95 & CPU & Read & p95 \\
-\midrule
-All & Retain & 0.0 & 0.0 & -- & -- & -- & 2.63 & 385.16 \\
-All & Selective & 20.2 & 0.0 & 52.85 & 1162.88 & 9.86 & 3.75 & 420.55 \\
-All & Rebuild & 22.0 & 10.1 & 1088.31 & 2952.44 & 27.85 & 3.63 & 413.86 \\
-\midrule
-Expired & Retain & 0.0 & 0.0 & -- & -- & -- & 2.52 & 379.12 \\
-Expired & Selective & 20.2 & 0.0 & 95.04 & 1143.99 & 9.72 & 4.38 & 423.72 \\
-Expired & Rebuild & 14.0 & 1.8 & 256.45 & 1327.55 & 12.07 & 2.80 & 386.27 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\CompleteDelta}{0.00}
-\newcommand{\CompleteCI}{[0.00, 0.00]}
-\newcommand{\MissingDelta}{+15.96}
-\newcommand{\MissingCI}{[15.59, 16.34]}
-\newcommand{\WithdrawalChecks}{30,720}
-\newcommand{\TermChecks}{30,720}
-\newcommand{\CorrectionChecks}{11,520}
-\newcommand{\BankCount}{1,920}
-\newcommand{\MissingRet}{+37.93}
-\newcommand{\MissingRetCI}{[35.64, 40.17]}
-\newcommand{\KeepDelta}{+24.59}
-\newcommand{\KeepCI}{[23.30, 25.88]}
-\newcommand{\Useful}{3,590}
-\newcommand{\Reused}{1.8}
-\newcommand{\SwitchRows}{22}
-\newcommand{\RawKiB}{20.4}
-\newcommand{\EvKiB}{4.7}
-\newcommand{\PostKiB}{13.4}
-\newcommand{\PolicyKiB}{29.9}
-\newcommand{\DbKiB}{197.4}
-\newcommand{\RollMs}{144.83}
-\newcommand{\Nserve}{88,320}
-\newcommand{\ServiceTable}{\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Manager & Ans. & Act. & Unsup. & Miss & Joint & Shift & Reader B \\
-\midrule
-Raw overlap & 55.9 & 89.0 & 16.1 & 25.8 & 68.8 & 69.0 & 63.3 \\
-BM25 & 65.6 & 77.5 & 14.3 & 25.3 & 70.3 & 71.0 & 67.8 \\
-Compact rule & 51.8 & 60.3 & 34.5 & 30.2 & 55.1 & 55.4 & 49.9 \\
-Full + aliases & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.3 \\
-\midrule
-Untrained & 53.7 & 77.9 & 21.8 & 29.2 & 63.2 & 63.7 & 56.8 \\
-Supervised & 53.2 & 88.4 & 17.4 & 27.3 & 67.0 & 67.1 & 60.7 \\
-E0 & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
-\midrule
-Fixed harness & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
-MemRSI-R & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
-MemRSI-R, full replay & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
-MemEvolve-R & 77.3 & 95.7 & 4.4 & 15.0 & 84.5 & 84.5 & 74.1 \\
-Reglos-R & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
-\midrule
-One-shot & 88.2 & 98.8 & 0.7 & 8.7 & 92.3 & 92.3 & 80.6 \\
-Fixed ranker & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
-Recursive & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\ContrastPlot}{\begin{center}\footnotesize\setlength{\unitlength}{1pt}
-\begin{picture}(462,114)
-\put(140.00,16){\color{gray}\line(0,1){96}}
-\put(140.00,4){\makebox(0,0){\(-30\)}}
-\put(235.00,16){\color{gray}\line(0,1){96}}
-\put(235.00,4){\makebox(0,0){\(0\)}}
-\put(330.00,16){\color{gray}\line(0,1){96}}
-\put(330.00,4){\makebox(0,0){\(30\)}}
-\put(0,105){\makebox(0,0)[l]{Fixed harness}}
-\put(305.13,105){\line(1,0){9.04}}
-\put(305.13,103){\line(0,1){4}}
-\put(314.17,103){\line(0,1){4}}
-\put(309.65,105){\circle*{4}}
-\put(345,105){\makebox(0,0)[l]{\(+23.57\quad [22.15, 25.00]\)}}
-\put(0,90){\makebox(0,0)[l]{Fixed ranker}}
-\put(235.00,90){\circle*{4}}
-\put(345,90){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
-\put(0,75){\makebox(0,0)[l]{One-shot}}
-\put(235.00,75){\line(1,0){4.82}}
-\put(235.00,73){\line(0,1){4}}
-\put(239.82,73){\line(0,1){4}}
-\put(237.15,75){\circle*{4}}
-\put(345,75){\makebox(0,0)[l]{\(+0.68\quad [0.00, 1.52]\)}}
-\put(0,60){\makebox(0,0)[l]{Full + aliases}}
-\put(235.00,60){\circle*{4}}
-\put(345,60){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
-\put(0,45){\makebox(0,0)[l]{Reglos-R}}
-\put(235.00,45){\circle*{4}}
-\put(345,45){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
-\put(0,30){\makebox(0,0)[l]{BM25}}
-\put(303.20,30){\line(1,0){7.42}}
-\put(303.20,28){\line(0,1){4}}
-\put(310.62,28){\line(0,1){4}}
-\put(306.96,30){\circle*{4}}
-\put(345,30){\makebox(0,0)[l]{\(+22.72\quad [21.54, 23.88]\)}}
-\end{picture}\end{center}}
-\newcommand{\MainMean}{93.00}
-\newcommand{\MainCI}{[92.29, 93.72]}
-\newcommand{\MainSeed}{0.00}
-\newcommand{\MainHist}{2.86}
-\newcommand{\MainBm}{70.28}
-\newcommand{\MainVsBm}{[21.54, 23.88]}
-\newcommand{\MainOK}{13,690}
-\newcommand{\MainN}{14,720}
-\newcommand{\MainBad}{0}
-\newcommand{\MainResp}{11,130}
-\newcommand{\MainSkip}{1,030}
-\newcommand{\MainRefuse}{2,560}
-\newcommand{\MainNegative}{2,560}
-\newcommand{\MainRetrieval}{0}
-\newcommand{\MainExtraction}{0}
-\newcommand{\MainWrong}{0}
-\newcommand{\MainDecline}{1,030}
-\newcommand{\ShiftMean}{92.98}
-\newcommand{\ShiftCI}{[91.98, 93.98]}
-\newcommand{\ShiftSeed}{0.00}
-\newcommand{\ShiftHist}{3.62}
-\newcommand{\ShiftBm}{70.97}
-\newcommand{\ShiftVsBm}{[20.52, 23.41]}
-\newcommand{\ShiftOK}{10,265}
-\newcommand{\ShiftN}{11,040}
-\newcommand{\ShiftBad}{0}
-\newcommand{\ShiftResp}{8,345}
-\newcommand{\ShiftSkip}{775}
-\newcommand{\ShiftRefuse}{1,920}
-\newcommand{\ShiftNegative}{1,920}
-\newcommand{\ShiftRetrieval}{0}
-\newcommand{\ShiftExtraction}{0}
-\newcommand{\ShiftWrong}{0}
-\newcommand{\ShiftDecline}{775}
-\newcommand{\GalleryMean}{3.25}
-\newcommand{\GalleryCI}{[1.14, 6.56]}
-\newcommand{\GallerySeed}{0.11}
-\newcommand{\GalleryHist}{3.38}
-\newcommand{\GalleryBm}{11.31}
-\newcommand{\GalleryVsBm}{[-11.17, -6.23]}
-\newcommand{\GalleryOK}{29}
-\newcommand{\GalleryN}{1,860}
-\newcommand{\GalleryBad}{189}
-\newcommand{\GalleryResp}{283}
-\newcommand{\GallerySkip}{1,577}
-\newcommand{\GalleryRefuse}{0}
-\newcommand{\GalleryNegative}{0}
-\newcommand{\GalleryRetrieval}{1,569}
-\newcommand{\GalleryExtraction}{65}
-\newcommand{\GalleryWrong}{27}
-\newcommand{\GalleryDecline}{170}
-\newcommand{\LocoMean}{20.17}
-\newcommand{\LocoCI}{[18.53, 22.10]}
-\newcommand{\LocoSeed}{0.13}
-\newcommand{\LocoHist}{2.43}
-\newcommand{\LocoBm}{16.77}
-\newcommand{\LocoVsBm}{[2.44, 4.53]}
-\newcommand{\LocoOK}{1,122}
-\newcommand{\LocoN}{5,870}
-\newcommand{\LocoBad}{799}
-\newcommand{\LocoResp}{1,073}
-\newcommand{\LocoSkip}{3,675}
-\newcommand{\LocoRefuse}{1,122}
-\newcommand{\LocoNegative}{1,320}
-\newcommand{\LocoRetrieval}{3,802}
-\newcommand{\LocoExtraction}{274}
-\newcommand{\LocoWrong}{35}
-\newcommand{\LocoDecline}{439}
-\newcommand{\PublicAbstract}{On four held-out Mem-Gallery histories the promoted reconstruction scored 3.25 token-F1 points versus 11.31 for BM25.}
-\newcommand{\PublicTable}{\begin{center}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Stage & G-F1 & G-hit & G-B & L-F1 & L-hit & L-ref. & L-B \\
-\midrule
-Raw overlap & 10.1 & 42.2 & 3.9 & 17.5 & 41.1 & 65.9 & 20.0 \\
-BM25 & 11.3 & 48.7 & 3.7 & 16.8 & 52.9 & 59.5 & 19.2 \\
-\midrule
-Untrained & 5.2 & 22.4 & 1.6 & 19.8 & 21.9 & 81.5 & 21.2 \\
-Supervised & 3.1 & 15.2 & 1.2 & 19.2 & 17.8 & 80.2 & 21.2 \\
-E0 & 3.2 & 15.4 & 1.2 & 19.6 & 17.2 & 81.9 & 21.3 \\
-\midrule
-E1 & 3.3 & 15.8 & 1.3 & 20.2 & 16.3 & 85.1 & 21.6 \\
-E2 & 3.3 & 15.8 & 1.3 & 20.3 & 16.2 & 85.4 & 21.6 \\
-E3 & 3.2 & 15.8 & 1.3 & 20.7 & 16.5 & 86.8 & 21.6 \\
-E4 & 4.0 & 18.1 & 1.4 & 20.4 & 17.1 & 85.5 & 21.4 \\
-\midrule
-Direct E4 & 9.2 & 33.9 & 3.0 & 20.1 & 20.5 & 82.9 & 20.9 \\
-Fixed harness & 3.2 & 15.9 & 1.3 & 20.3 & 16.2 & 85.4 & 21.6 \\
-Gated & 3.3 & 15.6 & 1.3 & 20.2 & 16.4 & 85.0 & 21.5 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\GalleryVsInitial}{+0.09}
-\newcommand{\GalleryVsInitialCI}{[-0.06, 0.36]}
-\newcommand{\GalleryVsFixed}{+0.01}
-\newcommand{\GalleryVsFixedCI}{[-0.14, 0.12]}
-\newcommand{\GalleryVsDirect}{-5.92}
-\newcommand{\GalleryVsDirectCI}{[-8.73, -3.37]}
-\newcommand{\LocoVsInitial}{+0.55}
-\newcommand{\LocoVsInitialCI}{[0.00, 1.39]}
-\newcommand{\LocoVsFixed}{-0.10}
-\newcommand{\LocoVsFixedCI}{[-0.33, 0.04]}
-\newcommand{\LocoVsDirect}{+0.02}
-\newcommand{\LocoVsDirectCI}{[-1.02, 1.13]}
-\newcommand{\DeliveryTable}{\begin{center}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-\toprule
-Task & Reader & Early action & On receipt & Pending & Refusal & Hit \\
-\midrule
-Original & A & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
-Original & B & 0.0 & 0.0 & 0.0 & 100.0 & 100.0 \\
-\midrule
-Shifted & A & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
-Shifted & B & 0.0 & 0.0 & 0.0 & 100.0 & 100.0 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\StableBase}{50.0}
-\newcommand{\StableBaseLate}{51.2}
-\newcommand{\StableAdapt}{93.5}
-\newcommand{\StableAdaptLate}{100.0}
-\newcommand{\StableCI}{[38.39, 48.51]}
-\newcommand{\DriftBase}{49.7}
-\newcommand{\DriftBaseLate}{50.6}
-\newcommand{\DriftAdapt}{70.8}
-\newcommand{\DriftAdaptLate}{57.1}
-\newcommand{\DriftCI}{[16.67, 25.89]}
-\newcommand{\FitTable}{\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Track & SFT & RL & Head & Samples & Replays & CPU s & Min \\
-\midrule
-Public fitting & 1,280 & 920 & 0 & 29,440 & 79,360 & 136.9 & 86.8 \\
-Service fitting & 1,280 & 1,300 & 1,000 & 41,600 & 56,024 & 198.8 & 136.8 \\
-\bottomrule
-\end{tabular*}
-\end{center}}
-\newcommand{\EvalCpu}{1049.8}
-\newcommand{\EvalWall}{718.8}
-\newcommand{\Peak}{76.5}
-\newcommand{\ActiveGroups}{2,118}
-\newcommand{\NGroup}{5,200}
-\newcommand{\CheckpointCount}{229}
-\newcommand{\LocoSilence}{22.44}
-\newcommand{\LocoPositive}{1.46}
-\newcommand{\LocoBmPositive}{4.72}
-\newcommand{\Freeze}{9d8273b188c1c58e}
+% Generated from the public tables by study.tables.
+\newcommand{\Runs}{735}
+\newcommand{\Withdrawals}{2,205}
+\newcommand{\RefMatches}{6,615}
+\newcommand{\RowsSeen}{105,840}
+\newcommand{\VisitedSets}{38,341}
+\newcommand{\VerifiedPairs}{826}
+\newcommand{\TotalActions}{176,400}
+\newcommand{\TotalIdentified}{153,821}
+\newcommand{\ReaderCalls}{930}
+\newcommand{\ReaderTokens}{68,281}
+\newcommand{\FitDigest}{f8728ff0b9e2}
+\newcommand{\EvalDigest}{551d02ed5684}
+\newcommand{\ModelDigest}{35cb50d977a3}
+\newcommand{\TreeRows}{1 & 2 & 1 & 1 & 0 \\
+2 & 4 & 3 & 2 & 4 \\
+3 & 8 & 7 & 3 & 56 \\
+4 & 16 & 15 & 4 & 560 \\
+5 & 32 & 31 & 5 & 4,960 \\
+6 & 64 & 63 & 6 & 41,664 \\}
+\newcommand{\IdentificationRows}{CLINC & 65.0 & 98.2 & \(33.15\;[22.82,43.62]\) & 79.0 & 0.4 \\
+Banking & 54.9 & 97.4 & \(42.56\;[27.73,56.52]\) & 81.6 & 0.0 \\
+SGD & 54.0 & 88.3 & \(34.26\;[25.61,42.91]\) & 61.9 & 31.4 \\
+Orders & 8.8 & 57.3 & \(48.52\;[42.20,54.56]\) & 77.1 & 0.0 \\}
+\newcommand{\StaleRows}{CLINC & 10.5 & 8.5 & \(3.5\;[0.5,7.5]\) & 0.5 & 0.27 \\
+Banking & 20.6 & 17.7 & \(7.4\;[1.7,15.4]\) & 0.0 & 0.39 \\
+SGD & 23.5 & 24.5 & \(25.5\;[15.5,37.0]\) & 0.0 & 6.14 \\
+Orders & 50.0 & 48.1 & \(37.5\;[25.0,50.6]\) & 3.1 & 4.73 \\}
+\newcommand{\StressRows}{CLINC & Influential & 6.0 & 100 & 11.0 & 0.5 & 3.5 & 0.59 \\
+CLINC & Uncited & 4.8 & 98 & 7.0 & 0.0 & 2.5 & 0.25 \\
+Banking & Influential & 6.0 & 100 & 10.3 & 0.0 & 3.4 & 0.79 \\
+Banking & Uncited & 5.6 & 100 & 8.6 & 0.6 & 6.3 & 0.50 \\
+SGD & Influential & 36.5 & 100 & 26.0 & 0.0 & 17.5 & 5.79 \\
+SGD & Uncited & 36.5 & 100 & 24.0 & 0.0 & 17.5 & 5.56 \\
+Orders & Influential & 58.0 & 100 & 42.5 & 3.8 & 22.5 & 6.42 \\
+Orders & Uncited & 58.0 & 100 & 50.6 & 5.0 & 35.0 & 8.83 \\}
+\newcommand{\PrimaryCases}{29,400}
+\newcommand{\PrimaryExtra}{11,477}
+\newcommand{\PrimaryKnown}{25,397}
+\newcommand{\PrimaryOld}{13,920}
+\newcommand{\PrimaryWrong}{5,527}
+\newcommand{\PrimaryStillWrong}{6,434}
+\newcommand{\UncitedChanged}{158}
+\newcommand{\UncitedNonempty}{730}
+\newcommand{\CitedChanged}{131}
+\newcommand{\TestedChanged}{6}
+\newcommand{\PessimisticWrong}{3,345}
+\newcommand{\OptimisticWrong}{476}
+\newcommand{\CommonWrong}{388}
+\newcommand{\UnknownTotal}{15,759}
+\newcommand{\RawTotal}{5,102}
+\newcommand{\UncertainTotal}{3,903}
+\newcommand{\FixedTotal}{3,888}
+\newcommand{\Eliminated}{15}
+\newcommand{\OutcomeGraphic}{\put(0,60){\makebox(0,0)[l]{CLINC}}
+\put(65,56){\pdfliteral{q 0.18 g 0 0 168.977 8 re f 0.65 g 168.977 0 44.990 8 re f 0.1 G 0.4 w 0 0 218 8 re S Q}}
+\put(333,60){\makebox(0,0)[r]{77.5}}
+\put(380,60){\makebox(0,0)[r]{20.6}}
+\put(439,60){\makebox(0,0)[r]{1.8}}
+\put(0,44){\makebox(0,0)[l]{Banking}}
+\put(65,40){\pdfliteral{q 0.18 g 0 0 173.217 8 re f 0.65 g 173.217 0 39.147 8 re f 0.1 G 0.4 w 0 0 218 8 re S Q}}
+\put(333,44){\makebox(0,0)[r]{79.5}}
+\put(380,44){\makebox(0,0)[r]{18.0}}
+\put(439,44){\makebox(0,0)[r]{2.6}}
+\put(0,28){\makebox(0,0)[l]{SGD}}
+\put(65,24){\pdfliteral{q 0.18 g 0 0 119.164 8 re f 0.65 g 119.164 0 73.248 8 re f 0.1 G 0.4 w 0 0 218 8 re S Q}}
+\put(333,28){\makebox(0,0)[r]{54.7}}
+\put(380,28){\makebox(0,0)[r]{33.6}}
+\put(439,28){\makebox(0,0)[r]{11.7}}
+\put(0,12){\makebox(0,0)[l]{Orders}}
+\put(65,8){\pdfliteral{q 0.18 g 0 0 96.295 8 re f 0.65 g 96.295 0 28.544 8 re f 0.1 G 0.4 w 0 0 218 8 re S Q}}
+\put(333,12){\makebox(0,0)[r]{44.2}}
+\put(380,12){\makebox(0,0)[r]{13.1}}
+\put(439,12){\makebox(0,0)[r]{42.7}}}
+\newcommand{\SimulatedGraphs}{500}
+\newcommand{\WitnessChecks}{742}
+\newcommand{\SuffixChecks}{1,334}
+\newcommand{\SimulatedGates}{10,000}
+\newcommand{\GeneratedThresholds}{9,126}
+\newcommand{\DistinctThresholds}{5,418}
+\newcommand{\CompilerRows}{Shared & 16 & 17 & 273 & 3 & 2.68 & 1.02 & 0.42 \\
+Shared & 32 & 33 & 1,057 & 3 & 22.06 & 3.48 & 0.92 \\
+Shared & 64 & 65 & 4,161 & 3 & 176.48 & 15.92 & 1.19 \\
+Shared & 128 & 129 & 16,513 & 3 & 1758.22 & 60.88 & 3.17 \\
+Conjunction & 32 & 32 & 64 & 1 & 10.89 & 0.81 & 1.22 \\
+Conjunction & 128 & 128 & 256 & 1 & 853.33 & 4.02 & 4.40 \\
+Tree & 4 & 15 & 15 & 15 & 6.50 & 2.47 & 2.97 \\
+Tree & 6 & 63 & 63 & 63 & 292.51 & 62.91 & 65.46 \\
+Tree & 7 & 127 & 127 & 127 & Cap & 381.08 & 401.84 \\}
+\newcommand{\WideCells}{16,513}
+\newcommand{\WideOrdered}{60.88}
+\newcommand{\WideRank}{3.17}
+\newcommand{\PolicyCases}{147}
+\newcommand{\PolicyPaired}{0.672}
+\newcommand{\PolicyDiagram}{0.560}
+\newcommand{\PolicyRank}{0.727}
+\newcommand{\PendingCases}{53}
+\newcommand{\PendingPaired}{0.979}
+\newcommand{\PendingDiagram}{0.884}
+\newcommand{\PendingRank}{1.248}
+\newcommand{\ConstructCpu}{15.4}
+\newcommand{\ConstructWall}{854}
+\newcommand{\CompareCpu}{32.4}
+\newcommand{\CompareWall}{1,367}
+\newcommand{\CustomerN}{785}
+\newcommand{\Returning}{719}
+\newcommand{\RetailDays}{1,995}
+\newcommand{\RetailItems}{19,975}
+\newcommand{\Repeated}{61,233}
+\newcommand{\RetailKnown}{56,439}
+\newcommand{\RetailErrors}{40,866}
+\newcommand{\RetailMismatch}{0}
+\newcommand{\ReturnCases}{2,189}
+\newcommand{\RetainedItem}{5,825}
+\newcommand{\EligibleItem}{5,904}
+\newcommand{\RetailFits}{46,785}
+\newcommand{\RetailSources}{49,119}
+\newcommand{\DayCases}{2,365}
+\newcommand{\RealUnique}{76.98}
+\newcommand{\RealUniqueCI}{\(76.98\;[74.56,79.37]\)}
+\newcommand{\RealKnown}{94.51}
+\newcommand{\RealKnownCI}{\(94.51\;[93.71,95.27]\)}
+\newcommand{\RealGain}{17.53}
+\newcommand{\RealGainCI}{\(17.53\;[15.68,19.39]\)}
+\newcommand{\RealDecline}{0.02}
+\newcommand{\RealDeclineCI}{\(0.02\;[0.00,0.06]\)}
+\newcommand{\RealWrong}{70.28}
+\newcommand{\RealWrongCI}{\(70.28\;[69.04,71.53]\)}
+\newcommand{\RealGap}{5.49}
+\newcommand{\RealGapCI}{\(5.49\;[4.73,6.29]\)}
+\newcommand{\RealCite}{3.92}
+\newcommand{\RealCiteCI}{\(3.92\;[3.06,4.85]\)}
+\newcommand{\RealTest}{0.82}
+\newcommand{\RealTestCI}{\(0.82\;[0.46,1.21]\)}
+\newcommand{\RealCiteAction}{0.79}
+\newcommand{\RealCiteActionCI}{\(0.79\;[0.57,1.02]\)}
+\newcommand{\RealTestAction}{0.14}
+\newcommand{\RealTestActionCI}{\(0.14\;[0.06,0.22]\)}
+\newcommand{\RealRetain}{76.98}
+\newcommand{\RealRetainCI}{\(76.98\;[75.54,78.38]\)}
+\newcommand{\RealMatched}{80.38}
+\newcommand{\RealMatchedCI}{\(80.38\;[79.17,81.58]\)}
+\newcommand{\RealItem}{98.92}
+\newcommand{\RealItemCI}{\(98.92\;[98.40,99.34]\)}
+\newcommand{\RealCorrect}{24.21}
+\newcommand{\RealCorrectCI}{\(24.21\;[23.10,25.29]\)}
+\newcommand{\RealFull}{25.42}
+\newcommand{\RealFullCI}{\(25.42\;[24.33,26.50]\)}
+\newcommand{\RealPrior}{25.23}
+\newcommand{\RealPriorCI}{\(25.23\;[24.12,26.32]\)}
+\newcommand{\RealMode}{25.62}
+\newcommand{\RealModeCI}{\(25.62\;[24.53,26.67]\)}
+\newcommand{\VsMode}{-0.20}
+\newcommand{\VsModeCI}{\(-0.20\;[-0.90,0.55]\)}
+\newcommand{\VsPrior}{0.19}
+\newcommand{\VsPriorCI}{\(0.19\;[0.05,0.33]\)}
+\newcommand{\DatedRows}{Starting policy & \(25.23\;[24.12,26.32]\) & \(+0.19\;[+0.05,+0.33]\) \\
+BM25 & \(22.09\;[21.00,23.17]\) & \(+3.33\;[+2.86,+3.81]\) \\
+Product mode & \(25.62\;[24.53,26.67]\) & \(-0.20\;[-0.90,+0.55]\) \\
+Retain & \(25.38\;[24.29,26.47]\) & \(+0.03\;[-0.08,+0.14]\) \\
+One pass & \(25.48\;[24.39,26.57]\) & \(-0.07\;[-0.16,+0.03]\) \\
+First round & \(25.23\;[24.13,26.32]\) & \(+0.18\;[+0.05,+0.32]\) \\
+Ungated pooled fit & \(25.48\;[24.39,26.56]\) & \(-0.07\;[-0.22,+0.08]\) \\
+Fixed proposer & \(25.43\;[24.35,26.51]\) & \(-0.01\;[-0.04,+0.01]\) \\
+Global program & \(25.34\;[24.24,26.44]\) & \(+0.07\;[-0.07,+0.21]\) \\
+Partial feedback & \(24.21\;[23.10,25.29]\) & \(+1.21\;[+0.99,+1.43]\) \\
+Full feedback & \(25.42\;[24.33,26.50]\) & -- \\}
+\newcommand{\RealFitCPU}{290.2}
+\newcommand{\RealFitWall}{5,297}
+\newcommand{\RealFitPeak}{276}
+\newcommand{\RealScoreCPU}{273.1}
+\newcommand{\RealScoreWall}{6,883}
+\newcommand{\RealScorePeak}{295}
+\newcommand{\ValidationRows}{CLINC & Rounds & 78.08 & 77.69 & \(+0.39\;[-0.05,+0.88]\) & 49.5 & \(1.76\;[1.14,2.64]\) \\
+CLINC & Pooled & 78.12 & 77.79 & \(+0.34\;[-0.05,+0.76]\) & 48.5 & \(1.80\;[1.15,2.73]\) \\
+Banking & Rounds & 80.53 & 80.13 & \(+0.40\;[-0.36,+0.96]\) & 48.6 & \(2.77\;[1.77,3.93]\) \\
+Banking & Pooled & 80.47 & 80.21 & \(+0.26\;[-0.43,+0.80]\) & 37.1 & \(2.09\;[1.07,3.34]\) \\
+SGD & Rounds & 60.82 & 60.89 & \(-0.06\;[-0.69,+0.60]\) & 14.5 & \(3.46\;[1.25,6.31]\) \\
+SGD & Pooled & 60.20 & 60.77 & \(-0.57\;[-1.80,+0.89]\) & 24.0 & \(5.76\;[3.12,8.95]\) \\
+Orders & Rounds & 69.59 & 69.80 & \(-0.20\;[-1.38,+0.64]\) & 47.5 & \(5.95\;[2.56,10.19]\) \\
+Orders & Pooled & 68.62 & 69.50 & \(-0.88\;[-2.09,-0.09]\) & 11.2 & \(5.09\;[1.56,9.66]\) \\
+Retail & Rounds & 25.42 & 25.45 & \(-0.03\;[-0.18,+0.11]\) & 32.0 & \(5.03\;[4.43,5.65]\) \\
+Retail & Pooled & 25.48 & 25.48 & \(0.00\;[-0.14,+0.15]\) & 28.7 & \(4.42\;[3.86,5.01]\) \\}
+\newcommand{\ValidationMainFit}{739eef2ce604}
+\newcommand{\ValidationMainScore}{6e33f361d86a}
+\newcommand{\ValidationOrdersFit}{f0135973e08b}
+\newcommand{\ValidationOrdersScore}{b2862b80f723}
+\newcommand{\ValidationCpu}{343.5}
+\newcommand{\QueueCpu}{28.4}
+\newcommand{\BatchRows}{Random & Policy & 78 & 76 & 78 & 78 & 10 & 771 & 741 \\
+Random & Single & 238 & 234 & 238 & 238 & 32 & 4,262 & 4,131 \\
+Random & Queue & 53 & 51 & 53 & 53 & 8 & 712 & 684 \\
+Uncited & Policy & 76 & 76 & 76 & 76 & 9 & 762 & 733 \\
+Uncited & Single & 221 & 221 & 221 & 221 & 25 & 4,007 & 3,943 \\
+Uncited & Queue & 52 & 52 & 52 & 52 & 8 & 685 & 662 \\
+Influential & Policy & 71 & 71 & 71 & 71 & 9 & 730 & 698 \\
+Influential & Single & 220 & 220 & 220 & 220 & 27 & 3,965 & 3,903 \\
+Influential & Queue & 51 & 51 & 51 & 51 & 9 & 693 & 661 \\}
+\newcommand{\BatchMeans}{CLINC & 0.25 & 0.17 & \(0.07\;[0.00,0.20]\) & 0.17 & \(0.00\;[0.00,0.00]\) \\
+Banking & 0.97 & 0.54 & \(0.43\;[0.00,1.03]\) & 0.54 & \(0.00\;[0.00,0.00]\) \\
+SGD & 9.72 & 2.25 & \(7.47\;[2.20,14.38]\) & 2.17 & \(0.07\;[0.00,0.20]\) \\
+Orders & 119.66 & 18.62 & \(101.03\;[74.12,129.10]\) & 17.84 & \(0.78\;[0.19,1.50]\) \\}
+\newcommand{\ExtraQueueRows}{Random & 4/309 & 6/944 & 2/229 & \(23.17\;[17.21,29.57]\) & \(0.15\;[0.06,0.27]\) \\
+Uncited & 4/289 & 0/899 & 3/214 & \(23.99\;[17.77,30.41]\) & \(0.15\;[0.06,0.27]\) \\
+Influential & 1/293 & 7/926 & 1/227 & \(21.30\;[15.97,26.84]\) & \(0.15\;[0.07,0.26]\) \\}
+\newcommand{\AllDisputes}{3,448}
+\newcommand{\AllControllers}{1,116}
+\newcommand{\AllQueues}{826}
+\newcommand{\AllQueueGain}{\(0.16\;[0.07,0.28]\)}
+\newcommand{\AllQueueReuse}{\(23.36\;[17.55,29.44]\)}
+\newcommand{\RestrictionRows}{CLINC & 33 & 37 & Uncited & 3 & 1 & Path & 1 \\
+SGD & 36 & 37 & Random & 11 & 1 & Path & 12 \\
+Orders & 2 & 71 & Random & 25 & 8 & Degree & 15 \\
+Orders & 7 & 23 & Uncited & 29 & 2 & Path & 75 \\
+Orders & 11 & 23 & Uncited & 15 & 2 & Path & 60 \\
+Orders & 22 & 11 & Random & 19 & 6 & Path & 10 \\
+Orders & 23 & 37 & Random & 7 & 2 & Path & 3 \\
+Orders & 26 & 53 & Random & 10 & 1 & Path & 3 \\
+Orders & 30 & 11 & Random & 4 & 2 & Path & 2 \\
+Orders & 30 & 37 & Influential & 22 & 9 & Path & 30 \\
+Orders & 30 & 37 & Uncited & 25 & 2 & Path & 60 \\}
+\newcommand{\RestrictionMasks}{608,734,360}
+\newcommand{\RestrictionWork}{3,651}
+\newcommand{\LearningRows}{CLINC & 73.1 & 78.3 & 78.1 & 78.1 & 78.1 & 78.2 & 78.1 & 77.5 \\
+Banking & 73.9 & 80.4 & 80.6 & 80.6 & 80.5 & 80.4 & 80.5 & 79.5 \\
+SGD & 35.9 & 54.4 & 62.5 & 61.0 & 60.2 & 59.5 & 60.8 & 54.7 \\
+Orders & 44.4 & 49.1 & 69.5 & 69.4 & 68.6 & 71.1 & 69.6 & 44.2 \\}
+\newcommand{\QualityRows}{CLINC & Full & 78.1 & 97.9 & 78.4 & -- & 0.5 & 0.0 \\
+CLINC & Partial & 77.5 & 97.4 & 79.3 & -- & 0.4 & 1.8 \\
+Banking & Full & 80.5 & 97.0 & 80.5 & -- & 0.0 & 0.0 \\
+Banking & Partial & 79.5 & 95.9 & 81.6 & -- & 0.0 & 2.6 \\
+SGD & Full & 49.6 & 97.6 & 58.0 & 12.0 & 39.5 & 0.0 \\
+SGD & Partial & 48.3 & 96.9 & 60.2 & 5.9 & 31.4 & 11.7 \\
+Orders & Full & 67.9 & 96.7 & 67.8 & 2.4 & 5.6 & 0.0 \\
+Orders & Partial & 46.9 & 69.6 & 77.1 & 0.8 & 0.0 & 42.7 \\}
+\newcommand{\GainRows}{CLINC & \(-0.20\;[-0.44,+0.05]\) & \(-0.05\;[-0.29,+0.16]\) & \(+0.01\;[0.00,+0.07]\) \\
+Banking & \(+0.11\;[-0.31,+0.59]\) & \(+0.06\;[-0.33,+0.44]\) & \(-0.04\;[-0.26,+0.11]\) \\
+SGD & \(+6.45\;[+3.99,+8.75]\) & \(+0.62\;[-0.91,+1.94]\) & \(-0.18\;[-0.56,0.00]\) \\
+Orders & \(+20.45\;[+14.98,+26.30]\) & \(+0.97\;[+0.05,+2.16]\) & \(+0.20\;[0.00,+0.56]\) \\}
+\newcommand{\MissingSource}{0}
+\newcommand{\CorrectValue}{17326}
+\newcommand{\AvailableKept}{17,219}
+\newcommand{\EligibleKept}{18,940}
+\newcommand{\AuditRows}{CLINC & 98.2 & 98.8 & 100.0 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Banking & 97.4 & 98.5 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+SGD & 88.3 & 91.1 & 98.2 & 98.1 & 98.7 & 98.3 & 98.4 & 98.7 \\
+Orders & 57.3 & 75.6 & 81.6 & 82.4 & 88.8 & 81.9 & 91.2 & 88.2 \\}
+\newcommand{\AuditCurve}{CLINC & 98.7 & 99.2 & 99.7 & 100.0 & \(0.00\;[0.00,0.00]\) & 0.49 \\
+Banking & 98.2 & 98.9 & 99.6 & 100.0 & \(0.00\;[0.00,0.00]\) & 0.68 \\
+SGD & 93.3 & 93.0 & 96.0 & 98.7 & \(+0.49\;[-2.06,+2.77]\) & 0.86 \\
+Orders & 80.6 & 73.5 & 81.4 & 88.2 & \(+6.55\;[+1.81,+12.45]\) & 2.61 \\}
+\newcommand{\StructuralRows}{CLINC & 8 & 8 & 8 & 0 & 1.25 & 1.25 \\
+Banking & 14 & 13 & 14 & 0 & 2.43 & 2.43 \\
+SGD & 41 & 24 & 41 & 11 & 9.49 & 9.05 \\
+Orders & 175 & 143 & 171 & 21 & 21.88 & 21.23 \\}
+\newcommand{\ObservedAudit}{CLINC & 26 & 1.38 & 1.38 & 1.38 & 1.38 & 1.38 & 5 & 1.00 \\
+Banking & 37 & 1.57 & 1.59 & 1.46 & 1.43 & 1.43 & 9 & 1.22 \\
+SGD & 79 & 2.00 & 2.25 & 2.20 & 1.94 & 1.99 & 11 & 2.09 \\
+Orders & 140 & 3.01 & 4.29 & 4.24 & 2.80 & 2.74 & 28 & 4.25 \\}
+\newcommand{\NumStrict}{32}
+\newcommand{\NumExact}{234}
+\newcommand{\NumReadOnce}{188}
+\newcommand{\Disputed}{238}
+\newcommand{\PracticeQueries}{1,764}
+\newcommand{\NumFirst}{53}
+\newcommand{\NumBothExact}{53}
+\newcommand{\NumGeneric}{23}
+\newcommand{\TransferRows}{CLINC & Top & 8,000 & 78.3 & 78.1 & \(-0.2\;[-0.4,+0.1]\) & 98.2 & 77.5 \\
+CLINC & Vote & 8,000 & 75.7 & 75.6 & \(-0.2\;[-0.5,+0.1]\) & 97.9 & 74.9 \\
+CLINC & Qwen & 160 & 78.1 & 77.5 & \(-0.6\;[-1.9,0.0]\) & 97.5 & 76.2 \\
+Banking & Top & 7,000 & 80.4 & 80.5 & \(+0.1\;[-0.3,+0.6]\) & 97.4 & 79.5 \\
+Banking & Vote & 7,000 & 77.6 & 77.8 & \(+0.1\;[-0.3,+0.7]\) & 96.9 & 76.5 \\
+Banking & Qwen & 140 & 65.0 & 66.4 & \(+1.4\;[0.0,+4.3]\) & 97.1 & 65.0 \\
+SGD & Top & 8,000 & 54.4 & 60.8 & \(+6.5\;[+4.0,+8.8]\) & 88.3 & 54.7 \\
+SGD & Vote & 8,000 & 54.5 & 60.8 & \(+6.3\;[+3.9,+8.6]\) & 88.9 & 54.7 \\
+SGD & Qwen & 160 & 31.2 & 32.5 & \(+1.2\;[-4.4,+6.2]\) & 91.9 & 30.0 \\
+Orders & Top & 6,400 & 49.1 & 69.6 & \(+20.5\;[+15.0,+26.3]\) & 57.3 & 44.2 \\
+Orders & Vote & 6,400 & 53.8 & 77.2 & \(+23.5\;[+18.2,+28.9]\) & 61.1 & 51.3 \\
+Orders & Qwen & 128 & 37.5 & 47.7 & \(+10.2\;[+2.3,+18.0]\) & 57.0 & 30.5 \\}
+\newcommand{\NeuralN}{588}
+\newcommand{\NeuralDefinite}{512}
+\newcommand{\NeuralCorrect}{300}
+\newcommand{\EnrichedN}{76}
+\newcommand{\EnrichedDefinite}{41}
+\newcommand{\EnrichedCorrect}{26}
+\newcommand{\BreakdownRows}{CLINC & \(-16\) & 0 & \(-0.20\;[-0.44,+0.05]\) & \(-0.18\;[-0.41,+0.06]\) & \(+0.29\;[-0.07,+0.66]\) \\
+Banking & \(+8\) & 0 & \(+0.11\;[-0.31,+0.59]\) & \(+0.07\;[-0.34,+0.60]\) & \(+0.31\;[-0.34,+0.84]\) \\
+SGD & \(-304\) & \(+820\) & \(-5.37\;[-6.92,-3.69]\) & \(+4.19\;[+2.16,+6.04]\) & \(+0.05\;[-0.56,+0.69]\) \\
+Orders & \(+948\) & \(+361\) & \(+15.72\;[+12.42,+19.23]\) & \(+5.45\;[+3.52,+7.66]\) & \(+0.09\;[-0.70,+0.86]\) \\}
+\newcommand{\MatchedReaders}{CLINC & 160 & 76.9 & 77.5 & \(+0.6\;[-5.0,+6.9]\) & \(-0.6\;[-1.9,0.0]\) \\
+Banking & 140 & 87.1 & 66.4 & \(-20.7\;[-27.9,-13.6]\) & \(+2.9\;[0.0,+8.6]\) \\
+SGD & 160 & 59.4 & 32.5 & \(-26.9\;[-34.4,-19.4]\) & \(-3.1\;[-6.9,0.0]\) \\
+Orders & 128 & 65.6 & 47.7 & \(-18.0\;[-28.1,-8.6]\) & \(-3.9\;[-12.5,+4.7]\) \\}
+\newcommand{\WorkRows}{CLINC & 55.06 & 59.43 & 36.74 & 20.66 & 18.7 & 1.48 & 0.78 \\
+Banking & 59.32 & 64.25 & 44.21 & 24.68 & 19.2 & 1.43 & 0.59 \\
+SGD & 35.08 & 25.96 & 6.44 & 5.89 & 12.6 & 8.37 & 1.20 \\
+Orders & 30.63 & 26.45 & 7.96 & 8.14 & 17.8 & 6.16 & 1.64 \\}
+\newcommand{\FootprintRows}{CLINC & 34.8 & 19.3 & 94.5 & 353.6 & 244 & 247.0 & 635.0 \\
+Banking & 40.6 & 20.0 & 100.4 & 370.2 & 349 & 219.0 & 561.0 \\
+SGD & 94.9 & 19.4 & 110.4 & 378.1 & 3264 & 35.0 & 59.0 \\
+Orders & 90.0 & 25.8 & 156.7 & 525.7 & 2089 & 31.0 & 48.0 \\}
+\newcommand{\PhaseRows}{Prior & 1 & 1.41 & 47.8 & -- \\
+Adapt and compare & 4 & 672.0 & 5,455 & 165 \\
+Budget study & 1 & 32.4 & 947 & -- \\
+Two readers & 2 & 286.9 & 2,779 & 329 \\
+Language reader & 3 & 1,142.2 & 3,113 & 642 \\}
+\newcommand{\ReaderCpu}{1,117}
+\newcommand{\ReaderMemory}{642}
+\newcommand{\ServiceRows}{32 & 7 & 1 & 64 & 0.089 & 0.98 & 2.22 & 1.83 \\
+128 & 28 & 4 & 188 & 0.037 & 0.99 & 3.43 & 6.54 \\
+512 & 112 & 16 & 676 & 0.037 & 1.88 & 13.79 & 25.45 \\}

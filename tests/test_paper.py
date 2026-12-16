@@ -17,7 +17,7 @@ from research.bundle import TEX
 
 class Paper(unittest.TestCase):
     def test_source_matches_and_citations_resolve(self):
-        folder = Path("paper")
+        folder = Path("pilot")
         with zipfile.ZipFile(folder / "arxiv-source.zip") as archive:
             self.assertEqual(tuple(archive.namelist()), TEX)
             for f in TEX:
@@ -38,7 +38,7 @@ class Paper(unittest.TestCase):
             self.assertNotIn("MemHelix", text)
 
     def test_article_lifecycle(self):
-        body = Path("paper/paper.pdf").read_bytes()
+        body = Path("pilot/paper.pdf").read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "memory.sqlite"
             with Memory(path, manager=Manager.load(MODEL_DIR / "starter.json")) as store:

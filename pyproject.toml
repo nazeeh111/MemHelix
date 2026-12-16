@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.26,<3", "Pillow>=10,<14", "pypdf>=5,<7"]
 
 [project.urls]
 Source = "https://github.com/nazeeh111/MemHelix"
-Documentation = "https://github.com/nazeeh111/MemHelix/blob/main/docs/service.md"
+Documentation = "https://github.com/nazeeh111/MemHelix/blob/main/docs/adaptive.md"
 Issues = "https://github.com/nazeeh111/MemHelix/issues"
 
 [project.scripts]

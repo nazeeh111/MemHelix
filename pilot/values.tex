@@ -1,0 +1,290 @@
+% Generated from results/summary.json by research.paper
+\newcommand{\TeacherSessions}{69}
+\newcommand{\TeacherAdds}{594}
+\newcommand{\TeacherUpdates}{17}
+\newcommand{\TeacherDisplayed}{663}
+\newcommand{\TeacherRemapped}{16}
+\newcommand{\TeacherOmissions}{611}
+\newcommand{\TeacherChangedAdds}{51}
+\newcommand{\TeacherMixed}{17}
+\newcommand{\TeacherMixedChanges}{3}
+\newcommand{\TeacherPure}{52}
+\newcommand{\RepeatStages}{267}
+\newcommand{\RepeatMatches}{267}
+\newcommand{\SameInputs}{320}
+\newcommand{\EqualCards}{320}
+\newcommand{\EqualCounts}{320}
+\newcommand{\EqualDelta}{0.00}
+\newcommand{\MigrationTable}{\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Input & Policy & At switch & Later & Rollback & Utility & Unsup. \\
+\midrule
+All & Retain & 100.0 & 99.0 & 99.0 & 68.6 & 16.5 \\
+All & Selective & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
+All & Rebuild & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
+\midrule
+Eight expired & Retain & 100.0 & 99.0 & 99.0 & 68.6 & 16.5 \\
+Eight expired & Selective & 100.0 & 100.0 & 99.0 & 93.2 & 0.0 \\
+Eight expired & Rebuild & 62.1 & 62.1 & 99.0 & 77.2 & 8.6 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\SwitchCost}{\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Input & Policy & Writes & KiB & p50 & p95 & CPU & Read & p95 \\
+\midrule
+All & Retain & 0.0 & 0.0 & -- & -- & -- & 2.63 & 385.16 \\
+All & Selective & 20.2 & 0.0 & 52.85 & 1162.88 & 9.86 & 3.75 & 420.55 \\
+All & Rebuild & 22.0 & 10.1 & 1088.31 & 2952.44 & 27.85 & 3.63 & 413.86 \\
+\midrule
+Expired & Retain & 0.0 & 0.0 & -- & -- & -- & 2.52 & 379.12 \\
+Expired & Selective & 20.2 & 0.0 & 95.04 & 1143.99 & 9.72 & 4.38 & 423.72 \\
+Expired & Rebuild & 14.0 & 1.8 & 256.45 & 1327.55 & 12.07 & 2.80 & 386.27 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\CompleteDelta}{0.00}
+\newcommand{\CompleteCI}{[0.00, 0.00]}
+\newcommand{\MissingDelta}{+15.96}
+\newcommand{\MissingCI}{[15.59, 16.34]}
+\newcommand{\WithdrawalChecks}{30,720}
+\newcommand{\TermChecks}{30,720}
+\newcommand{\CorrectionChecks}{11,520}
+\newcommand{\BankCount}{1,920}
+\newcommand{\MissingRet}{+37.93}
+\newcommand{\MissingRetCI}{[35.64, 40.17]}
+\newcommand{\KeepDelta}{+24.59}
+\newcommand{\KeepCI}{[23.30, 25.88]}
+\newcommand{\Useful}{3,590}
+\newcommand{\Reused}{1.8}
+\newcommand{\SwitchRows}{22}
+\newcommand{\RawKiB}{20.4}
+\newcommand{\EvKiB}{4.7}
+\newcommand{\PostKiB}{13.4}
+\newcommand{\PolicyKiB}{29.9}
+\newcommand{\DbKiB}{197.4}
+\newcommand{\RollMs}{144.83}
+\newcommand{\Nserve}{88,320}
+\newcommand{\ServiceTable}{\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Manager & Ans. & Act. & Unsup. & Miss & Joint & Shift & Reader B \\
+\midrule
+Raw overlap & 55.9 & 89.0 & 16.1 & 25.8 & 68.8 & 69.0 & 63.3 \\
+BM25 & 65.6 & 77.5 & 14.3 & 25.3 & 70.3 & 71.0 & 67.8 \\
+Compact rule & 51.8 & 60.3 & 34.5 & 30.2 & 55.1 & 55.4 & 49.9 \\
+Full + aliases & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.3 \\
+\midrule
+Untrained & 53.7 & 77.9 & 21.8 & 29.2 & 63.2 & 63.7 & 56.8 \\
+Supervised & 53.2 & 88.4 & 17.4 & 27.3 & 67.0 & 67.1 & 60.7 \\
+E0 & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
+\midrule
+Fixed harness & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
+MemRSI-R & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
+MemRSI-R, full replay & 55.9 & 90.5 & 15.1 & 25.8 & 69.4 & 69.5 & 63.4 \\
+MemEvolve-R & 77.3 & 95.7 & 4.4 & 15.0 & 84.5 & 84.5 & 74.1 \\
+Reglos-R & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
+\midrule
+One-shot & 88.2 & 98.8 & 0.7 & 8.7 & 92.3 & 92.3 & 80.6 \\
+Fixed ranker & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
+Recursive & 88.5 & 100.0 & 0.0 & 8.5 & 93.0 & 93.0 & 81.2 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\ContrastPlot}{\begin{center}\footnotesize\setlength{\unitlength}{1pt}
+\begin{picture}(462,114)
+\put(140.00,16){\color{gray}\line(0,1){96}}
+\put(140.00,4){\makebox(0,0){\(-30\)}}
+\put(235.00,16){\color{gray}\line(0,1){96}}
+\put(235.00,4){\makebox(0,0){\(0\)}}
+\put(330.00,16){\color{gray}\line(0,1){96}}
+\put(330.00,4){\makebox(0,0){\(30\)}}
+\put(0,105){\makebox(0,0)[l]{Fixed harness}}
+\put(305.13,105){\line(1,0){9.04}}
+\put(305.13,103){\line(0,1){4}}
+\put(314.17,103){\line(0,1){4}}
+\put(309.65,105){\circle*{4}}
+\put(345,105){\makebox(0,0)[l]{\(+23.57\quad [22.15, 25.00]\)}}
+\put(0,90){\makebox(0,0)[l]{Fixed ranker}}
+\put(235.00,90){\circle*{4}}
+\put(345,90){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
+\put(0,75){\makebox(0,0)[l]{One-shot}}
+\put(235.00,75){\line(1,0){4.82}}
+\put(235.00,73){\line(0,1){4}}
+\put(239.82,73){\line(0,1){4}}
+\put(237.15,75){\circle*{4}}
+\put(345,75){\makebox(0,0)[l]{\(+0.68\quad [0.00, 1.52]\)}}
+\put(0,60){\makebox(0,0)[l]{Full + aliases}}
+\put(235.00,60){\circle*{4}}
+\put(345,60){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
+\put(0,45){\makebox(0,0)[l]{Reglos-R}}
+\put(235.00,45){\circle*{4}}
+\put(345,45){\makebox(0,0)[l]{\(0.00\quad [0.00, 0.00]\)}}
+\put(0,30){\makebox(0,0)[l]{BM25}}
+\put(303.20,30){\line(1,0){7.42}}
+\put(303.20,28){\line(0,1){4}}
+\put(310.62,28){\line(0,1){4}}
+\put(306.96,30){\circle*{4}}
+\put(345,30){\makebox(0,0)[l]{\(+22.72\quad [21.54, 23.88]\)}}
+\end{picture}\end{center}}
+\newcommand{\MainMean}{93.00}
+\newcommand{\MainCI}{[92.29, 93.72]}
+\newcommand{\MainSeed}{0.00}
+\newcommand{\MainHist}{2.86}
+\newcommand{\MainBm}{70.28}
+\newcommand{\MainVsBm}{[21.54, 23.88]}
+\newcommand{\MainOK}{13,690}
+\newcommand{\MainN}{14,720}
+\newcommand{\MainBad}{0}
+\newcommand{\MainResp}{11,130}
+\newcommand{\MainSkip}{1,030}
+\newcommand{\MainRefuse}{2,560}
+\newcommand{\MainNegative}{2,560}
+\newcommand{\MainRetrieval}{0}
+\newcommand{\MainExtraction}{0}
+\newcommand{\MainWrong}{0}
+\newcommand{\MainDecline}{1,030}
+\newcommand{\ShiftMean}{92.98}
+\newcommand{\ShiftCI}{[91.98, 93.98]}
+\newcommand{\ShiftSeed}{0.00}
+\newcommand{\ShiftHist}{3.62}
+\newcommand{\ShiftBm}{70.97}
+\newcommand{\ShiftVsBm}{[20.52, 23.41]}
+\newcommand{\ShiftOK}{10,265}
+\newcommand{\ShiftN}{11,040}
+\newcommand{\ShiftBad}{0}
+\newcommand{\ShiftResp}{8,345}
+\newcommand{\ShiftSkip}{775}
+\newcommand{\ShiftRefuse}{1,920}
+\newcommand{\ShiftNegative}{1,920}
+\newcommand{\ShiftRetrieval}{0}
+\newcommand{\ShiftExtraction}{0}
+\newcommand{\ShiftWrong}{0}
+\newcommand{\ShiftDecline}{775}
+\newcommand{\GalleryMean}{3.25}
+\newcommand{\GalleryCI}{[1.14, 6.56]}
+\newcommand{\GallerySeed}{0.11}
+\newcommand{\GalleryHist}{3.38}
+\newcommand{\GalleryBm}{11.31}
+\newcommand{\GalleryVsBm}{[-11.17, -6.23]}
+\newcommand{\GalleryOK}{29}
+\newcommand{\GalleryN}{1,860}
+\newcommand{\GalleryBad}{189}
+\newcommand{\GalleryResp}{283}
+\newcommand{\GallerySkip}{1,577}
+\newcommand{\GalleryRefuse}{0}
+\newcommand{\GalleryNegative}{0}
+\newcommand{\GalleryRetrieval}{1,569}
+\newcommand{\GalleryExtraction}{65}
+\newcommand{\GalleryWrong}{27}
+\newcommand{\GalleryDecline}{170}
+\newcommand{\LocoMean}{20.17}
+\newcommand{\LocoCI}{[18.53, 22.10]}
+\newcommand{\LocoSeed}{0.13}
+\newcommand{\LocoHist}{2.43}
+\newcommand{\LocoBm}{16.77}
+\newcommand{\LocoVsBm}{[2.44, 4.53]}
+\newcommand{\LocoOK}{1,122}
+\newcommand{\LocoN}{5,870}
+\newcommand{\LocoBad}{799}
+\newcommand{\LocoResp}{1,073}
+\newcommand{\LocoSkip}{3,675}
+\newcommand{\LocoRefuse}{1,122}
+\newcommand{\LocoNegative}{1,320}
+\newcommand{\LocoRetrieval}{3,802}
+\newcommand{\LocoExtraction}{274}
+\newcommand{\LocoWrong}{35}
+\newcommand{\LocoDecline}{439}
+\newcommand{\PublicAbstract}{On four held-out Mem-Gallery histories the promoted reconstruction scored 3.25 token-F1 points versus 11.31 for BM25.}
+\newcommand{\PublicTable}{\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Stage & G-F1 & G-hit & G-B & L-F1 & L-hit & L-ref. & L-B \\
+\midrule
+Raw overlap & 10.1 & 42.2 & 3.9 & 17.5 & 41.1 & 65.9 & 20.0 \\
+BM25 & 11.3 & 48.7 & 3.7 & 16.8 & 52.9 & 59.5 & 19.2 \\
+\midrule
+Untrained & 5.2 & 22.4 & 1.6 & 19.8 & 21.9 & 81.5 & 21.2 \\
+Supervised & 3.1 & 15.2 & 1.2 & 19.2 & 17.8 & 80.2 & 21.2 \\
+E0 & 3.2 & 15.4 & 1.2 & 19.6 & 17.2 & 81.9 & 21.3 \\
+\midrule
+E1 & 3.3 & 15.8 & 1.3 & 20.2 & 16.3 & 85.1 & 21.6 \\
+E2 & 3.3 & 15.8 & 1.3 & 20.3 & 16.2 & 85.4 & 21.6 \\
+E3 & 3.2 & 15.8 & 1.3 & 20.7 & 16.5 & 86.8 & 21.6 \\
+E4 & 4.0 & 18.1 & 1.4 & 20.4 & 17.1 & 85.5 & 21.4 \\
+\midrule
+Direct E4 & 9.2 & 33.9 & 3.0 & 20.1 & 20.5 & 82.9 & 20.9 \\
+Fixed harness & 3.2 & 15.9 & 1.3 & 20.3 & 16.2 & 85.4 & 21.6 \\
+Gated & 3.3 & 15.6 & 1.3 & 20.2 & 16.4 & 85.0 & 21.5 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\GalleryVsInitial}{+0.09}
+\newcommand{\GalleryVsInitialCI}{[-0.06, 0.36]}
+\newcommand{\GalleryVsFixed}{+0.01}
+\newcommand{\GalleryVsFixedCI}{[-0.14, 0.12]}
+\newcommand{\GalleryVsDirect}{-5.92}
+\newcommand{\GalleryVsDirectCI}{[-8.73, -3.37]}
+\newcommand{\LocoVsInitial}{+0.55}
+\newcommand{\LocoVsInitialCI}{[0.00, 1.39]}
+\newcommand{\LocoVsFixed}{-0.10}
+\newcommand{\LocoVsFixedCI}{[-0.33, 0.04]}
+\newcommand{\LocoVsDirect}{+0.02}
+\newcommand{\LocoVsDirectCI}{[-1.02, 1.13]}
+\newcommand{\DeliveryTable}{\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Task & Reader & Early action & On receipt & Pending & Refusal & Hit \\
+\midrule
+Original & A & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Original & B & 0.0 & 0.0 & 0.0 & 100.0 & 100.0 \\
+\midrule
+Shifted & A & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Shifted & B & 0.0 & 0.0 & 0.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\StableBase}{50.0}
+\newcommand{\StableBaseLate}{51.2}
+\newcommand{\StableAdapt}{93.5}
+\newcommand{\StableAdaptLate}{100.0}
+\newcommand{\StableCI}{[38.39, 48.51]}
+\newcommand{\DriftBase}{49.7}
+\newcommand{\DriftBaseLate}{50.6}
+\newcommand{\DriftAdapt}{70.8}
+\newcommand{\DriftAdaptLate}{57.1}
+\newcommand{\DriftCI}{[16.67, 25.89]}
+\newcommand{\FitTable}{\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Track & SFT & RL & Head & Samples & Replays & CPU s & Min \\
+\midrule
+Public fitting & 1,280 & 920 & 0 & 29,440 & 79,360 & 136.9 & 86.8 \\
+Service fitting & 1,280 & 1,300 & 1,000 & 41,600 & 56,024 & 198.8 & 136.8 \\
+\bottomrule
+\end{tabular*}
+\end{center}}
+\newcommand{\EvalCpu}{1049.8}
+\newcommand{\EvalWall}{718.8}
+\newcommand{\Peak}{76.5}
+\newcommand{\ActiveGroups}{2,118}
+\newcommand{\NGroup}{5,200}
+\newcommand{\CheckpointCount}{229}
+\newcommand{\LocoSilence}{22.44}
+\newcommand{\LocoPositive}{1.46}
+\newcommand{\LocoBmPositive}{4.72}
+\newcommand{\Freeze}{9d8273b188c1c58e}

@@ -125,7 +125,7 @@ def plot(items):
     return "\n".join(out + [r"\end{picture}\end{center}"])
 
 
-def generate(data, folder=Path("paper")):
+def generate(data, folder=Path("pilot")):
     parts = data["parts"]
     macros = {}
 

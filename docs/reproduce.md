@@ -98,10 +98,10 @@ Read [the protocol](protocol.md) and [pre-test addendum](supplement.md). The pub
 python -m research.check_results
 python -m research.report
 python -m research.paper
-python -m research.bundle
+python -m research.bundle --source pilot --render .local/pilot-pages
 ```
 
-The result checker verifies the exact experiment cells and counts, all ledger digests, deletion and replacement checks, macro means and replay coverage. The paper build requires pdfLaTeX and Poppler. It writes the submission ZIP, extracts that ZIP into a clean directory, compiles the extracted source three times without shell escape and renders the PDF pages. See [paper instructions](../paper/README.md).
+The result checker verifies the exact experiment cells and counts, all ledger digests, deletion and replacement checks, macro means and replay coverage. The paper build requires pdfLaTeX and Poppler. It writes the submission ZIP, extracts that ZIP into a clean directory, compiles the extracted source three times without shell escape and renders the PDF pages. See [paper instructions](../pilot/README.md).
 
 After preparing the fit-only data, `python -m research.replay_selection` independently repeats the chosen seed's supervised initialization, initial RL and one selected continuation without reading evaluation examples or selecting a new edit. The saved [replay record](../results/replay.json) reports the three hash comparisons and its separate cost. The promotion archive also supports `python -m research.decisions --seed 23 --trial 2` to view a specific proposal. `python -m research.check_credit` compares the three anchored routers on the exact same sampled transactions.
 

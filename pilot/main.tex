@@ -1,0 +1,221 @@
+\pdfminorversion=5
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx,xcolor}
+\usepackage[hmargin=0.95in,vmargin=0.85in,headheight=14pt,footskip=32pt]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Preserving Evidence Across Learned Memory Revisions},pdfauthor={}}
+\newcommand*{\AuthorLine}{} % Supply the approved authors before submission.
+\hypersetup{pdfauthor={\AuthorLine}}
+\newcommand{\R}{\mathbb{R}}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{8pt plus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt}
+\renewcommand{\arraystretch}{1.06}
+\newcommand{\tabletext}[1]{\par\smallskip{\small #1\par}\medskip}
+\newcommand{\panel}[1]{\par\smallskip{\large\bfseries #1\par}\smallskip}
+\raggedbottom
+\input{values.tex}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Preserving Evidence Across Learned\\[4pt]Memory Revisions\par}
+\ifx\AuthorLine\empty\else\medskip\AuthorLine\par\fi
+\end{center}
+\begin{abstract}
+A memory manager can improve on new sessions while making old facts harder to retrieve. A policy rollback can also restore an obsolete answer if it restores a historical database. We separate evidence validity from learned indexing, then test migration on 64 unseen generated histories crossed with five training seeds. With all raw inputs available, the difference in later utility between selective migration and reconstruction was \CompleteDelta{} percentage points. With eight originals expired per history, the gap was \MissingDelta{} points. Giving both methods the retained extractions in a subsequent control yielded a gap of \EqualDelta{} points. All \WithdrawalChecks{} checks for retired identifiers passed across migration and rollback. The manager ranked executable index changes. A single vocabulary edit raised generated-test accuracy from 69.43 to 93.00 percent. A fixed vocabulary baseline tied the final score. Ranking edits with the initial proposer while still training candidates selected the same weights in all five seeds. A separate small-model reconstruction uses the released MemRSI teacher examples, state-conditioned policy optimization and original action-credit routines. \PublicAbstract{} An end-of-history score hid a temporal failure. The primary reader acted on every original-task probe before the requested receipt arrived. These experiments support retaining source-linked extractions but give no evidence for a benefit from recursive proposal updates in this setting.
+\end{abstract}
+
+\section{The question at a policy switch}
+Consider a room assignment in a conversation, a color in a reference photo, an invoice in a document and a courier receipt that arrives tomorrow. If a user corrects the room and withdraws a booking today, the new index must keep the color, reflect the correction, remove the booking and wait for the receipt. A later rollback has the same obligations. A higher average score on newly written records can conceal failure on every one of these requirements.
+
+Learning both a memory policy and its training or retrieval procedure motivates this problem. MemRSI~\cite{memrsi} searches for improvements through continued training. MemEvolve~\cite{memevolve} explores how memory systems encode, store, retrieve and manage observations. Reglos~\cite{reglos} tests whether changes proposed from failures generalize beyond them. We ask what a change means for a populated store, and whether the adaptive proposer contributes beyond searching a small hand-written grammar.
+
+We make three comparisons. First, we pair selective index replacement with fresh extraction and an unchanged starter on the same live histories. Second, we hold the optimization schedule fixed while varying the source of revisions. Third, we distinguish opening a new task or reader with fixed weights from adapting a retrieval decision after feedback arrives. A separate audit distinguishes replay of published measurements from new estimates.
+
+\panel{Scope of the evidence}
+Our primary unit is a complete user history. The switch experiment runs on real databases populated with generated records. The transfer experiment uses a separate manager trained on exported conversational episodes. We treat a history as an evaluation unit even when it contains hundreds of correlated questions. We report the strongest fixed comparisons alongside the learned policy, including cases where scores in the original study and the local reconstruction point in different directions.
+
+\newpage
+\section{Evidence, revisions and withdrawal}
+An observation $i$ has a space, opaque identifier, availability tick $t_i$, input bytes $b_i$, digest, extracted observation $x_i$, locator and declared parent set $P_i$. A parent must already exist. This gives a directed acyclic graph even for equal ticks. Locators identify chat turns, character spans by PDF page or a palette computation on a decoded image. A caller-supplied title is an annotation. A receipt requires a task parent with strictly smaller $t_i$. Supplying a receipt advances knowledge only at delivery.
+
+Let $L$ be the live sources and $D$ the retired identifiers. A withdrawal of $i$ computes the least fixed point
+\begin{equation}
+ C_0=\{i\},\qquad C_{k+1}=C_k\cup\{j\in L:P_j\cap C_k\ne\emptyset\}.
+\end{equation}
+The transaction removes $C_\infty$ from $L$, removes its postings, and adds the identifiers to $D$. A correction also inserts a fresh successor with validated parents. The old links are never redirected silently. A metadata correction can transfer the same bytes to the new identifier. Ordinary replay of withdrawn bytes is blocked by a per-space digest.
+
+\panel{Materialization}
+For revision $r$, let $f_r$ choose an index plan and $g_r$ derive its keys. Same-session writes see a common strict prefix. The stored card is
+\begin{equation}
+ a_i=f_r(x_i,M_{<t_i}), \qquad
+ c_i=(i,a_i,g_r(x_i,a_i)),\qquad M_t=\{c_i:i\in L,\ t_i\le t\}.
+\end{equation}
+A selective switch visits live sources chronologically and compares a digest of the plan and sorted keys. It rewrites only changed cards. Even a reused card incurs a planning pass. A rebuild decodes all available input bytes, checks the digest and locator, and omits sources whose bytes or required ancestors are unavailable. Expiry intentionally retains extracted evidence. Deletion removes it.
+
+\panel{Invariant and limits}
+For committed application operations, every indexed identifier belongs to $L$ and has a live parent closure. Initially the index is empty. An insertion validates its parents. Withdrawal removes precisely the reachable dependents and replans survivors. Each subsequent compilation admits only a live row whose parents have been admitted. Rollback selects historical policy parameters and compiles them over the current rows. Induction on transactions therefore excludes retired identifiers from the current index after rollback. Recomputing survivors matters because a policy can depend on the removed prefix.
+
+A SQLite transaction serializes writers and publishes the revision and postings together. Readers already in progress may finish on the earlier snapshot. The invariant concerns logical reachability by declared provenance. It gives no guarantee about independently entered paraphrases, backups, previous client responses, physical media erasure or correctness of an extractor. Content digests and retirement metadata persist. Offline training has no access to application stores.
+
+\panel{One live transaction sequence}
+At tick 1, a room assignment, a color sample and an invoice enter the same session. A rehearsal note, a courier task, a booking and a derived summary follow. The first revision reuses one card and rewrites six. The receipt then arrives. We change the room from Lakeview to Indigo and withdraw the booking. A rebuild and rollback leave six live sources. Inspection returns the measured teal swatch, the invoice code and the corrected room. The original booking and its summary no longer resolve. A concurrent-reader test pauses a writer after a rewrite and checks that a separate connection observes only a committed revision.
+
+\newpage
+\section{Learning an index and a revision policy}
+The released manager has 706 scalar parameters. Its 18 inputs include source type, text length and diversity, title length, timing, bank size, prefix overlap and lexical indicators. A 24-unit tanh layer feeds two categorical heads. One chooses a pointer, summary, full index or detail index. These retain, respectively, leading terms, a short prefix plus numeric terms, all terms, or a tail plus long words. Titles supply additional keys. All cards resolve to the extracted original observation. A plan changes searchability and posting cost. It cannot authorize deletion.
+
+The second head consumes 18 diagnostic values describing failures, accuracy, abstention and installed changes. The active search space comprises four executable changes. Concept expansion adds shared keys for hand-written groups of terms. A facet edit adds type and tail keys. Recency changes ranking with the age of evidence. A precision edit discounts long key lists and weak single matches. Two feedback flags remain outside this four-edit comparison.
+
+For the retained vocabulary edit, let $K$ be the resulting key set and $Q$ the query keys. Both sides use the same fixed groups, for example courier and dispatch. Literal keys have weight 1 and added group keys weight 0.78. The score is
+\begin{equation}
+ s(Q,K)=\frac{\sum_{w\in Q\cap K}w_{\rm key}(w)}{\max(1,|K|)^{0.16}}.
+\end{equation}
+Only positive matches enter the top three. Group keys never become answer text.
+
+\panel{Supervision and state-conditioned reinforcement learning}
+We project each teacher operation onto its cited input turns. Unlinked turns receive a pointer target, merged facts a summary, single facts a full index and image references a detail plan. Conflicting targets use the largest plan index in the order just given. Cross-entropy over 998 turns trains the write head and trunk for 16 epochs, 256 Adam updates~\cite{adam}. This projection does not teach the original transaction language.
+
+For session $t$ the greedy block parent constructs $M_{<t}$. From the same prefix, eight independent transactions sample one plan per incoming record. The question, answer and support labels are absent from the write inputs. A private candidate bank receives reward
+\begin{align}
+ R_j &= \frac{1}{|Q_t|}\sum_{q\in Q_t}
+ \bigl(u_{jq}+0.12\,h_{jq}\bigr)
+ -\frac{0.012}{n_t}\sum_i\min(1,|g_{ji}|/30),\\
+ A_j &= (R_j-\overline R)/(\operatorname{sd}(R_{1:8})+10^{-6}).
+\end{align}
+Here $h$ indicates a top-three support hit. The quantity $u$ is supported exact correctness or correct refusal in the service task, and normalized token F1 in the public reconstruction. The last term charges for keys. An assignment reader extracts the value following an equals sign. Otherwise it can quote a sentence or return an image identifier.
+
+Following group-relative optimization~\cite{grpo,memrsi} and clipped policy updates~\cite{ppo}, for action probability ratio $\rho=\pi_\theta(a)/\pi_{\rm old}(a)$ we maximize the sampled mean of
+\begin{equation}
+ \min\{\rho\,c,\ \operatorname{clip}(\rho,0.8,1.2)c\}
+ -0.03\,D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\rm parent}).
+\end{equation}
+Session credit uses $c=A_j/n_t$. The credit controls substitute replay-based allocations. Eight groups form one batch. Two optimizer passes reuse it. Initial reinforcement learning takes 20 updates, followed by four ten-update blocks at a learning rate of 0.005.
+
+\newpage
+\section{Selection and independent evaluation}
+The service experiment uses 32 generated histories for policy updates and eight more for diagnosis. For each diagnostic history, we execute each unused retrieval edit with the current writer. A softmax of 25 times the change in accuracy supplies supervision for the revision head. Eight head-only Adam steps fit these targets after initialization and after each candidate block. The retained manager ranks a single next edit from its mean diagnostic report. It cannot inspect the development questions during proposal. We attempt each eligible edit once. This design measures the order and retention of specified edits, without generating new program text.
+
+Each service round uses eight separate development users and a hard withdrawal check. With frozen answer models and a fixed protocol, a candidate replaces the parent precisely when
+\begin{equation}
+ \operatorname{safe}(r')=1\quad\text{and}\quad
+ V(r')>V(r),\qquad
+ V(r)=\frac{1}{|U|}\sum_{u\in U}\frac{\sum_{q\in Q_u}I_r(q)}{|Q_u|}.
+\end{equation}
+A successful $I$ requires the correct normalized value and cited support, or abstention for a negative probe. Each action is a value selection. Answers and actions each have unit weight within a user. Ties keep the parent. The public reconstruction uses mean per-history token F1 in place of $I$.
+
+\panel{Independent comparisons}
+The fixed-harness control continues training unchanged. The fixed ranker uses the initial E0 network for every report. Candidate writers and revision heads still receive the same training budget. One-shot optimization selects once, trains for all 40 updates and faces one final gate. Both rankers share a first decision and four gates. Credit controls use the same schedule. Training-free search approximates MemEvolve by mutating the best and a compact near-best design. A Reglos-inspired control indexes full observations, proposes edits from diagnostic utility and checks non-regression with a second reader. Neither uses the original coding agents. Other controls include raw overlap normalized by key count, BM25~\cite{bm25} and a full index with semantic aliases and facets.
+
+The two frozen readers use penalized logistic citation scoring, with linear or interaction features, different positional penalties and fixed abstention cutoffs. Both fit the same training corpus of 15,025 candidate pairs, including 1,875 positives. They share lexical extraction. Thus reader transfer here tests a scoring change within one family.
+
+\panel{Uncertainty and separation}
+We cross initialization seeds 11, 23, 37, 53 and 71 with the same histories. Our 95\% descriptive intervals use 4,000 paired bootstrap draws resampling the seed and history axes independently~\cite{bootstrap}. All probes of each history stay together. These intervals do not cover generator design, model-family choice or all selection uncertainty. Final namespaces were sampled only after fitting. The archive binds code, protocol, selected weights and receipts by digest. Public data remained accessible upstream. Fitting used a separate tree containing only training and development inputs.
+
+\panel{What the gate can miss}
+The gate requires a valid live index and higher average later utility. It has no per-category improvement constraint. The development endpoint contains no query asking whether to wait for a pending task. We therefore also score requests at the moment their evidence changes. The public experiment reuses three development histories, so the selection process can overfit those histories.
+
+
+\newpage
+\section{Migrating a populated store}
+Each of eight sessions contributed a chat statement, a text PDF, a task and a PNG color card. Starting in session three, a receipt arrived for the task two sessions earlier. We decoded the images and extracted the PDFs, checking agreement with the benchmark observations. Each history supplied 38 sources plus controls. We switched after session four. Five seeds, three policies and two availability conditions on 64 paired histories gave \BankCount{} separate database runs.
+
+We compared retaining E0 with two ways of reaching the same selected policy, selective migration and rebuilding. Under expiry, four images and four alternating chat or document sources lost their raw bytes. Only the rebuild required original bytes. The comparison under expiry thus includes a difference in usable evidence.
+
+\panel{Useful retention}
+Let $B_u$ be the set of prefix questions whose answers the starter got right with valid support, excluding the withdrawal controls. For a switch policy $r$, our retention estimator at read time $\tau$ is
+\begin{equation}
+ T_r(\tau)=\frac{1}{|U|}\sum_{u\in U}
+ \frac{\sum_{q\in B_u} I_{r,\tau}(q)}{|B_u|}.
+\end{equation}
+We repeat the read immediately after switching, after the suffix and after rollback and reopen. Rollback always uses the current live ledger. The denominator sums to \Useful{} successes per condition and arm across the five seeds. New utility uses all 46 later probes per user.
+
+\MigrationTable
+\tabletext{\textbf{Table 1.} Mean retention and later utility in percent. Unsup.\ is the percentage of non-abstaining responses citing a source outside the support set, pooled across runs.}
+
+Selective minus rebuild was \(\CompleteDelta\) utility points \(\CompleteCI\) with complete inputs and \(\MissingDelta\) points \(\MissingCI\) under expiry. With expiry, the immediate retention difference was \(\MissingRet\) points \(\MissingRetCI\). Selective migration changed utility by \(\KeepDelta\) points \(\KeepCI\) relative to E0.
+
+A post-study control cleared all postings and recompiled from the same retained extractions. Across \SameInputs{} expiry runs, ordered cards matched a selective dry run in \EqualCards{} cases and outcome counts matched the archived selective arm in \EqualCounts{}. This checks reuse within one compiler. The archive contains counts for each history, without individual responses.
+
+\panel{What was actually protected}
+Before switching, we corrected a fact and deleted a separate source with a declared descendant. Two additional records remained valid through the switch. We withdrew one and corrected the other in the suffix. Across four verification phases per run, \WithdrawalChecks{} retired-ID checks, \TermChecks{} posting and query checks, and \CorrectionChecks{} checks for current replacements passed. Repeated checks on constructed cases cannot estimate disclosure risk in a population.
+
+\newpage
+\section{What did changing the manager add?}
+We tested 64 further unseen histories, each with 28 answer and 18 action probes including eight negatives. Another 48 histories varied project names, fields and the action mix. Reader A is linear. Reader B adds interactions. Both see at most three excerpts.
+
+\ServiceTable
+\tabletext{\textbf{Table 2.} Generated histories, percent. Ans.\ and Act.\ are supported accuracy including correct refusals. Unsup.\ is pooled over responses. Miss is abstention on answerable probes. Joint, Shift and Reader B report mean per-history utility for the primary, shifted and alternate-reader tests. The suffix R identifies a mechanism reconstruction.}
+
+\ContrastPlot
+\tabletext{\textbf{Figure 1.} Recursive minus comparator on the primary task in percentage points. Dots mark paired means. Lines show the resampled 95\% intervals. An exact tie collapses to a point.}
+
+\panel{Selection history and a null result}
+Concept expansion passed first in every seed, raising development utility from 72.28 to 95.65 percent. No further edit passed. The two rankings often differed later but selected identical weights in all five seeds. This comparison tests ordering after a shared first choice. It cannot resolve the value of retraining a proposer when later edits also pass.
+
+The selected policy scored \(\MainMean\) percent \(\MainCI\). Standard deviations were \MainSeed{} points across seeds and \MainHist{} across histories. Static aliases and Reglos-R tied the selected policy. E0 and the promoted writer chose the detail plan for all 12,160 writes. Vocabulary expansion increased keys per history from 300.6 to 367.5. All variation in write-plan choice had disappeared on these inputs.
+
+\newpage
+\section{A partial reconstruction of MemRSI}
+We replayed all \TeacherSessions{} released teacher batches with the released validator and executor~\cite{memrsi}. The export contains \TeacherAdds{} additions and \TeacherUpdates{} updates across five speakers. Appendix A.3 describes six training dialogues. In a post-study audit we matched all \TeacherDisplayed{} displayed records to unique prior texts. For \TeacherRemapped{} updates, the displayed index differed from the storage index. Replaying rounds 4--13 on stored scores recovered the published frontier of 0.88028 on 426 items. One attempt stopped before an update. We did not rerun the judge.
+
+We split the 181 released Mem-Gallery sessions~\cite{gallery} by speaker into 109 training, 32 development and 40 test sessions, with 487, 232 and 372 questions. The original four test conversations and MemEye pixels~\cite{eye} were unavailable. We used supplied captions and image identifiers. Frozen transfer uses the six LoCoMo test histories and 1,174 questions~\cite{loco}, with adversarial questions treated as negatives.
+
+\PublicTable
+\tabletext{\textbf{Table 3.} G denotes the four held-out Mem-Gallery histories. L denotes LoCoMo. F1 is mean normalized token F1, hit is pooled top-three support recall, ref.\ is appropriate refusal, and B is token F1 for reader B. All entries are percentages. The original work reports a different, model-judged endpoint.}
+
+The E1--E4 trajectory continues after rejection. The gated path kept E1 in three seeds, E4 directly from E0 in one, and E0 in one. Gated minus fixed training was \(\GalleryVsFixed\) points \(\GalleryVsFixedCI\) on Mem-Gallery and \(\LocoVsFixed\) points \(\LocoVsFixedCI\) on LoCoMo. Few independent histories limit inference.
+
+\panel{Where the methods diverge}
+The authors' E1 credit rule centers omission effects. E2 redistributes final advantage. E3 segments at changes. E4 adjusts weights on compatible support. Our projected writes were all additions. On eight matched training groups with 880 writes, E2 and E3 agreed exactly. The largest E3--E4 change was \(4.74\times10^{-5}\). We sampled 320 transactions per ten updates versus 640 in the original. We did not run the 9B manager, multimodal embedding service or 70B judge.
+
+In the separate teacher replay, we omitted each of \TeacherOmissions{} operations in turn. The mean fraction of annotated clue IDs cited for current-session questions changed for \TeacherChangedAdds{} additions and no updates. Routing a fixed advantage of either sign (\(\pm1\)) with these marginal effects, E2 and E3 differed in \TeacherMixedChanges{} of \TeacherMixed{} mixed batches and none of \TeacherPure{} addition-only batches. This tests credit allocation under controlled inputs. Link coverage alone cannot establish answer quality.
+
+\newpage
+\section{Time, transfer and failure}
+Reader A reached \(\ShiftMean\) percent utility \(\ShiftCI\) on shifted histories without feedback. Both readers saw public and generated examples during training. Transfer therefore changes the task or the scoring model within a limited domain.
+
+\DeliveryTable
+\tabletext{\textbf{Table 4.} Same question before and after the six delivered receipts per generated history. Early action is a non-abstaining choice before delivery. On receipt is supported action accuracy at delivery. Pending counts choices for the last two tasks with no receipt by the end. Refusal and hit use the separate end-of-history negative and positive probes. All rates are percentages.}
+
+\panel{A premature choice}
+On the original task, reader A acted in all 1,920 pre-delivery probes. Reader B avoided these choices but also missed all six receipts per history at delivery. A separate application check introduced after scoring began requires a unique live outcome linked to the requested task ID. It passed 384 pre-delivery, 384 post-delivery, 128 pending and 64 rollback checks. This deterministic guard does not change the frozen scores.
+
+\panel{Prequential feedback}
+To separate runtime adaptation from transfer, 48 new users each received 14 requests with competing chat and document values. One channel was preferred. It changed halfway through for half the users. A correct or incorrect selection added $+1$ or $-1$ to its channel score two steps later. Each step decayed scores by 0.65, then added 0.55 times the channel score to rerank the top three. The last two signals remained pending.
+
+For stable preferences, accuracy moved from \StableBase{} to \StableAdapt{} percent, with paired difference interval \(\StableCI\) points. For switching preferences it moved from \DriftBase{} to \DriftAdapt{} percent \(\DriftCI\). Second-half accuracy on the switching users moved from \DriftBaseLate{} to \DriftAdaptLate{} percent. This controlled source-trust problem gives correctness feedback that many real deployments lack. It measures a distinct retrieval adjustment.
+
+\panel{Failure accounting}
+Failure counts pool repeated seeds for diagnosis. On generated primary histories, the selected manager had \MainRetrieval{} failures without a retrieved support, \MainDecline{} declines despite retrieved evidence and \MainWrong{} wrong-source choices. There were \MainBad{} unsupported responses among \MainResp{} answers and actions.
+
+On the public split, the gated policy abstained on \GallerySkip{} of \GalleryN{} answerable probes and cited an unannotated source in \GalleryBad{} of \GalleryResp{} emitted responses. On LoCoMo it correctly declined \LocoRefuse{} of \LocoNegative{} negative probes. Its F1 was \LocoMean{} versus \LocoBm{} for BM25. Always declining scores \LocoSilence{}. An exploratory breakdown on answerable items gives \LocoPositive{} for the gated policy and \LocoBmPositive{} for BM25. A lexical match can earn F1 even with an unsupported citation. Conversely an annotation can omit valid evidence. We therefore keep F1, support and refusal separate.
+
+\newpage
+\section{Resource use and validity}
+\FitTable
+\tabletext{\textbf{Table 5.} Work across five seeds on a shared ARM64 CPU host, including rejected branches and diagnostic trajectories. SFT, RL and Head are optimizer steps. Samples count private transactions. Replays count action omissions. CPU is process time in seconds. Min is the sum of elapsed worker minutes, which can overlap.}
+
+The fitted readers used 15,025 pairs and 1.37 CPU seconds. The service training jobs had \ActiveGroups{} variable-reward groups out of \NGroup{}. Matched schedules therefore need not yield equal nonzero learning signals. In the service credit control, four omissions covered every early write but missed every fifth, delayed receipt. A matched full-replay control scored 4,824 additional receipt marginals. Neither credit control passed the service gate. Directly observed support can still have zero gradient.
+
+\SwitchCost
+\tabletext{\textbf{Table 6.} Mean rewritten cards and raw KiB decoded. The next two columns are median and 95th-percentile switch wall time in milliseconds. CPU is median switch CPU time in milliseconds. The last two columns show median and 95th-percentile wall time per database answer, in milliseconds. The retain arm does no migration.}
+
+Selective migration reused \Reused{} of \SwitchRows{} cards on average with complete sources. The check scans every live source. It provides no asymptotic speedup over a complete scan. For this arm, the final database before rollback averaged \DbKiB{} KiB. It held \RawKiB{} KiB of original bytes, \EvKiB{} KiB of extracted evidence and locators, \PostKiB{} KiB of indexed terms and IDs, and \PolicyKiB{} KiB of serialised policy data. Database pages also include metadata, space for growth and secondary indexes. The median cost of rollback was \RollMs{}~ms.
+
+We timed \Nserve{} final SQLite reads. The broader offline evaluator reused identical plan sequences within a history and shared rankings across readers. Evaluation consumed \EvalCpu{} CPU seconds and \EvalWall{} summed worker minutes including setup. Peak resident memory in a single measured process was \Peak{} MiB. The repository reports the separate control and replication costs. Failed preliminary runs, artifact preparation, idle allocation, energy and hardware purchase cost are outside this meter. There were no paid model calls in these experiments.
+
+\panel{Conclusion}
+Current validity and source provenance can survive a change in learned representation when every index is derived from the live ledger. Missing originals make the retained extraction consequential. The vocabulary edit worked on a bounded task with a shared lexicon. The proposer tie and public retrieval failures limit claims about recursive improvement.
+
+\newpage
+\section*{Reproducibility and disclosure}
+The \href{https://github.com/nazeeh111/MemHelix/tree/21b316b580da7b1e6e534711486c7a717ee81039}{pre-test snapshot} contains the selection ledger. A \href{https://github.com/nazeeh111/MemHelix/commit/14467508f1e37e97a103dd9e2e44471305e38bdc}{document transport correction} restored the StandardEncoding apostrophe during PDF regeneration. All arms restarted with the original namespace and weights. This changed the adapter checksum and the overall seal, now \code{\Freeze{}} (prefix). The \href{https://github.com/nazeeh111/MemHelix}{artifact repository} includes software, \CheckpointCount{} distinct numeric checkpoints, per-history results and analysis scripts. Training again on the same host from a fresh fit export reproduced \RepeatMatches{} of \RepeatStages{} stage digests across five seeds, excluding resource measurements. Benchmark data remain at their original sources and are subject to their respective terms. No private user records were used.
+
+\textbf{Use of generative tools.} Generative AI was used in research design, software development, experiment execution, analysis and manuscript preparation. The reported numerical results were obtained by running the released code. Automated checks do not constitute independent human peer review.
+\input{references.tex}
+\end{document}

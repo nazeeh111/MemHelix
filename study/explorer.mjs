@@ -78,6 +78,77 @@ function points(v) {
   return Math.abs(v)<.00005 ? "0.00" : (v>0 ? "+" : "−") + (100*Math.abs(v)).toFixed(2);
 }
 
+function subgroups(data) {
+  return ["clinc", "bank", "sgd", "studio"].map(task => {
+    const prior = data.numbers[task+"/random/first/supervised"];
+    const after = data.numbers[task+"/random/first/fresh"];
+    if (after.n !== prior.n || after.empty_target !== prior.empty_target)
+      throw new Error("Unpaired target sets");
+    const values = after.useful - prior.useful;
+    const declines = after.correct - prior.correct - values;
+    const recall = data.checks[task+"/useful_recall"];
+    if (Math.abs(values/(after.n - after.empty_target) - recall[0]) > 1e-7)
+      throw new Error("Incorrect recall contrast");
+    return {task, name: data.names[task], n: after.n, values, declines, recall};
+  });
+}
+
+export function weighted(data, fraction) {
+  if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
+    throw new RangeError("Credit must lie between zero and one");
+  return subgroups(data).map(item => ({
+    ...item, rate: (item.values + fraction * item.declines) / item.n
+  }));
+}
+
+export function chart(data, fraction) {
+  const bound = 0.25;
+  const bars = weighted(data, fraction).map(({name,rate})=>{
+    const change = rate * 50 / bound;
+    if (Math.abs(change)>50) throw new RangeError("Chart overflow");
+    const side = rate < 0 ? "down" : "up";
+    return '<div><span>'+name+'</span><div aria-hidden="true" class="track"><span class="'+side+
+      '" style="left:'+(50+Math.min(0,change))+'%;width:'+Math.abs(change)+
+      '%"></span></div><b>'+points(rate)+'</b></div>';
+  }).join("");
+  return '<div class="axis" aria-hidden="true"><i></i><span><em>−25</em><em>0</em><em>+25</em></span></div>'+bars;
+}
+
+export function checks(data) {
+  const ci = ([x,lo,hi])=>points(x)+' <small>['+points(lo)+', '+points(hi)+']</small>';
+  const count = n => (n<0 ? "−" : n>0 ? "+" : "") + Math.abs(n);
+  const group = subgroups(data);
+  const details = group.map(({name,n,values,declines,recall})=>
+    '<tr><th scope="row">'+name+'</th><td>'+n.toLocaleString("en-US")+'</td><td>'+count(values)+
+    '</td><td>'+count(declines)+'</td><td>'+ci(recall)+'</td></tr>').join("");
+  const speakers = group.map(({task,name,n})=>{
+    const get = key => data.checks[task+"/"+key];
+    const top = get("top_full")[0], qwen = get("qwen_full")[0];
+    if (Math.abs(qwen - top - get("reader_change")[0]) > 1e-7)
+      throw new Error("Incorrect matched reader difference");
+    return '<tr><th scope="row">'+name+'</th><td>'+data.numbers[task+"/random/qwen/fresh"].n+'</td>'+
+      '<td>'+percentage(top,1)+'</td><td>'+percentage(qwen,1)+'</td><td>'+ci(get("reader_change"))+
+      '</td><td>'+ci(get("gain_change"))+'</td></tr>';
+  }).join("");
+  const s = group.find(x=>x.task==="sgd");
+  const flip = (-s.values / s.declines).toFixed(3);
+  return '<section class="panel"><h2>Where did the extra correct decisions come from?</h2>'+
+    '<p>On dialogue slots, more correct declines outweighed a drop in correct values. The ranking reverses below '+
+    flip+' credit per correct decline. Print orders gained on both counts.</p>'+
+    '<div class="scroll" tabindex="0" role="region" aria-label="Breakdown of correct decisions"><table><thead><tr>'+
+    '<th scope="col">Task</th><th scope="col">Decisions</th><th scope="col">Correct values Δ</th>'+
+    '<th scope="col">Correct declines Δ</th><th scope="col">Useful recall Δ, points [95%]</th>'+
+    '</tr></thead><tbody>'+details+'</tbody></table></div>'+
+    '<p class="foot">Δ means adapted minus prior. Counts include all five orderings. Useful recall counts correct nonempty values per 100 nonempty targets. The slider changes only the chart above.</p></section>'+
+    '<section class="panel"><h2>Does the answer reader matter?</h2>'+
+    '<p>Both readers received the same ranked lists on 588 matched requests. Top takes the first result. Qwen3-0.6B selects a value or declines. Both use the frozen policies.</p>'+
+    '<div class="scroll" tabindex="0" role="region" aria-label="Matched reader scores"><table><thead><tr>'+
+    '<th scope="col">Task</th><th scope="col">Requests</th><th scope="col">Top</th><th scope="col">Qwen</th>'+
+    '<th scope="col">Qwen minus Top [95%]</th><th scope="col">Change in gain [95%]</th>'+
+    '</tr></thead><tbody>'+speakers+'</tbody></table></div>'+
+    '<p class="foot">Top and Qwen show accuracy with full feedback. Gain measures the difference from the starting policy with that same reader. Change in gain subtracts the Top gain from the Qwen gain. All differences use percentage points. Intervals resample history clusters at seed 11. Each history contributes four requests. The extra cases selected for disagreements are excluded.</p></section>';
+}
+
 function learning(view) {
   const bound = Math.max(.05,Math.ceil(20*Math.max(...view.alternatives.flatMap(
     v=>v.estimate.slice(0,3).map(Math.abs))))/20);

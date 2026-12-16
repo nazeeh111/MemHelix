@@ -22,6 +22,38 @@ h3{font-size:14px;font-weight:550}
 .controls{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr 1.3fr;gap:16px;
   padding:20px;background:#e1ece6;border-radius:8px}
 label{font-size:13px;min-width:0}
+.switch{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.switch+label{display:inline-block;padding:8px 14px;margin:0 4px 18px 0;font-size:14px;line-height:1.5;
+ color:var(--pine);border:1px solid #a9bcb2;border-radius:6px;cursor:pointer}
+.switch:checked+label{background:var(--pine);border-color:var(--pine);color:#fff}
+.switch:focus-visible+label{outline:3px solid #287e8d;outline-offset:2px}
+#main-switch:checked~#chronology,#date-switch:checked~#primary{display:none}
+#main-switch:checked~#checks,#date-switch:checked~#checks,
+#check-switch:checked~#primary,#check-switch:checked~#chronology{display:none}
+#checks{font-variant-numeric:tabular-nums}
+#checks .panel p{max-width:95ch}
+.weight{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#e1ece6;padding:14px 18px;
+  border-radius:6px;margin:19px 0}
+.weight label,.weight output{font-size:15px;font-weight:550;color:var(--pine)}
+.weight input{accent-color:var(--pine);cursor:pointer;flex:1 1 220px;max-width:540px;margin:0;height:30px}
+.weight input:focus-visible{outline:3px solid #287e8d;outline-offset:3px}
+.weight output{text-align:right;min-width:4ch}
+.tally{padding:6px 0;max-width:880px}
+.tally>div{display:grid;grid-template-columns:104px 1fr 70px;align-items:center;gap:12px;margin:10px 0}
+.tally>div b{text-align:right;font-weight:550}
+.tally .axis{font-size:13px;color:var(--soft)}
+.tally .axis span{display:flex;justify-content:space-between}
+.tally .axis em{font-style:normal;min-width:3ch;text-align:center}
+.tally .track{position:relative;height:20px;border-radius:2px;
+  background:linear-gradient(to right,#faf2ed 49.8%,#889a94 49.8%,#889a94 50.2%,#edf5f2 50.2%)}
+.track span{display:block;position:absolute;top:3px;bottom:3px;border-radius:1px}
+.track span.up{background:#116953}
+.track span.down{background:#b2512d}
+#chronology .context{margin-top:4px}
+#chronology code{overflow-wrap:anywhere}
+#chronology .panel p{max-width:95ch}
+#chronology .metrics strong{font-variant-numeric:tabular-nums}
+#chronology table{font-variant-numeric:tabular-nums}
 select{font:inherit;font-size:15px;background:white;border:1px solid #a9bcb2;border-radius:4px;
   color:inherit;display:block;margin-top:5px;min-width:0;width:100%;padding:10px 12px;cursor:pointer}
 select:disabled{opacity:.8;cursor:default}
@@ -82,6 +114,10 @@ details p{margin-top:10px;max-width:100ch}
   h1{letter-spacing:-.8px}
   select{padding:9px 6px}
   .panel h2{font-size:19px}
+  .weight{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px}
+  .weight input{grid-column:1/-1;grid-row:2;width:100%;min-width:0}
+  .tally>div{grid-template-columns:74px 1fr 48px;gap:5px;font-size:13px}
+  .switch+label{padding:7px 9px;margin:0 2px 10px 0;font-size:13px}
 }
 </style>
 </head>
@@ -90,6 +126,10 @@ details p{margin-top:10px;max-width:100ch}
 <main>
 <h1>What survives a withdrawal?</h1>
 <p class="lead">A manager can be certain what it would say and still get the answer wrong. Compare agreement with full retraining, task accuracy and the price of asking for more feedback.</p>
+<input id="main-switch" class="switch" type="radio" name="study" checked aria-controls="primary"><label for="main-switch">Four tasks</label>
+<input id="date-switch" class="switch" type="radio" name="study" aria-controls="chronology"><label for="date-switch">Dated orders</label>
+<input id="check-switch" class="switch" type="radio" name="study" aria-controls="checks"><label for="check-switch">Paired checks</label>
+<section id="primary" aria-label="Controlled study">
 <div class="controls">
 <label>Task<select id="task">
 <option value="sgd">Dialogue slots</option><option value="clinc">CLINC150</option>
@@ -113,13 +153,29 @@ details p{margin-top:10px;max-width:100ch}
 </div>
 <section id="study" aria-live="polite" aria-atomic="true"></section>
 <noscript>This local file uses JavaScript to select measured rows. The same results are in the CSV tables in the release.</noscript>
+</section>
+<section id="checks" aria-label="Secondary analyses">
+<div class="context"><b>Paired comparisons after scoring</b><span>Original policies and outcomes · no refitting</span></div>
+<section class="panel">
+<h2>How much is a correct decline worth?</h2>
+<p>Compare full-feedback adaptation with the starting policy. Give a correct value one point and an error zero. Adjust the credit for declining when the target is empty. A weight of one recovers ordinary accuracy.</p>
+<div class="weight"><label for="weight">Credit for a correct decline</label><input id="weight" type="range" min="0" max="100" step="1" value="100" aria-describedby="unit"><output id="credit" for="weight"></output></div>
+<h3 id="unit">Change in points earned per 100 requests</h3>
+<div id="tally" class="tally" aria-live="polite" aria-atomic="true"></div>
+<p class="foot">Orange favors the starting policy. Green favors adaptation. Both use the top reader and the same uniform withdrawals. These values reweight recorded decisions without estimating anyone’s real costs.</p>
+</section>
+<div id="breakdown"></div>
+COMPARISONS:HERE
+<noscript>The same contrasts are available in diagnostics.csv and reader-pairs.csv.</noscript>
+</section>
+<section id="chronology" aria-label="Chronological follow-up">CHRONOLOGY:HERE</section>
 </main>
 <footer>
-<details><summary>How to read this comparison</summary>
+<details><summary>How to read the four-task comparison</summary>
 <p>Full feedback reveals all surviving development labels. Other policies get only the observed action's success or failure plus any extra judgments selected within the budget. The reference is a complete retraining on the same surviving log. No new training runs in this file.</p>
 <p>A right decline is an identified choice to leave a genuinely empty target blank. A missed value is an identified decline on a request with a nonempty answer. Unresolved means compatible policies disagree and the service withholds the response. Retention counts previous full-feedback successes with nonempty targets still supported by live evidence.</p>
 <p>Intervals use 5,000 paired draws. Clusters group shared intent categories or whole histories. No seed resampling is used for the single-seed language model. Its question selection costs are not pooled with the five-seed budget data. These public tasks use simulated withdrawals and partly simulated order. The generated print orders have controlled source reliability.</p>
-<p>Tables used here include actions, paired comparisons, controllers, acquisition and resources in the evidence directory. Training receipt <code id="digest"></code></p>
+<p>The charts use actions, paired comparisons, controllers, acquisition, resources, diagnostics and matched reader scores in the evidence directory. Training receipt <code id="digest"></code></p>
 </details>
 </footer>
 <script id="record" type="application/json">DATA:HERE</script>
@@ -142,6 +198,15 @@ function update() {
   document.getElementById("study").innerHTML = render(data, view);
 }
 for (const field of fields) field.addEventListener("change", update);
+const weight = document.getElementById("weight");
+function reweight() {
+  const fraction = Number(weight.value) / 100;
+  document.getElementById("credit").textContent = fraction.toFixed(2);
+  document.getElementById("tally").innerHTML = chart(data, fraction);
+}
+weight.addEventListener("input", reweight);
+document.getElementById("breakdown").innerHTML = checks(data);
+reweight();
 update();
 </script>
 </body>

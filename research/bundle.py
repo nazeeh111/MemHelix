@@ -77,8 +77,8 @@ def build(folder, render, strict=True):
         shutil.copyfile(target / "main.pdf", output)
     reader = PdfReader(output)
     pages = [p.extract_text() for p in reader.pages]
-    if not pages or any(len(t) < 120 or "??" in t for t in pages):
-        raise ValueError("blank page or unresolved cross-reference")
+    if not pages or any(len(t) < 120 or "??" in t or "\x00" in t for t in pages):
+        raise ValueError("blank page, null character or unresolved cross-reference")
     for n, t in enumerate(pages, 1):
         print(n, len(t), t[:40].replace("\n", " "), t[-45:].replace("\n", " "))
     (render / "text.txt").write_text("\n\f\n".join(pages))

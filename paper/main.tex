@@ -1,218 +1,953 @@
 \pdfminorversion=5
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx,xcolor}
-\usepackage[hmargin=0.95in,vmargin=0.85in,headheight=14pt,footskip=32pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor}
+\usepackage[hmargin=0.97in,top=0.88in,bottom=0.91in,footskip=32pt]{geometry}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Preserving Evidence Across Learned Memory Revisions},pdfauthor={}}
-\newcommand{\AuthorLine}{} % Insert the confirmed byline before author submission.
-\newcommand{\R}{\mathbb{R}}
-
-\newcommand{\code}[1]{\texttt{#1}}
-\setlength{\parskip}{3pt plus 1pt minus 1pt}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{2em}
-\setlength{\abovedisplayskip}{8pt plus 2pt}
-\setlength{\belowdisplayskip}{8pt plus 2pt}
-\renewcommand{\arraystretch}{1.06}
-\newcommand{\tabletext}[1]{\par\smallskip{\small #1\par}\medskip}
-\newcommand{\panel}[1]{\par\smallskip{\large\bfseries #1\par}\smallskip}
+\hypersetup{pdftitle={Which Answers Survive a Memory Withdrawal? Exact Replay and Audit Costs for Adaptive Retrieval}}
+\newcommand*{\AuthorLine}{} % Supply the approved authors before submission.
+\hypersetup{pdfauthor={\AuthorLine}}
+\setlength{\parskip}{2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 1pt}
+\renewcommand{\arraystretch}{1.10}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\Reach}{\mathcal{P}}
+\newcommand{\Y}{\mathcal{Y}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\tabnote}[1]{\par\smallskip{\noindent\small #1\par}\smallskip}
+\linespread{1.022}
 \raggedbottom
 \input{values.tex}
+
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Preserving Evidence Across Learned\\[4pt]Memory Revisions\par}
+{\LARGE\bfseries Which Answers Survive a Memory Withdrawal?\par}
+\vspace{5pt}
+{\Large Exact Replay and Audit Costs for Adaptive Retrieval\par}
 \ifx\AuthorLine\empty\else\medskip\AuthorLine\par\fi
 \end{center}
+
 \begin{abstract}
-A memory manager can improve on new sessions while making old facts harder to retrieve. A policy rollback can also restore an obsolete answer if it restores a historical database. We separate evidence validity from learned indexing, then test migration on 64 unseen generated histories crossed with five training seeds. With all raw inputs available, the difference in later utility between selective migration and reconstruction was \CompleteDelta{} percentage points. With eight originals expired per history, the gap was \MissingDelta{} points. Giving both methods the retained extractions in a subsequent control yielded a gap of \EqualDelta{} points. All \WithdrawalChecks{} checks for retired identifiers passed across migration and rollback. The manager ranked executable index changes. A single vocabulary edit raised generated-test accuracy from 69.43 to 93.00 percent. A fixed vocabulary baseline tied the final score. Ranking edits with the initial proposer while still training candidates selected the same weights in all five seeds. A separate small-model reconstruction uses the released MemRSI teacher examples, state-conditioned policy optimization and original action-credit routines. \PublicAbstract{} An end-of-history score hid a temporal failure. The primary reader acted on every original-task probe before the requested receipt arrived. These experiments support retaining source-linked extractions but give no evidence for a benefit from recursive proposal updates in this setting.
+A record that never supplied an answer can still teach a memory system which evidence to trust. Removing it can change which rule would have passed validation. Even fresh training may leave that rule uncertain when feedback records only whether a past action succeeded. We ask which later decisions are invariant to the missing judgments. For finite retrieval programs, disjoint validation batches and independent categorical labels, we give an exact replay algorithm. A canonical form for integer comparisons identifies the unique smallest fixed set of questions needed to determine a decision and produces two histories witnessing the necessity of each question. We also bound the cost of adaptive questioning. In \Runs{} runs with random withdrawal, waiting for a unique policy settled \PrimaryOld{} of \PrimaryCases{} later decisions. Projecting the feasible policies onto the requested answer settled \PrimaryKnown{}. All agreed with full-feedback replay, yet \PrimaryStillWrong{} were wrong on the task. Updating only logged citations gave a different terminal policy in \CitedChanged{} runs. On \Disputed{} disputed pending requests a structural bound was exact in \NumExact{} cases. A subsequent degree calculation closed the remaining four. Across 147 queues, sharing judgments reduced 4,262 fixed list entries to 712 distinct questions within queues. Adaptive ordering reduced the combined worst-case cost to 684. A chronological test on \Returning{} returning accounts increased identification by 17.53 points, yet the learned policy failed to improve clearly over a frequency rule. The certificate concerns reproduction of the learning procedure. Task quality requires a separate test.
 \end{abstract}
 
-\section{The question at a policy switch}
-Consider a room assignment in a conversation, a color in a reference photo, an invoice in a document and a courier receipt that arrives tomorrow. If a user corrects the room and withdraws a booking today, the new index must keep the color, reflect the correction, remove the booking and wait for the receipt. A later rollback has the same obligations. A higher average score on newly written records can conceal failure on every one of these requirements.
+\section{The lesson can outlive the source}
 
-Learning both a memory policy and its training or retrieval procedure motivates this problem. MemRSI~\cite{memrsi} searches for improvements through continued training. MemEvolve~\cite{memevolve} explores how memory systems encode, store, retrieve and manage observations. Reglos~\cite{reglos} tests whether changes proposed from failures generalize beyond them. We ask what a change means for a populated store, and whether the adaptive proposer contributes beyond searching a small hand-written grammar.
+A print shop records a customer's draft color, an image of a swatch, a printer's receipt and a later quote. A retrieval manager learns to prefer the receipt over the draft. One historical inspection is then withdrawn. Deleting its image and the receipt derived from it can leave a second effect untouched. The manager might still prefer receipts on future orders because that inspection helped a proposed rule pass validation.
 
-We make three comparisons. First, we pair selective index replacement with fresh extraction and an unchanged starter on the same live histories. Second, we hold the optimization schedule fixed while varying the source of revisions. Third, we distinguish opening a new task or reader with fixed weights from adapting a retrieval decision after feedback arrives. A separate audit distinguishes replay of published measurements from new estimates.
+Suppose the surviving record of another inspection says only that the draft color was wrong. Did the receipt give the right color? A different color could have been right. Which rule wins may depend on the answer. Yet both rules might agree that a particular invoice was paid. Refusing to answer anything until the entire manager is reconstructed would impose the cost of a disputed print order on an unrelated request.
 
-\panel{Scope of the evidence}
-Our primary unit is a complete user history. The switch experiment runs on real databases populated with generated records. The transfer experiment uses a separate manager trained on exported conversational episodes. We treat a history as an evaluation unit even when it contains hundreds of correlated questions. We report the strongest fixed comparisons alongside the learned policy, including cases where scores in the original study and the local reconstruction point in different directions.
+We study this problem with an executable finite manager. The manager updates a state-dependent retrieval policy, tests proposed changes on later observations and recompiles the active representations. We distinguish three questions. Which previous comparisons must be repaired? What can the service still return without more information? If the answer varies, which missing judgments could change it, and how many must the service obtain?
+
+We ask whether two histories can disagree under the same later feedback. We first solve that problem by pairing histories. We then show how to recognize equivalent histories without constructing pairs, and how to certify the worst-case cost of resolving an answer. We test decision recovery on intent routing, dialogue carry-over and print orders with conversations, decoded images, documents and delayed receipts. A separate test uses real purchase dates and returning customers. Section~\ref{sec:spectral} gives a stronger cost bound and applies it to queues of requests.
 
 \newpage
-\section{Evidence, revisions and withdrawal}
-An observation $i$ has a space, opaque identifier, availability tick $t_i$, input bytes $b_i$, digest, extracted observation $x_i$, locator and declared parent set $P_i$. A parent must already exist. This gives a directed acyclic graph even for equal ticks. Locators identify chat turns, character spans by PDF page or a palette computation on a decoded image. A caller-supplied title is an annotation. A receipt requires a task parent with strictly smaller $t_i$. Supplying a receipt advances knowledge only at delivery.
+\section{What is being recovered?}
 
-Let $L$ be the live sources and $D$ the retired identifiers. A withdrawal of $i$ computes the least fixed point
+\lead{Self-improving memory.}
+MemRSI learns a manager, diagnoses failures and uses development performance to accept changes to the learning harness~\cite{memrsi}. MemEvolve and Reglos also study evolution of memory systems~\cite{memevolve,reglos}. These works motivate a question about the subsequent validity of an accepted change. A delete operation on a memory bank need not recompute the evidence for the learning decision itself. We narrow the class of executable revisions so that we can make that decision inspectable. Our experiments measure the resulting guarantee and its costs. They do not rank language-model managers on the original benchmarks.
+
+\lead{Repair and retraining.}
+ChronoMem versions memory and supports semantic rollback~\cite{chrono}. Dependency-guided repair follows downstream effects on actions~\cite{rollback}. Execution-state unlearning treats prompt, compressed state and cache together~\cite{state}. AfterDeleteBench illustrates how information can persist in derived stores~\cite{after}. Our dependency trace includes alternatives the agent evaluated but never deployed. Its maintenance is related to incremental view maintenance~\cite{dred}. We compare it with a general query cache as well as complete reconstruction.
+
+Adaptive deletion can require stronger distributional guarantees~\cite{gupta}. Exact unlearning in reinforcement learning and audits of offline learning motivate a retained-data training reference~\cite{rl,offline}. The reference fixes the external history even if a different action might have changed it. We also make no claim about removing information from a pretrained model, a previous export or an observer's memory.
+
+\lead{Incomplete feedback.}
+Karla\v{s} et al.\ study certain predictions for nearest-neighbor classification and the value of cleaning data~\cite{karlas}. Drews et al.\ certify predictions across perturbed training sets by abstract interpretation~\cite{drews}. Here the unknowns are judgments used in sequential model selection. Agreement of possible predictions is the natural starting point. We ask when a specific historical judgment matters to the output of the whole learning procedure. This differs from estimating an expected policy value away from observed support, where additional structure such as smoothness can be useful~\cite{khan}. Our objective is a deterministic decision for a finite log. Charging per judgment connects it to decision-tree diagnosis~\cite{diagnosis}.
+
+\lead{The reference experiment.}
+A workspace is a set of currently permitted source events, requests and delivered feedback. A source has an immutable identifier, a time, a scope and optional parents. Withdrawal removes the transitive closure over declared parents, including feedback derived from a removed source. A correction retires the old event and inserts a replacement at the present time. A policy rollback selects a shorter training prefix over the \emph{current} surviving inputs. It cannot reactivate an old source.
+
+A later label grades a prediction made using only evidence available at issue time. A logged success bit depends on its cited source. An external inspection can instead have independent provenance. If a user copies a fact into another record without declaring a dependency, deletion by lineage cannot discover that copy.
+
+\lead{Estimand.}
+Let $D$ be the withdrawn records, $\mathcal L_{-D}$ the surviving log, $y$ a completion of its missing labels, $\Pi$ a deterministic trainer and $A_x$ the answer function for a later request $x$. We seek
+\[
+   \mathcal A(x,D)=\{ A_x(\Pi(\mathcal L_{-D},y)):\ y\text{ compatible with }\mathcal L_{-D}\}.
+\]
+Both training and answering use surviving evidence. Holding the log fixed allows us to isolate effects on the manager from effects on the history that generated the log.
+
+\newpage
+\section{Learning and repairing retrieval rules}
+
+Let $J$ be a finite set of programs (bandit arms), $S$ a finite routing state space and $p:S\to J$ a policy. For request $i$, program $j$ selects at most $k$ eligible sources in descending order under an immutable, item-local score with fixed tie breaking. Eligibility requires the same scope and a source time strictly earlier than the request. Write $H_{ij}$ for the ordered identifiers, $a_{ij}$ for the fixed reader's output and $s_i$ for the routing state. The state can use the union of the retrieved lists. A dedicated class $\bot$ means that the task calls for declining. An \emph{unresolved} answer means the policy evidence does not yet determine even that choice.
+
+\lead{Fitting.}
+Each round receives a labeled fit batch $F_t$ and a separate development batch $V_t$. Roles are fixed before feedback. No judgment appears in two batches. A late delivery enters the open round. Cumulative rewards and the current parent determine the proposal. In the implementation,
 \begin{equation}
- C_0=\{i\},\qquad C_{k+1}=C_k\cup\{j\in L:P_j\cap C_k\ne\emptyset\}.
+ R_t(s,j)=\sum_{u\leq t}\sum_{i\in F_u}
+        \ind{s_i=s}\ind{a_{ij}=y_i},\qquad
+ z_t(s,j)=w_{sj}+4R_t(s,j).
+ \label{eq:fit}
 \end{equation}
-The transaction removes $C_\infty$ from $L$, removes its postings, and adds the identifiers to $D$. A correction also inserts a fresh successor with validated parents. The old links are never redirected silently. A metadata correction can transfer the same bytes to the new identifier. Ordinary replay of withdrawn bytes is blocked by a per-space digest.
+The supervised prior $w_{sj}$ is eight times the Laplace-smoothed historical hit rate, rounded to the nearest integer. This is full-information contextual bandit learning. Without an edit constraint, logits $z_t$ give the policy maximizing expected cumulative reward with a KL penalty of weight $1/4$ relative to $\mathrm{softmax}(w_s)$. Deployment takes a constrained mode. For each state consider the highest-logit program. Change at most two states with the largest strictly positive gain over the parent after charging one logit unit per change. Use the lowest program index for tied scores and the lowest state index for tied gains. A proposal replaces its parent only for a strictly positive development margin. The arguments below allow any deterministic proposal with the same state sufficiency.
 
-\panel{Materialization}
-For revision $r$, let $f_r$ choose an index plan and $g_r$ derive its keys. Same-session writes see a common strict prefix. The stored card is
+\begin{prop}[Exact repair]\label{prop:repair}
+Remove invalid lessons. For each other lesson, refill every list containing a retired identifier at the original request cutoff and recompute the complete observation if any of its lists changed. Replacing these observations in the fit and development statistics yields the same learning inputs as a fresh reconstruction.
+\end{prop}
+\begin{proof}
+A deletion outside an ordered top-$k$ list cannot displace a surviving member because it changes neither eligibility nor any surviving score. Refilled lists restore all other reader inputs. Updating the entire observation restores the routing state even when the incumbent's evidence is unchanged. The statistics are sums, so subtracting the old contribution and adding its replacement restores the sums. Updating the reverse links proves the claim inductively for successive withdrawals. A forward-only correction is too late for any prior request.
+\end{proof}
+
+\lead{A missed dependency.}
+In a unit test the request \emph{cedar crest} retrieves \emph{crest cedar red}. A longer record starting with \emph{cedar crest} supplies the value green. Two separately issued judgments of green, one for fitting and one for validation, cause the phrase program to win. The serving index adds bigram fields to both records and reuses a third, unrelated record. Removing the longer record changes neither logged citation. Fresh replay drops the phrase fields and restores red. The independent labels remain green.
+
+This argument for local repair fails for corpus-dependent scores. In an equal-length collection of three \emph{pear} and two \emph{plum} documents, BM25~\cite{bm25} favors the rarer term for the query \emph{pear plum}. Remove the oldest pear outside the top three. Frequencies tie and a newest-first tie break can now favor a remaining pear. We fully recompute this baseline.
+
+\newpage
+\subsection{Identification over a learning history}\label{sec:reach}
+
+Every development request has one correct class $y_i$. A label or a logged hit reveals it. A logged miss excludes exactly the attempted class. Let $\Y_i$ denote the remaining possibilities. For an unknown class we allow a residual value distinct from all predictions. The joint domain is the Cartesian product of these sets. This treats requests as logically unconstrained across examples. It is conservative when, for example, a known finite taxonomy excludes a residual class. It does not describe arbitrary rewards of unchosen interventions.
+
+For a reachable parent $p$ with proposal $q$, write $a=a_{i,p(s_i)}$ and $b=a_{i,q(s_i)}$. Its comparison contribution is
 \begin{equation}
- a_i=f_r(x_i,M_{<t_i}), \qquad
- c_i=(i,a_i,g_r(x_i,a_i)),\qquad M_t=\{c_i:i\in L,\ t_i\le t\}.
+ d_i(y)=\ind{b=y}-\ind{a=y}.
+ \label{eq:delta}
 \end{equation}
-A selective switch visits live sources chronologically and compares a digest of the plan and sorted keys. It rewrites only changed cards. Even a reused card incurs a planning pass. A rebuild decodes all available input bytes, checks the digest and locator, and omits sources whose bytes or required ancestors are unavailable. Expiry intentionally retains extracted evidence. Deletion removes it.
-
-\panel{Invariant and limits}
-For committed application operations, every indexed identifier belongs to $L$ and has a live parent closure. Initially the index is empty. An insertion validates its parents. Withdrawal removes precisely the reachable dependents and replans survivors. Each subsequent compilation admits only a live row whose parents have been admitted. Rollback selects historical policy parameters and compiles them over the current rows. Induction on transactions therefore excludes retired identifiers from the current index after rollback. Recomputing survivors matters because a policy can depend on the removed prefix.
-
-A SQLite transaction serializes writers and publishes the revision and postings together. Readers already in progress may finish on the earlier snapshot. The invariant concerns logical reachability by declared provenance. It gives no guarantee about independently entered paraphrases, backups, previous client responses, physical media erasure or correctness of an extractor. Content digests and retirement metadata persist. Offline training has no access to application stores.
-
-\panel{One live transaction sequence}
-At tick 1, a room assignment, a color sample and an invoice enter the same session. A rehearsal note, a courier task, a booking and a derived summary follow. The first revision reuses one card and rewrites six. The receipt then arrives. We change the room from Lakeview to Indigo and withdraw the booking. A rebuild and rollback leave six live sources. Inspection returns the measured teal swatch, the invoice code and the corrected room. The original booking and its summary no longer resolve. A concurrent-reader test pauses a writer after a rewrite and checks that a separate connection observes only a committed revision.
-
-\newpage
-\section{Learning an index and a revision policy}
-The released manager has 706 scalar parameters. Its 18 inputs include source type, text length and diversity, title length, timing, bank size, prefix overlap and lexical indicators. A 24-unit tanh layer feeds two categorical heads. One chooses a pointer, summary, full index or detail index. These retain, respectively, leading terms, a short prefix plus numeric terms, all terms, or a tail plus long words. Titles supply additional keys. All cards resolve to the extracted original observation. A plan changes searchability and posting cost. It cannot authorize deletion.
-
-The second head consumes 18 diagnostic values describing failures, accuracy, abstention and installed changes. The active search space comprises four executable changes. Concept expansion adds shared keys for hand-written groups of terms. A facet edit adds type and tail keys. Recency changes ranking with the age of evidence. A precision edit discounts long key lists and weak single matches. Two feedback flags remain outside this four-edit comparison.
-
-For the retained vocabulary edit, let $K$ be the resulting key set and $Q$ the query keys. Both sides use the same fixed groups, for example courier and dispatch. Literal keys have weight 1 and added group keys weight 0.78. The score is
+If $a=b$, the contribution vanishes. An adjudicated label gives a singleton. Otherwise, for distinct predictions, the feasible integer interval is
 \begin{equation}
- s(Q,K)=\frac{\sum_{w\in Q\cap K}w_{\rm key}(w)}{\max(1,|K|)^{0.16}}.
+ [l_i,h_i]=[-\ind{a\in\Y_i},\,\ind{b\in\Y_i}].
+ \label{eq:interval}
 \end{equation}
-Only positive matches enter the top three. Group keys never become answer text.
+The residual class realizes zero. Set $L=\sum_{i\in V_t}l_i$ and $U=\sum_{i\in V_t}h_i$. A development round therefore has three possible conclusions.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Margin & Conclusion & Reachable next policies\\
+\midrule
+$L>0$ & Improvement established & $q$\\
+$U\leq0$ & Improvement excluded & $p$\\
+$L\leq0<U$ & Comparison unresolved & $p$ and $q$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\panel{Supervision and state-conditioned reinforcement learning}
-We project each teacher operation onto its cited input turns. Unlinked turns receive a pointer target, merged facts a summary, single facts a full index and image references a detail plan. Conflicting targets use the largest plan index in the order just given. Cross-entropy over 998 turns trains the write head and trunk for 16 epochs, 256 Adam updates~\cite{adam}. This projection does not teach the original transaction language.
+\begin{thm}[Exact reachable set]\label{thm:reach}
+Start at the fixed prior policy, apply the preceding transitions and merge identical policies at each layer. The terminal set $\Reach_T$ equals the set of policies obtained by full-information replay over all compatible labels. For any deterministic projection $g$, its output is identified exactly when $\{g(p):p\in\Reach_T\}$ is a singleton.
+\end{thm}
+\begin{proof}
+Every compatible replay follows an included transition. Conversely, take a completion reaching a given parent. Both margin endpoints are attainable on that edge by independence within the round. Assign the labels for the desired transition. Because the batch is fresh, these labels preserve the prefix. Future proposals use only the retained parent and fixed fit statistics. Induction gives a completion for each path and justifies merging. Applying $g$ gives the second claim.
+\end{proof}
 
-For session $t$ the greedy block parent constructs $M_{<t}$. From the same prefix, eight independent transactions sample one plan per incoming record. The question, answer and support labels are absent from the write inputs. A private candidate bank receives reward
-\begin{align}
- R_j &= \frac{1}{|Q_t|}\sum_{q\in Q_t}
- \bigl(u_{jq}+0.12\,h_{jq}\bigr)
- -\frac{0.012}{n_t}\sum_i\min(1,|g_{ji}|/30),\\
- A_j &= (R_j-\overline R)/(\operatorname{sd}(R_{1:8})+10^{-6}).
-\end{align}
-Here $h$ indicates a top-three support hit. The quantity $u$ is supported exact correctness or correct refusal in the service task, and normalized token F1 in the public reconstruction. The last term charges for keys. An assignment reader extracts the value following an equals sign. Otherwise it can quote a sentence or return an image identifier.
+\lead{Why a conservative gate can freeze.}
+If the logger always played the very parent under comparison, a hit contributes $-1$ on a disagreement. A miss admits zero. Thus the lower bound cannot be positive using these bits alone. Treating an unresolved comparison as a rejection can suppress all improvement. A historical logger may also differ from a repaired parent. Equation~\eqref{eq:interval} excludes the actual failed action, even after an edit changes the parent.
 
-Following group-relative optimization~\cite{grpo,memrsi} and clipped policy updates~\cite{ppo}, for action probability ratio $\rho=\pi_\theta(a)/\pi_{\rm old}(a)$ we maximize the sampled mean of
+\lead{What is saved.}
+We cache the reward of every fit program and the two margin endpoints of every ordered validation pair, summed by epoch and state. This table is independent of the winning sequence. A repair can therefore change an early proposal and still evaluate a newly reachable later comparison. Saving only the originally winning transitions would lose that information.
+
+\newpage
+\subsection{Which missing judgments can change the decision?}\label{sec:pivotal}
+
+Fix a projection $g$, such as an action on a pending request. Judgment $i$ is \emph{essential} if two compatible completions differing only at $i$ give different outputs. A change that appears to matter at its own gate might be undone by a later promotion. Comparing sets of possible outputs separately on each branch can also be misleading.
+
+\lead{An example.}
+An early comparison leaves policy A or B. Both predict the same pending answer and later propose C, which predicts a different one. A known later judgment gives C a one-point lead. On one unknown judgment, C predicts a class different from either parent. A vote for a parent can cancel the lead. If A and B predict the same class on this judgment, both tie together or both promote C. If A and B predict different feasible classes, one common label can make only A tie. In both examples the two branches have identical marginal sets of possible answers. Only in the second can the early comparison affect the pending answer.
+
+\lead{Paired replay.}
+At the terminal layer mark a pair $(p,p')$ when $g(p)\ne g(p')$. At an earlier layer mark a pair if one \emph{common} assignment of this round's judgments takes the two policies to a marked pair. To determine the feasible paired margins, start with $B_0=\{(0,0)\}$ and process the $m$ judgments in the round using the two parent-specific comparisons $d_i,d'_i$,
 \begin{equation}
- \min\{\rho\,c,\ \operatorname{clip}(\rho,0.8,1.2)c\}
- -0.03\,D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\rm parent}).
+ B_i=\{(u+d_i(y),v+d'_i(y)):(u,v)\in B_{i-1},\ y\in\Y_i\}.
+ \label{eq:paired}
 \end{equation}
-Session credit uses $c=A_j/n_t$. The credit controls substitute replay-based allocations. Eight groups form one batch. Two optimizer passes reuse it. Initial reinforcement learning takes 20 updates, followed by four ten-update blocks at a learning rate of 0.005.
+Only the four predicted labels and a residual class need be tried, subject to the observation. There are at most $(2m+1)^2$ cells per step. With fixed program vocabulary and constant-time class operations, decision mode takes $O(m^3)$ time and $O(m^2)$ temporary cells per reached pair. A mark is equivalent to distinguishability under some common suffix by backward induction.
+
+\begin{thm}[Essential judgments]\label{thm:coupled}
+A missing judgment is essential if and only if there is a reachable comparison in its round with $l_i<h_i$, $L\leq0<U$, and a marked next-layer pair consisting of that parent and its proposal.
+\end{thm}
+\begin{proof}
+Two witnessing replays have an identical prefix, must branch at this gate and share every later label. This proves necessity. Conversely, take a prefix reaching the comparison. The other contributions realize every integer in $[L-l_i,U-h_i]$. This interval intersects $[1-h_i,-l_i]$ because $h_i>l_i$, $L\leq0$ and $U\geq1$. Choose one sum in the intersection. Switching just $i$ from its low to its high endpoint changes the gate. Append the common distinguishing suffix. This constructs the required pair.
+\end{proof}
+
+\begin{cor}
+The essential judgments form the unique smallest fixed questionnaire guaranteed to determine $g$ for every reply.
+\end{cor}
+\begin{proof}
+Omitting one leaves its witness pair unresolved. After all are supplied, move between any remaining completions one inessential coordinate at a time. No step changes the output.
+\end{proof}
+
+\lead{Inspecting the certificate.}
+For any essential judgment, store predecessors for one reachable prefix and one paired suffix. Recover an assignment of the other judgments in the disputed round by tracking partial sums. The service exposes both completions for inspection and displays the pivotal replies side by side. Hypothetical labels are explicitly marked. The alternatives point to the live sources each rule would actually select.
 
 \newpage
-\section{Selection and independent evaluation}
-The service experiment uses 32 generated histories for policy updates and eight more for diagnosis. For each diagnostic history, we execute each unused retrieval edit with the current writer. A softmax of 25 times the change in accuracy supplies supervision for the revision head. Eight head-only Adam steps fit these targets after initialization and after each candidate block. The retained manager ranks a single next edit from its mean diagnostic report. It cannot inspect the development questions during proposal. We attempt each eligible edit once. This design measures the order and retention of specified edits, without generating new program text.
+\section{Comparing histories without expanding pairs}\label{sec:ranks}
 
-Each service round uses eight separate development users and a hard withdrawal check. With frozen answer models and a fixed protocol, a candidate replaces the parent precisely when
+Two reachable parents can have different raw margins yet always make the same choice. Can we identify them without visiting a product of their state spaces? We give a canonical form for an entire comparison. It uses the absence of gaps in each judgment's score range.
+
+\lead{Normalizing a gate.}
+For a split, subtract the minimum from each contribution and use threshold $R=1-L$. Write the acceptance test as
+\[
+ G(x)=\ind{\sum_i f_i(x_i)\ge R},\quad
+ \mathrm{range}(f_i)=\{0,\ldots,w_i\},\quad 1\le R\le W=\sum_i w_i.
+\]
+Represent every reply class in a fixed order shared by all parents at this layer. Distinguish each feasible predicted class of any program and one residual class. A known judgment has a singleton domain. Define
 \begin{equation}
- \operatorname{safe}(r')=1\quad\text{and}\quad
- V(r')>V(r),\qquad
- V(r)=\frac{1}{|U|}\sum_{u\in U}\frac{\sum_{q\in Q_u}I_r(q)}{|Q_u|}.
+ a_i=\max(0,R-1-W+w_i),\quad b_i=\min(w_i,R),\quad
+ r_i(y)=\min\{b_i,\max\{a_i,f_i(y)\}\}-a_i .
+ \label{eq:ranks}
 \end{equation}
-A successful $I$ requires the correct normalized value and cited support, or abstention for a negative probe. Each action is a value selection. Answers and actions each have unit weight within a user. Ties keep the parent. The public reconstruction uses mean per-history token F1 in place of $I$.
 
-\panel{Independent comparisons}
-The fixed-harness control continues training unchanged. The fixed ranker uses the initial E0 network for every report. Candidate writers and revision heads still receive the same training budget. One-shot optimization selects once, trains for all 40 updates and faces one final gate. Both rankers share a first decision and four gates. Credit controls use the same schedule. Training-free search approximates MemEvolve by mutating the best and a compact near-best design. A Reglos-inspired control indexes full observations, proposes edits from diagnostic utility and checks non-regression with a second reader. Neither uses the original coding agents. Other controls include raw overlap normalized by key count, BM25~\cite{bm25} and a full index with semantic aliases and facets.
+\begin{thm}[Canonical threshold]\label{thm:canonical}
+Two nonconstant gates on the same product domain with consecutive integer score ranges agree everywhere if and only if they have identical ordered vectors $r_i$ and identical threshold $R'=R-\sum_i a_i$.
+\end{thm}
+\begin{proof}
+For reply $y$ at $i$, consider the set of other replies on which the gate passes. These sets are nested in order of score. Consecutive scores $t,t+1$ give distinct sets exactly when the others can sum to $R-1-t$. Every integer between $0$ and $W-w_i$ is attainable. Thus the low scores through $a_i$ are indistinguishable, as are the high scores from $b_i$ upward. Every step between them matters. Equation~\eqref{eq:ranks} is precisely the rank of the reply's set in increasing inclusion order, starting at zero.
 
-The two frozen readers use penalized logistic citation scoring, with linear or interaction features, different positional penalties and fixed abstention cutoffs. Both fit the same training corpus of 15,025 candidate pairs, including 1,875 positives. They share lexical extraction. Thus reader transfer here tests a scoring change within one family.
+Clipping a score replaces it by a feasible score with an identical set of passing assignments. We can make these replacements one coordinate at a time without changing the function. Subtracting the lower offsets gives $G(x)=\ind{\sum_i r_i(x_i)\ge R'}$. The truth function determines all the ranks. Their sums fill the integer interval from zero to the new maximum. Distinct nonconstant thresholds disagree at the smaller threshold sum, proving uniqueness.
+\end{proof}
 
-\panel{Uncertainty and separation}
-We cross initialization seeds 11, 23, 37, 53 and 71 with the same histories. Our 95\% descriptive intervals use 4,000 paired bootstrap draws resampling the seed and history axes independently~\cite{bootstrap}. All probes of each history stay together. These intervals do not cover generator design, model-family choice or all selection uncertainty. Final namespaces were sampled only after fitting. The archive binds code, protocol, selected weights and receipts by digest. Public data remained accessible upstream. Fitting used a separate tree containing only training and development inputs.
+\lead{Example.}
+Two judgments each give scores $(0,0,1)$ under one parent and $(-1,0,1)$ under another. Both parents require a total of at least two. In either case the last reply must occur twice. The ranks are $(0,0,1)$, and the shifted threshold is two. At threshold one a single last reply can suffice under the first parent while a negative vote can defeat it under the second.
 
-\panel{What the gate can miss}
-The gate requires a valid live index and higher average later utility. It has no per-category improvement constraint. The development endpoint contains no query asking whether to wait for a pending task. We therefore also score requests at the moment their evidence changes. The public experiment reuses three development histories, so the selection process can overfit those histories.
+\lead{A direct check.}
+We enumerated all nonconstant gates on three coordinates with three reply classes apiece. For each coordinate we allowed every ordering and tie pattern of consecutive scores starting at zero. We tried every feasible threshold. The resulting \GeneratedThresholds{} gates produced \DistinctThresholds{} distinct truth tables. Equality of keys agreed exactly with equality of tables. A separate test constructed a distinguishing assignment for each of \SimulatedGates{} sampled pairs of different functions.
 
+\lead{Scope.}
+The stipulation about consecutive scores is material. If one score can jump from zero to two with no intermediate reply, the other judgments may fail to realize a separating sum. Extending the rank formula directly to an arbitrary weighted validation metric is unjustified.
 
 \newpage
-\section{Migrating a populated store}
-Each of eight sessions contributed a chat statement, a text PDF, a task and a PNG color card. Starting in session three, a receipt arrived for the task two sessions earlier. We decoded the images and extracted the PDFs, checking agreement with the benchmark observations. Each history supplied 38 sources plus controls. We switched after session four. Five seeds, three policies and two availability conditions on 64 paired histories gave \BankCount{} separate database runs.
+\subsection{Compiling a decision and its witnesses}\label{sec:compiler}
 
-We compared retaining E0 with two ways of reaching the same selected policy, selective migration and rebuilding. Under expiry, four images and four alternating chat or document sources lost their raw bytes. Only the rebuild required original bytes. The comparison under expiry thus includes a difference in usable evidence.
+Assign identical identifiers to identical projected outputs at the terminal layer. Work backward, assigning identifiers by equality of complete keys within each layer. A forced transition or one with equivalent children uses a single child identifier. For any other transition order the two child identifiers. Orient the gate toward the larger one, using $-\sum_i d_i\ge0$ when that child is the parent. The key consists of the two identifiers and the canonical threshold of Theorem~\ref{thm:canonical}.
 
-\panel{Useful retention}
-Let $B_u$ be the set of prefix questions whose answers the starter got right with valid support, excluding the withdrawal controls. For a switch policy $r$, our retention estimator at read time $\tau$ is
+\begin{thm}[Suffix equivalence]\label{thm:keys}
+Two identifiers in a layer agree exactly when their policies give equal projected outputs on every common suffix. The union of varying coordinates at the remaining splits is the minimum fixed questionnaire.
+\end{thm}
+\begin{proof}
+Suppose the equality test is correct at the next layer. Fixing all replies in the current batch gives one function of the remaining replies. The set of functions so obtained has one member for a constant transition and exactly two for a split. Equal functions must yield the same such set. In the second case they must also select the same member for every current assignment. The common orientation and Theorem~\ref{thm:canonical} give equal keys. Conversely equal keys evaluate identically. This proves the first assertion by induction. The second follows from Theorem~\ref{thm:coupled} since the remaining children are distinguishable and the varying coordinates are exactly the ones that can flip the comparison.
+\end{proof}
+
+\lead{Constructing a common suffix.}
+Take a reachable prefix and two replies flipping one retained split. At every later step we have distinct functions. If one has a child absent from the other, force that child. If the child sets agree and only the thresholds differ, realize the smaller threshold sum. Otherwise the ranks differ. In one coordinate there must be two replies strictly increasing under one order that tie or reverse under the other. Make these replies pivotal for the first gate. The second cannot switch in the same direction. At least one resulting assignment takes the parents to different child functions. Repeat with this shared assignment until the outputs differ. This gives a pair of complete histories differing in just the requested judgment.
+
+Required sums can be formed greedily because every rank interval starts at zero. To find an order violation in linear time, group the second ranks by the first. Compare the maximum in each group with the minimum in the next, then reverse roles. If both checks find strict increases throughout, the orders and ties coincide.
+
+\lead{Complexity.}
+Let $P_t$ count reachable parents and $B_t$ sum the reply-domain sizes in layer $t$. Given the graph, projected leaf IDs and reply domains, expected construction time and worst-case key storage are
+\[
+ O\!\left(\sum_t P_t(1+B_t)\right).
+\]
+This assumes unit-cost class and policy IDs and expected dictionary costs with full key comparisons. Variable-width policy and output tuples also incur their scanning costs. One witness needs at most a scan of the graph and domains. The graph itself can grow exponentially. Ordered decision diagrams also merge equivalent suffixes~\cite{bryant,abio}. Reading one judgment at a time can require quadratically many residual margins even for one majority gate. The rank representation treats each comparison as a unit.
+
+\newpage
+\section{A certificate for adaptive questioning}\label{sec:cost}
+
+Let $D$ be the smallest worst-case number of unit-cost judgments needed when the next question can depend on earlier replies. One can minimize over the first essential judgment, maximize over its feasible replies and recurse. This exact game tree can be expensive. We derive two bounds on $D$ directly from the paired graph.
+
+Reduce a forced gate to its selected child. Collapse a split whose children agree on every common suffix, using the cheaper representation. At a remaining split let $V$ denote the $k'$ judgments with variable contributions. Let $S_0,S_1$ be the essential sets of the two suffix functions. The support at this node is $V\cup S_0\cup S_1$ by Theorem~\ref{thm:coupled}. Reading the gate and then the selected child gives the upper bound $C=k'+\max(C_0,C_1)$ with zero cost at leaves.
+
+\lead{A degree certificate.}
+Assign distinct scalar codes to the outputs. A binary restriction fixes each coordinate or restricts it to two legal replies. Its multilinear polynomial degree lower-bounds $D$~\cite{polynomial}. Indeed a depth-$D$ decision tree gives a sum of output codes times path indicators, each a product of at most $D$ literals. Let $d$ lower-bound the maximum such degree, initialized to zero at a leaf.
+
+\begin{thm}[Overlap bound]\label{thm:degree}
+At a surviving split set $d_*=\max(d_0,d_1)$ and $a=|S_0\cap S_1|$. Valid bounds $d\leq D\leq C$ follow from
 \begin{equation}
- T_r(\tau)=\frac{1}{|U|}\sum_{u\in U}
- \frac{\sum_{q\in B_u} I_{r,\tau}(q)}{|B_u|}.
+ d=\begin{cases}
+       k'+d_* & d_*>a,\\
+       \max(k',d_*) & d_*\leq a.
+    \end{cases}
+ \label{eq:degree}
 \end{equation}
-We repeat the read immediately after switching, after the suffix and after rollback and reopen. Rollback always uses the current live ledger. The denominator sums to \Useful{} successes per condition and arm across the five seeds. New utility uses all 46 later probes per user.
+If the two child supports are disjoint at each surviving split, $d=C=D$.
+\end{thm}
+\begin{proof}
+Each variable term has two or three consecutive values. Restrict each to a unit increment, starting with the lowest feasible pair. Raise the chosen pair by one on $\max(0,1-L-k')$ ternary terms. There are enough because $U-L$ equals $k'$ plus the number of ternary terms. The restricted gate is a threshold $G(x)=\ind{\sum x_i\ge r}$ for $1\le r\le k'$. Its top coefficient is
+\[
+ \sum_{j=r}^{k'}(-1)^{k'-j}\binom{k'}{j}
+    =(-1)^{k'-r}\binom{k'-1}{r-1}\ne0.
+\]
+Fixing a distinguishing suffix witnesses degree $k'$. Fixing the gate to one branch inherits that child's degree. If $d_*>a$, a witnessing monomial of degree at least $d_*$ uses a coordinate absent from the other child's support. It survives subtraction in $g_1-g_0$. Gate variables are fresh, so multiplying it by the top monomial of $G$ in $g_0+G(g_1-g_0)$ gives degree at least $k'+d_*$. At equivalent children either lower bound applies. Disjointness gives equality by induction.
+\end{proof}
 
-\MigrationTable
-\tabletext{\textbf{Table 1.} Mean retention and later utility in percent. Unsup.\ is the percentage of non-abstaining responses citing a source outside the support set, pooled across runs.}
+The inequality must be strict. Children $xr$ and $1-x+xr$ share a degree-two term that cancels. Splitting on $s$ gives $xr+s(1-x)$. Asking $x$ first costs two in the worst case. Evaluating $s$ first can cost three. Equation~\eqref{eq:degree} correctly leaves the interval $[2,3]$.
 
-Selective minus rebuild was \(\CompleteDelta\) utility points \(\CompleteCI\) with complete inputs and \(\MissingDelta\) points \(\MissingCI\) under expiry. With expiry, the immediate retention difference was \(\MissingRet\) points \(\MissingRetCI\). Selective migration changed utility by \(\KeepDelta\) points \(\KeepCI\) relative to E0.
-
-A post-study control cleared all postings and recompiled from the same retained extractions. Across \SameInputs{} expiry runs, ordered cards matched a selective dry run in \EqualCards{} cases and outcome counts matched the archived selective arm in \EqualCounts{}. This checks reuse within one compiler. The archive contains counts for each history, without individual responses.
-
-\panel{What was actually protected}
-Before switching, we corrected a fact and deleted a separate source with a declared descendant. Two additional records remained valid through the switch. We withdrew one and corrected the other in the suffix. Across four verification phases per run, \WithdrawalChecks{} retired-ID checks, \TermChecks{} posting and query checks, and \CorrectionChecks{} checks for current replacements passed. Repeated checks on constructed cases cannot estimate disclosure risk in a population.
-
-\newpage
-\section{What did changing the manager add?}
-We tested 64 further unseen histories, each with 28 answer and 18 action probes including eight negatives. Another 48 histories varied project names, fields and the action mix. Reader A is linear. Reader B adds interactions. Both see at most three excerpts.
-
-\ServiceTable
-\tabletext{\textbf{Table 2.} Generated histories, percent. Ans.\ and Act.\ are supported accuracy including correct refusals. Unsup.\ is pooled over responses. Miss is abstention on answerable probes. Joint, Shift and Reader B report mean per-history utility for the primary, shifted and alternate-reader tests. The suffix R identifies a mechanism reconstruction.}
-
-\ContrastPlot
-\tabletext{\textbf{Figure 1.} Recursive minus comparator on the primary task in percentage points. Dots mark paired means. Lines show the resampled 95\% intervals. An exact tie collapses to a point.}
-
-\panel{Selection history and a null result}
-Concept expansion passed first in every seed, raising development utility from 72.28 to 95.65 percent. No further edit passed. The two rankings often differed later but selected identical weights in all five seeds. This comparison tests ordering after a shared first choice. It cannot resolve the value of retraining a proposer when later edits also pass.
-
-The selected policy scored \(\MainMean\) percent \(\MainCI\). Standard deviations were \MainSeed{} points across seeds and \MainHist{} across histories. Static aliases and Reglos-R tied the selected policy. E0 and the promoted writer chose the detail plan for all 12,160 writes. Vocabulary expansion increased keys per history from 300.6 to 367.5. All variation in write-plan choice had disappeared on these inputs.
+A complementary lower bound counts the judgments individually pivotal at a \emph{single} assignment, chosen here by assigning every missing label a residual class. Any valid strategy has to inspect every such judgment on that assignment's path. We take the larger of the two lower bounds and claim an optimum only when it meets an attainable upper bound.
 
 \newpage
-\section{A partial reconstruction of MemRSI}
-We replayed all \TeacherSessions{} released teacher batches with the released validator and executor~\cite{memrsi}. The export contains \TeacherAdds{} additions and \TeacherUpdates{} updates across five speakers. Appendix A.3 describes six training dialogues. In a post-study audit we matched all \TeacherDisplayed{} displayed records to unique prior texts. For \TeacherRemapped{} updates, the displayed index differed from the storage index. Replaying rounds 4--13 on stored scores recovered the published frontier of 0.88028 on 426 items. One attempt stopped before an update. We did not rerun the judge.
+\subsection{How large can the savings be?}\label{sec:family}
 
-We split the 181 released Mem-Gallery sessions~\cite{gallery} by speaker into 109 training, 32 development and 40 test sessions, with 487, 232 and 372 questions. The original four test conversations and MemEye pixels~\cite{eye} were unavailable. We used supplied captions and image identifiers. Frozen transfer uses the six LoCoMo test histories and 1,174 questions~\cite{loco}, with adversarial questions treated as negatives.
+The classical complete read-once decision tree has $2^h-1$ relevant variables at depth $h$~\cite{tree}. We show that even a manager that makes one edit at a time can implement this separation. This construction concerns the abstract ballot model. Its number of arms and rounds grows with $h$.
 
-\PublicTable
-\tabletext{\textbf{Table 3.} G denotes the four held-out Mem-Gallery histories. L denotes LoCoMo. F1 is mean normalized token F1, hit is pooled top-three support recall, ref.\ is appropriate refusal, and B is token F1 for reader B. All entries are percentages. The original work reports a different, model-judged endpoint.}
+\begin{prop}[Embedding a binary tree]
+For every $h\ge1$ there is a one-state cumulative reward manager with an answer requiring $2^h-1$ judgments chosen in advance but only $h$ under optimal adaptive questioning.
+\end{prop}
+\begin{proof}
+Use $2^h$ arms numbered from zero, a flat prior and the scale and cost of Section~3. Number the internal nodes in heap order starting at one. Arm zero represents the root. When processing node $i$, its left child retains its arm and its right child receives the new arm $i$. Inductively the frontier has distinct arms.
 
-The E1--E4 trajectory continues after rejection. The gated path kept E1 in three seeds, E4 directly from E0 in one, and E0 in one. Gated minus fixed training was \(\GalleryVsFixed\) points \(\GalleryVsFixedCI\) on Mem-Gallery and \(\LocoVsFixed\) points \(\LocoVsFixedCI\) on LoCoMo. Few independent histories limit inference.
+In round $i$ a single fit ballot rewards exactly arms $j\geq i$. Cumulative return is $\min(i,j)$. The first maximizer is $i$ with a net gain of at least three over every reachable earlier arm. The validation ballot predicts \emph{no} on the arm assigned to node $i$ and \emph{yes} elsewhere. An external logger reported a miss on \emph{no}. Only the path at that node can change. The label \emph{yes} moves it right and a residual label keeps it left. At the leaves let the pending action indicate whether the last edge went right. Every internal question is essential, and the two child supports are disjoint. Theorem~\ref{thm:degree} gives the claimed depth.
+\end{proof}
 
-\panel{Where the methods diverge}
-The authors' E1 credit rule centers omission effects. E2 redistributes final advantage. E3 segments at changes. E4 adjusts weights on compatible support. Our projected writes were all additions. On eight matched training groups with 880 writes, E2 and E3 agreed exactly. The largest E3--E4 change was \(4.74\times10^{-5}\). We sampled 320 transactions per ten updates versus 640 in the original. We did not run the 9B manager, multimodal embedding service or 70B judge.
+\begin{center}
+\begin{minipage}[c]{.40\linewidth}\centering
+\setlength{\unitlength}{1bp}
+\begin{picture}(170,105)
+% Draw strokes as paths. Legacy picture fonts can extract as control bytes.
+\put(0,0){\pdfliteral{q 0.6 w 1 J
+78 85 m 49 58 l 92 85 m 121 58 l
+36 43 m 18 19 l 48 43 m 66 19 l
+122 43 m 104 19 l 134 43 m 152 19 l S Q}}
+\newcommand{\roundnode}[1]{%
+\pdfliteral{q 0.6 w 10 0 m 10 5.5228 5.5228 10 0 10 c
+-5.5228 10 -10 5.5228 -10 0 c -10 -5.5228 -5.5228 -10 0 -10 c
+5.5228 -10 10 -5.5228 10 0 c S Q}\makebox(0,0){$#1$}}
+\put(85,92){\roundnode{s}}
+\put(59,78){\makebox(0,0){\scriptsize 0}}\put(111,78){\makebox(0,0){\scriptsize 1}}
+\put(42,51){\roundnode{x}}\put(128,51){\roundnode{r}}
+\put(15,10){\makebox(0,0){0}}\put(69,10){\makebox(0,0){1}}
+\put(101,10){\makebox(0,0){0}}\put(155,10){\makebox(0,0){1}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.59\linewidth}\centering
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$h$ & Arms & Fixed & Adaptive & Pairs\\
+\midrule
+\TreeRows
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+\tabnote{\textbf{Figure 1.} At depth two the first reply determines whether to ask $x$ or $r$. Neither can be dropped from a fixed list. The table counts policy pairs expanded by the common-suffix search. Every leaf was checked by fixing only its path replies and leaving every other reply free.}
 
-In the separate teacher replay, we omitted each of \TeacherOmissions{} operations in turn. The mean fraction of annotated clue IDs cited for current-session questions changed for \TeacherChangedAdds{} additions and no updates. Routing a fixed advantage of either sign (\(\pm1\)) with these marginal effects, E2 and E3 differed in \TeacherMixedChanges{} of \TeacherMixed{} mixed batches and none of \TeacherPure{} addition-only batches. This tests credit allocation under controlled inputs. Link coverage alone cannot establish answer quality.
+This separation is tight for binary tests since a depth-$h$ binary decision tree has at most $2^h-1$ internal nodes. It is a worst case. In ordinary data the same missing judgment can matter to both branches. A large number of uncertain labels need not create a large advantage from adaptivity.
+
+\lead{Computational limits.}
+With $T$ rounds there are at most $\min(2^T,|J|^{|S|})$ terminal policies. Independent edits at fresh states can realize exponential growth with $T$ when the state space also grows. The implementation stops at a configured node or pair budget and returns no new certificate on exhaustion. This is distinct from limiting the separate minimax search, which can still return a valid interval. In Figure~1 that generic search was capped at four relevant rows and 256 game nodes. It certified depths one and two. The structural algorithm certified all six. The largest graph in the figure has 2,016 nonterminal policy nodes.
 
 \newpage
-\section{Time, transfer and failure}
-Reader A reached \(\ShiftMean\) percent utility \(\ShiftCI\) on shifted histories without feedback. Both readers saw public and generated examples during training. Transfer therefore changes the task or the scoring model within a limited domain.
+\section{Evaluation protocol}\label{sec:protocol}
 
-\DeliveryTable
-\tabletext{\textbf{Table 4.} Same question before and after the six delivered receipts per generated history. Early action is a non-abstaining choice before delivery. On receipt is supported action accuracy at delivery. Pending counts choices for the last two tasks with no receipt by the end. Refusal and hit use the separate end-of-history negative and positive probes. All rates are percentages.}
+We fixed the source adapters, supervised initialization, update and promotion rules, acquisition methods, evaluation readers and data versions before running the main histories. Each history supplies six rounds. Each round has twelve labeled requests for fitting followed by twelve for validation. Feedback arrives one logical tick after the request. The logger always uses the initial supervised policy. The incomplete track sees only its validation hit or miss at issue-time retrieval. An evaluator supplies the surviving labels to check identification against full-feedback replay. We close adaptation and record the policy archive before evaluation on later queries.
 
-\panel{A premature choice}
-On the original task, reader A acted in all 1,920 pre-delivery probes. Reader B avoided these choices but also missed all six receipts per history at delivery. A separate application check introduced after scoring began requires a unique live outcome linked to the requested task ID. It passed 384 pre-delivery, 384 post-delivery, 128 pending and 64 rollback checks. This deterministic guard does not change the frozen scores.
+\begin{center}\small
+\begin{tabular}{lrrll}
+\toprule
+Task & Histories & Later queries & Input to retrieval & Target\\
+\midrule
+CLINC150~\cite{clinc} &40&1,600 & Labeled utterances & Intent\\
+BANKING77~\cite{bank} &35&1,400 & Labeled utterances & Intent\\
+SGD~\cite{sgd} &40&1,600 & Earlier slot mentions & Value or decline\\
+Print orders &32&1,280 & Four input channels & Color or hold\\
+\midrule
+Total &147&5,880 & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 1.} Distinct histories and later queries. Five permutations of each history and three paired removal conditions reuse the same later queries. Only the print orders use controlled user profiles.}
 
-\panel{Prequential feedback}
-To separate runtime adaptation from transfer, 48 new users each received 14 requests with competing chat and document values. One channel was preferred. It changed halfway through for half the users. A correct or incorrect selection added $+1$ or $-1$ to its channel score two steps later. Each step decayed scores by 0.65, then added 0.55 times the channel score to rerank the top three. The last two signals remained pending.
+\lead{Intent routing.}
+We partition in-scope training utterances by intent group and cohort, starting each history with 60 labeled examples. Each evaluation uses disjoint utterances from the native test split, removing normalized matches to training. The task is routing within 15 or 11 intents per group. The corpora do not supply user identities or session times. Ordering and withdrawals are simulated. No banking utterance contributes to prior fitting or practice.
 
-For stable preferences, accuracy moved from \StableBase{} to \StableAdapt{} percent, with paired difference interval \(\StableCI\) points. For switching preferences it moved from \DriftBase{} to \DriftAdapt{} percent \(\DriftCI\). Second-half accuracy on the switching users moved from \DriftBaseLate{} to \DriftAdaptLate{} percent. This controlled source-trust problem gives correctness feedback that many real deployments lack. It measures a distinct retrieval adjustment.
+\lead{Dialogue carry-over.}
+The Schema-Guided Dialogue (SGD) task uses one question per dialogue. At a user turn, consider a previously mentioned slot of the same service absent from the turn's explicit actions. Prefer cases with conflicting earlier values when available. Earlier annotated acts and their roles supply evidence. Evaluate against the first annotated state value after normalization, or decline for an absent slot. Scopes are specific to a dialogue, service and slot. This isolates carry-over with annotated mentions. Within-dialogue time is preserved. Cross-dialogue ordering is simulated.
 
-\panel{Failure accounting}
-Failure counts pool repeated seeds for diagnosis. On generated primary histories, the selected manager had \MainRetrieval{} failures without a retrieved support, \MainDecline{} declines despite retrieved evidence and \MainWrong{} wrong-source choices. There were \MainBad{} unsupported responses among \MainResp{} answers and actions.
+\lead{Controlled orders.}
+Each simulated team has fixed channel reliabilities. Generate a latent color uniformly over twelve values. Each channel reports this value with its own probability, otherwise a distinct distractor. Decode a conversation, a PNG, a PDF text layer and a printer receipt. The receipt arrives before the request with probability $0.72$ and otherwise one tick later. One of four profiles should hold until confirmation. The learner sees neither the profile nor the reference answer before delivery. The task isolates variation in evidence quality, without assuming that unobserved real actions succeeded.
 
-On the public split, the gated policy abstained on \GallerySkip{} of \GalleryN{} answerable probes and cited an unannotated source in \GalleryBad{} of \GalleryResp{} emitted responses. On LoCoMo it correctly declined \LocoRefuse{} of \LocoNegative{} negative probes. Its F1 was \LocoMean{} versus \LocoBm{} for BM25. Always declining scores \LocoSilence{}. An exploratory breakdown on answerable items gives \LocoPositive{} for the gated policy and \LocoBmPositive{} for BM25. A lexical match can earn F1 even with an unsupported citation. Conversely an annotation can omit valid evidence. We therefore keep F1, support and refusal separate.
-
-\newpage
-\section{Resource use and validity}
-\FitTable
-\tabletext{\textbf{Table 5.} Work across five seeds on a shared ARM64 CPU host, including rejected branches and diagnostic trajectories. SFT, RL and Head are optimizer steps. Samples count private transactions. Replays count action omissions. CPU is process time in seconds. Min is the sum of elapsed worker minutes, which can overlap.}
-
-The fitted readers used 15,025 pairs and 1.37 CPU seconds. The service training jobs had \ActiveGroups{} variable-reward groups out of \NGroup{}. Matched schedules therefore need not yield equal nonzero learning signals. In the service credit control, four omissions covered every early write but missed every fifth, delayed receipt. A matched full-replay control scored 4,824 additional receipt marginals. Neither credit control passed the service gate. Directly observed support can still have zero gradient.
-
-\SwitchCost
-\tabletext{\textbf{Table 6.} Mean rewritten cards and raw KiB decoded. The next two columns are median and 95th-percentile switch wall time in milliseconds. CPU is median switch CPU time in milliseconds. The last two columns show median and 95th-percentile wall time per database answer, in milliseconds. The retain arm does no migration.}
-
-Selective migration reused \Reused{} of \SwitchRows{} cards on average with complete sources. The check scans every live source. It provides no asymptotic speedup over a complete scan. For this arm, the final database before rollback averaged \DbKiB{} KiB. It held \RawKiB{} KiB of original bytes, \EvKiB{} KiB of extracted evidence and locators, \PostKiB{} KiB of indexed terms and IDs, and \PolicyKiB{} KiB of serialised policy data. Database pages also include metadata, space for growth and secondary indexes. The median cost of rollback was \RollMs{}~ms.
-
-We timed \Nserve{} final SQLite reads. The broader offline evaluator reused identical plan sequences within a history and shared rankings across readers. Evaluation consumed \EvalCpu{} CPU seconds and \EvalWall{} summed worker minutes including setup. Peak resident memory in a single measured process was \Peak{} MiB. The repository reports the separate control and replication costs. Failed preliminary runs, artifact preparation, idle allocation, energy and hardware purchase cost are outside this meter. There were no paid model calls in these experiments.
-
-\panel{Conclusion}
-Current validity and source provenance can survive a change in learned representation when every index is derived from the live ledger. Missing originals make the retained extraction consequential. The vocabulary edit worked on a bounded task with a shared lexicon. The proposer tie and public retrieval failures limit claims about recursive improvement.
+\lead{User and task transfer.}
+There are eight unseen simulated teams per reliability profile. Within each profile the probabilities of observing the latent color in chat, image, document and receipt respectively are $(.80,.55,.32,.40)$, $(.25,.43,.23,.94)$, $(.34,.29,.84,.53)$ and $(.40,.82,.37,.51)$. The second profile requires confirmation. Program learning on a team's first 144 orders is online adaptation. Only performance of the unchanged prior measures transfer without such adaptation.
 
 \newpage
-\section*{Reproducibility and disclosure}
-The \href{https://github.com/nazeeh111/MemHelix/tree/21b316b580da7b1e6e534711486c7a717ee81039}{pre-test snapshot} contains the selection ledger. A \href{https://github.com/nazeeh111/MemHelix/commit/14467508f1e37e97a103dd9e2e44471305e38bdc}{document transport correction} restored the StandardEncoding apostrophe during PDF regeneration. All arms restarted with the original namespace and weights. This changed the adapter checksum and the overall seal, now \code{\Freeze{}} (prefix). The \href{https://github.com/nazeeh111/MemHelix}{artifact repository} includes software, \CheckpointCount{} distinct numeric checkpoints, per-history results and analysis scripts. Training again on the same host from a fresh fit export reproduced \RepeatMatches{} of \RepeatStages{} stage digests across five seeds, excluding resource measurements. Benchmark data remain at their original sources and are subject to their respective terms. No private user records were used.
+\subsection{Comparisons and estimands}\label{sec:metrics}
+
+\lead{Executable revisions.}
+The library has nine programs. Four rank by token sets, character trigrams, bigrams with words, or a weighted blend of words and trigrams. Four select the most recent eligible record, most recent assertion or example, most recent outcome, or earliest record. The last always declines. Each returns at most three identifiers. The primary reader emits the top value. The eight states encode agreement and query length for intent tasks, or recent conflicts and role for scoped histories. We estimate the 72 prior logits on 2,592 separate CLINC and SGD examples. Test sessions and development batches are disjoint.
+
+\lead{Withdrawal.}
+Remove $10\%$ of source records, rounded up, uniformly at random. Two stress conditions prioritize records cited by many alternative programs or restrict that ranking to records never cited by the fixed logger. The latter can remove fewer records. Selection uses no later query or label. Retire a validation bit when its cited source disappears. Independently delivered fit labels survive. Both tracks use the same surviving validation requests, keeping the original attempted answer for every observed miss.
+
+Compare reconstruction from available sources with refreshing every later list after the first withdrawal, refreshing every program on any affected query, or refilling just the affected lists. Compare learned policies with retaining the old rule, removing only directly invalid feedback, refreshing only requests with a withdrawn logged citation, and refreshing the previously tested pair and state dependencies. All later decisions use a live index. None of these controls can directly retrieve a retired source.
+
+\lead{Learning controls.}
+Use the unchanged prior for zero-update transfer. Use the same fit stream to compare a constant program, a single pooled update with or without validation, a proposer anchored to the original prior and a first-round-only revision. A second learned control fits ridge regression to residual rewards over the prior using state, availability and all pairwise agreements. It must improve on pooled validation. Also score individual programs and raw-history BM25. Reader transfer reuses the chosen controllers without refitting.
+
+\lead{Primary outcomes.}
+The first is the increase in identified requests over waiting for a unique policy. The second is the frequency with which citation-only repair returns a different full-feedback policy from fresh training. Both use random withdrawal and the first reader before additional labels are acquired. A single certified answer differing from full replay falsifies the implementation claim.
+
+Task accuracy is exact match over all later queries. An unresolved query earns zero, while a unanimous decline can be correct. Useful recall divides correct nonempty values by nonempty targets. Retention conditions on a correct nonempty answer from the full-feedback policy before withdrawal whose value still has live support. We distinguish incorrect emitted values, emissions on empty targets and outputs with no surviving support.
+
+\lead{Uncertainty.}
+We report descriptive 95\% paired percentile intervals from 5,000 draws. We resample history clusters and order seeds independently, preserving the pairing of methods~\cite{owen}. Intent cohorts sharing a label group form one cluster, giving only ten and seven groups. Dialogue and generated histories each form one cluster per history. The language reader uses one seed and only cluster resampling. These intervals describe this design, with no inference about the population of human users.
+
+\newpage
+\section{Recovering answers and recovering policies}\label{sec:main}
+
+Under uniform withdrawal, identifying a decision raised coverage on every task. Gains ranged from 33 to 49 percentage points. The largest gain occurred on print orders, where fewer than one run in ten gave a unique policy. Even there, 43\% of requests remained unresolved.
+
+\begin{center}
+\small\begin{tabular}{lrrrrr}
+\toprule
+Task & Unique policy & Answer & Gain [95\% interval] & Correct if known & Decline\\
+\midrule
+\IdentificationRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 2.} Identification in percent under uniform withdrawal with no additional judgments. Gain is the paired change in percentage points. Correctness among identified actions includes correct declines. Decline counts unanimous declines as a percentage of all requests.}
+
+Waiting for policy uniqueness would settle \PrimaryOld{} of \PrimaryCases{} decisions. Projecting onto the pending answer settled \PrimaryKnown{}, an additional \PrimaryExtra{}. These totals count the five permutations, with the same held-out questions across permutations. Of the identified decisions, \PrimaryStillWrong{} disagreed with the task label. The reference algorithm itself can fail.
+
+\lead{Where citation-only repair breaks.}
+Refreshing just the requests with a withdrawn citation changed the full-feedback winner relative to fresh replay in \CitedChanged{} of \Runs{} runs. Including the originally tested pair and the state features reduced that count to \TestedChanged{}. The latter shortcut often sufficed, but it has no general guarantee.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Retain & Direct & Cited [95\% interval] & Tested & Cited action\\
+\midrule
+\StaleRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 3.} Full-feedback retraining disagreements in percent. The first four columns compare terminal policies to fresh replay. Retain keeps the old manager. Direct revokes only invalid feedback. Cited also refreshes observations whose logged citation was removed. Tested checks programs in the former parent--candidate pair and the state anchors. The final column measures later action disagreements for Cited.}
+
+\lead{Implementation check.}
+The complete query cache, suffix replay and list-specific repair produced the same surviving observations, sufficient statistics and reachable graph as reconstruction in \RefMatches{} paired comparisons. Full feedback selected a member of the incomplete set in every case. No identified zero-budget action differed from that reference in \TotalIdentified{} identified cases across intervention and deterministic reader combinations. These checks use different reconstruction paths with a common trainer. Many cases also reuse the same later request.
+
+\newpage
+\subsection{What the answer logs omit}
+
+Rank sources by the number of requests for which any program would return them. The influential intervention removes the highest-ranked sources. The uncited intervention restricts that pool to records the fixed logging rule never returned. The latter can change a proposed revision without changing a single logged citation. No response from the later evaluation period enters the selection.
+
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Task & Intervention & Items & Active & Cited & Tested & Excluded & Action\\
+\midrule
+\StressRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 4.} Items is the mean number removed. Active is the percentage of interventions with at least one withdrawal. Cited and Tested are terminal policy error rates as in Table~3. Excluded is the rate at which the incomplete Cited replay excludes the full-feedback reference policy. Action is the later action disagreement rate of Cited with all feedback. All rates include interventions with an empty pool.}
+
+Among \UncitedNonempty{} nonempty withdrawals restricted to uncited evidence, \UncitedChanged{} changed the full-information policy. The effect reached 50.6\% of runs on orders. Only 8.83\% of later decisions changed there. The selected programs can differ in unused states or select the same value on the requested item. Policy differences alone overstate the disruption to a user.
+
+\lead{Withholding an action and choosing one path.}
+On the primary queries, selecting the parent at every unresolved comparison disagreed with full replay on \PessimisticWrong{} decisions. Selecting the proposed rule on every such comparison disagreed on \OptimisticWrong{}. Each strategy always issues an answer or a decline. Restricting replay to logged citations while preserving all feasible branches returned \CommonWrong{} definite decisions contradicted by the reference. Agreement is a valid certificate only when the set being projected is itself sound.
+
+\begin{center}
+\small
+\setlength{\unitlength}{1bp}
+\begin{picture}(440,83)
+\put(65,77){\makebox(0,0)[l]{Share of all later requests}}
+\put(333,77){\makebox(0,0)[r]{Correct}}
+\put(380,77){\makebox(0,0)[r]{Wrong}}
+\put(439,77){\makebox(0,0)[r]{Unresolved}}
+\OutcomeGraphic
+\end{picture}
+\end{center}
+\tabnote{\textbf{Figure 2.} Under uniform withdrawal and zero extra labels, the dark and gray segments are decisions identified by agreement. Dark denotes a correct decision and gray a task error. White denotes unresolved requests. Percentages include correct and incorrect declines.}
+
+\lead{An operational distinction.}
+Losing an answer can be consistent with full retraining. Keeping the answer string can hide a change in its source. We inspect source identifiers and ranking lists for repair equality and use the returned value for the separate question of action agreement. The first test detects hidden dependency differences that the second can miss.
+
+\newpage
+\subsection{Do the revisions improve the task?}
+
+With full feedback, accuracy rose on dialogue and orders. Useful recall fell on dialogue (Table~13). Neither intent task showed a clear gain. A global program scored higher on dialogue. Ridge regression beat sequential revision on orders by 1.55 points (paired interval $[0.39,2.81]$). The fixed proposer tracked sequential revision closely.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Task & BM25 & Prior & Fixed & Proposer & Once & Ridge & Full & Partial\\
+\midrule
+\LearningRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 5.} Later accuracy in percent under random withdrawal. Fixed learns one global program. Proposer anchors each proposal to the initial policy. Once pools the fit and validation batches separately. Full and Partial use the sequential procedure with all validation labels or only logged bits. Abstaining on an unresolved request scores zero.}
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}
+\toprule
+Task & Full minus Prior & Full minus Once & Full minus Proposer\\
+\midrule
+\GainRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 6.} Paired changes in percentage points with descriptive 95\% intervals. Intervals pair each history and seed across both methods.}
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Task & Track & Recall & Retain & Precision & False recall & Decline & Unresolved\\
+\midrule
+\QualityRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 7.} Rates in percent. Precision conditions on emitting a value. False recall conditions on an empty target. A dash means the denominator is zero. Retention is conditional on a previously correct value that still has support after the withdrawal.}
+
+The partial track retained \AvailableKept{} of \EligibleKept{} eligible pre-withdrawal successes. Every emitted value in both tracks appeared in a live eligible source by construction. Even so, \PrimaryWrong{} nonempty answers from the partial track were wrong. A live mention may be an outdated assertion, an offer the user never accepted or an irrelevant nearest neighbor.
+
+\newpage
+\subsection{Buying more information}\label{sec:audit}
+
+Give each method up to four independent labels for surviving development misses. Stop if all remaining policies agree as policies. A method sees the bit log and present retrieval results and learns each selected label only after requesting it. The action projection is evaluated on later queries, which are unavailable during acquisition.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Task & Zero & Random & Disagree & New & Margin & Essential & Step & Terminal\\
+\midrule
+\AuditRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 8.} Percentage of later requests with an identified answer at zero budget or after up to four labels. The objective here is the entire policy. Questions are selected once for a history, independently of later requests.}
+
+\lead{Acquisition rules.}
+Random samples all remaining misses. Disagree samples among variable judgments on unresolved comparisons. New prioritizes disagreements that appeared after withdrawal. Essential samples uniformly from the essential set. Step evaluates each reply class and chooses the largest average reduction in the terminal policy count. Equal weighting of distinct replies is a heuristic, with no posterior interpretation.
+
+For a variable contribution with interval $[l_i,h_i]$, Margin sums $(h_i-l_i)/\min(1-L,U)$ over unresolved comparisons involving $i$. Terminal additionally multiplies each contribution by the sum, over policy coordinates, of the sizes of the symmetric differences between reachable child projections. It falls back to Margin if all such scores vanish. Equal marginal sets can conceal a distinguishing suffix, as shown in Section~\ref{sec:pivotal}. We never use these scores as evidence of identification.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & 25\% & One & Two & Four & Four minus Disagree & Spent\\
+\midrule
+\AuditCurve
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 9.} Identification under independent revelation of 25\% of misses, then Terminal with increasing label caps. The contrast compares two four-label policies in points with a 95\% interval. Spent is the mean number of labels actually requested at cap four. The 25\% column has a different cost.}
+
+On orders, Terminal gained 6.55 points over Disagree. Step reached 91.2\% with 2.19 judgments on average, compared with 88.2\% at 2.61 for Terminal. The ranking changes with the task. Terminal and Disagree tied at full coverage on both intent tasks. Terminal's dialogue interval includes losses as well as gains.
+
+For the entire controller, the primary runs contained \UnknownTotal{} unknown labels. Of these, \RawTotal{} saw distinct predictions on at least one reachable comparison. Filtering to variable contributions on unresolved comparisons with multiple possible final outputs left \UncertainTotal{}. Testing the exact common suffix reduced this to \FixedTotal{}. The exact test eliminated only \Eliminated{} more questions. Its practical contribution here is the proof and the individual witnesses.
+
+\newpage
+\subsection{Can we certify the cost of a single answer?}
+
+The next experiment concerns a service with a \emph{particular} pending request. We kept twelve such requests per history outside fitting, validation and later scoring. In the primary study we selected the first disputed request, when one existed, and compared acquisition policies until the answer was identified. We separately registered the structural bound of Section~\ref{sec:cost} during adaptation, before opening the final evaluation partitions. This follow-up covers all twelve pending requests at seed 11.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & Disputed & Disjoint & Exact & Strict & Fixed mean & Adaptive bound\\
+\midrule
+\StructuralRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 10.} Uniform withdrawal. The first four columns count requests. Disjoint means every remaining split has disjoint downstream supports. Strict means the attainable upper bound is smaller than the smallest fixed list. The last two columns give mean numbers of judgments over disputed requests.}
+
+Out of \PracticeQueries{} requests, \Disputed{} were disputed. The structural method certified the optimal worst-case cost on \NumExact{}, including cases with shared dependencies. It proved a strict advantage over fixed lists on \NumStrict{}. Neither intent task yielded a strict advantage. Section~\ref{sec:spectral} returns to the four open intervals. The large separation in Figure~1 is therefore a statement about expressiveness. It would be a poor forecast of typical savings.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Task & $n$ & Whole & Disagree & Essential & Terminal & Search & $n_1$ & Plan\\
+\midrule
+\ObservedAudit
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 11.} Observed cost to settle the first disputed request. Whole follows the terminal heuristic for the full controller until the request is settled. Other methods target the single request. The first five methods cover $n$ history--seed pairs. Plan covers the $n_1$ seed-11 subset. Direct comparisons with Plan use that subset only.}
+
+The generic minimax search first checks a common-completion lower bound. It then allows six relevant rows and 192 game nodes. Unfinished searches return bounds and a heuristic request. On the \NumFirst{} matched first disputes it proved \NumGeneric{} initial costs, compared with \NumBothExact{} for the structural calculation. A better certificate did not guarantee fewer questions in use. On the 28 matched order histories the structural plan used 0.93 more labels on average than the bounded search (paired interval $[-0.40,2.45]$). The guarantee concerns the most expensive feasible reply sequence.
+
+\newpage
+\subsection{Transfer with the manager held fixed}
+
+\lead{Task transfer.}
+Neither the banking task nor generated print orders supply any examples to supervised initialization. The Prior column measures the starting policy directly on the surviving sources. Full also uses each history's earlier fit and validation experience. The difference measures local adaptation on those tasks. Only the former is a zero-update transfer estimate.
+
+\lead{Changing the answer model.}
+We reuse exactly the same stored policies. Top returns the first retrieved value. Vote takes a plurality over at most three, breaking ties by rank, with routing features recomputed. For the language reader we keep the Top routing state and ask Qwen3-0.6B~\cite{qwen} to select one of at most three distinct values or decline. We use a frozen Q4\_K\_M model and constrained next-token logits. No reader-specific learning or promotion is performed.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Task & Reader & $n$ & Prior & Full & Difference [95\%] & Known & Partial\\
+\midrule
+\TransferRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 12.} Accuracy in percent and Full minus Prior in points under uniform withdrawal. Known is partial-feedback identification coverage. Partial is accuracy over all queries, scoring unresolved requests as incorrect. The deterministic readers reuse queries across five orderings. The language reader takes four preselected queries per history at seed 11 only.}
+
+With plurality, adaptation gained 6.3 points on dialogue. On the smaller language-reader sample the dialogue gain was 1.2 points with an interval spanning zero. Across the \NeuralN{} prespecified language-reader requests, \NeuralDefinite{} were identified and \NeuralCorrect{} matched the task label under partial feedback. Table~14 compares the two readers on identical requests.
+
+The language reader received a separate enriched stratum of at most one additional request per history for which compatible policies give different evidence lists. \EnrichedDefinite{} of \EnrichedN{} were identified and \EnrichedCorrect{} were correct under partial feedback. These cases are excluded from Table~12. The reader cannot answer outside its shortlist. Public task text may have appeared during pretraining, and model transfer here says little about open-ended generation.
+
+\lead{A separate software check.}
+We rebuilt the frozen CPU decoder and replayed one history per task. All 32 calls on 19 requests matched the recorded choice, option count and prompt length. This subset includes three enriched requests. These repeated measurements contribute no extra cases to Table~12.
+
+\newpage
+\subsection{Which improvements survive a closer comparison?}
+
+We reanalyzed the frozen decisions after scoring. We first separate correct nonempty values from correct declines. We then compare the readers on precisely the same requests. Both analyses keep the original controller choices, reader weights and evaluation labels.
+
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Values & Declines & Useful recall & Full vs.\ First & Full vs.\ Pooled\\
+\midrule
+\BreakdownRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 13.} Top reader, uniform withdrawal. The first two columns count additional correct decisions over the prior. Useful recall shows the change in percent of nonempty targets recovered. The last two compare accuracy with stopping after round one and with a single ungated fit on pooled data. Changes in rates are in percentage points with paired 95\% intervals.}
+
+\lead{More correct decisions can mean fewer useful answers.}
+In dialogue the prior returned 3,110 correct values on 5,660 nonempty targets. Full returned 2,806. On 2,340 empty targets, correct declines rose from 1,240 to 2,060. Crediting a correct value by one unit, a correct decline by $\lambda$ units and all other outcomes by zero gives
+\[
+  \Delta_{\rm dialogue}(\lambda)=\frac{-304+820\lambda}{8{,}000},
+  \qquad
+  \Delta_{\rm orders}(\lambda)=\frac{948+361\lambda}{6{,}400}.
+\]
+Accuracy gives $\lambda=1$. The observed ranking on dialogue reverses below $304/820\approx0.371$. On orders both counts increased. These are sensitivities of the recorded totals. Actual costs of a wrong answer or a missed action were never observed.
+
+\lead{Repeating a revision and testing it.}
+Updating beyond round one improved accuracy on dialogue and orders. The intervals comparing the full procedure to one ungated fit included zero. That comparison changes both the schedule of updates and the use of validation. Section~\ref{sec:validation} holds the update schedule fixed.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Task & $n$ & Top & Qwen & Qwen minus Top & Change in gain\\
+\midrule
+\MatchedReaders
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 14.} Same four requests per history, seed 11. Top and Qwen are full-feedback accuracy in percent. The last two columns show paired differences in points with 95\% cluster intervals. Change in gain is $(\mathrm{Full}-\mathrm{Prior})_{\rm Qwen}-(\mathrm{Full}-\mathrm{Prior})_{\rm Top}$.}
+
+With fixed policies, routing states and evidence lists, Qwen lost accuracy on banking, dialogue and orders. All four intervals for the change in adaptation gain included zero. These estimates concern a single quantized decoder and a short constrained prompt. They do not resolve how a generative reader would use the same evidence.
+
+\newpage
+\subsection{How expensive is the certificate?}\label{sec:speed}
+
+The following algorithmic check was designed after the primary study. It changes no policy. We compare the paired search, an independent ordered decision diagram and the rank compiler of Section~\ref{sec:compiler}. Each starts from the same statistics, constructs the reachable graph and returns the exact fixed questionnaire. Paired search also computes the common-assignment lower bound. The isolated method timers exclude witness reconstruction.
+
+\lead{An ordered control.}
+Fold all constant ballots into the threshold. For each parent, process the remaining judgments in a fixed order. At each prefix keep only margins for which the remaining votes could still select either child. Replace a judgment by its successor when all replies lead to that successor and merge identical successor vectors. This control uses the ordering principle of decision diagrams~\cite{bryant} without the gate normalization.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Family & Size & Fixed & Cells & Splits & Pairs & Diagram & Ranks\\
+\midrule
+\CompilerRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 15.} Constructed cases. Size counts shared unknown judgments or tree depth. Fixed counts essential judgments. The next two columns count nonconstant partial margins visited by the ordered control and distinct nonconstant gate keys. The last three columns give median CPU milliseconds across three method orderings. Cap indicates that the search exceeded 262,144 policy pairs before completing.}
+
+\lead{Where the work goes.}
+The Shared family starts with a choice of A or B followed by a common proposal C. Each unknown judge sees three distinct classes. In the Conjunction family a miss excludes A, and $m-1$ known negative votes make all $m$ judgments necessary to promote. The suffixes are equivalent in this case. The tree family uses the construction of Section~\ref{sec:family}.
+With 128 shared unknowns the ordered method visited \WideCells{} partial margins. Keeping three whole splits reduced median CPU time from \WideOrdered{} to \WideRank{} ms. On a conjunction, pruning forced margins left 256 cells and the ordered method was faster. Paired replay exceeded its budget at tree depth seven.
+
+\lead{Replaying earlier records.}
+We compared the three methods on the \PolicyCases{} training histories at seed 11 after random withdrawal. The median CPU times were \PolicyPaired{}, \PolicyDiagram{} and \PolicyRank{} ms for the full policy, respectively. On the first disputed request in each of \PendingCases{} eligible histories they were \PendingPaired{}, \PendingDiagram{} and \PendingRank{} ms. The ordered method had the lowest median for both targets. We used one timed run per method and target. No later evaluation queries were needed.
+
+The three methods agreed on every completed fixed set. On \SimulatedGraphs{} additional generated histories we also compared \SuffixChecks{} pairs of suffixes and checked \WitnessChecks{} one-judgment witnesses by substituting their labels and running full training. None failed. The constructed and training-only jobs, including verification, used \ConstructCpu{} and \CompareCpu{} CPU seconds respectively.
+
+\newpage
+
+\section{A chronological test on returning customers}\label{sec:retail}
+
+A permutation of public examples can hide how a rule transfers to the same account months later. After scoring the primary tasks, we registered a separate test with dated transactions from Online Retail II~\cite{retail}. We kept the prior, nine programs, update, strict validation gate and top reader fixed. The prior had never used retail records. Local adaptation uses the earlier purchases of the returning account being evaluated.
+
+\lead{A conditional decision.}
+Suppose a returning customer selects a product. Given its stock code and description, suggest a quantity. We grade the suggestion by an exact match with the total positive quantity of that item ordered by the account on that day. The request omits date, price, quantity and the contents of the rest of the basket. The product is known. This design cannot estimate demand for an unseen item or the effect of a real recommendation on purchasing.
+
+\lead{Constructing sessions.}
+Keep positive-price, positive-unit lines on numeric invoices with an identified account, a nonempty description and a five-digit product code with up to two suffix letters. Exclude cancellations. Collapse repeated account, day, invoice, product and quantity tuples before totaling units. This can merge legitimate repeat purchases. Use the earliest qualifying description of the day, with a lexical tie break at an identical time. A later invoice cannot change this cue.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Earlier order days & Role & Information supplied\\
+\midrule
+$3t+1$ & Evidence & At most 48 product and quantity pairs\\
+$3t+2$ & Fit & At most 12 requests with end-of-day quantities\\
+$3t+3$ & Validate & At most 12 requests with end-of-day hit bits\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 16.} The first two to six complete triples per account form the training history, starting at $t=0$. Order days need not be consecutive calendar dates. Each day has just one role. Only evidence days contribute records to retrieval.}
+
+\lead{Time restrictions.}
+Use active days from December 2009 through November 2010. Cap items by a fixed hash of day and stock code at day end. Sampling is retrospective. Each answer uses only that product's cue and earlier evidence days. Release feedback one logical tick later, before the next day's decisions. The separate full-feedback track reveals independent validation quantities on the same surviving requests. Neither fit nor validation outcomes enter retrieval. Removing an evidence day also removes every validation bit derived from its records. The full-information comparator sees labels on those requests whose feedback survived.
+
+\lead{A second holdout.}
+The \href{https://github.com/nazeeh111/MemHelix/commit/07fa95c8bba683a1a69723b7638b2a7652cf6355}{follow-up plan} required six qualifying days before the cutoff. That left \CustomerN{} accounts, \RetailSources{} stored items and \RetailFits{} learning requests. We removed each complete evidence day in turn from the same starting state, for \DayCases{} paired interventions. We \href{https://github.com/nazeeh111/MemHelix/commit/d0dc7a6fa9937f471bb45da84ace0ea43250af30}{locked all controllers} before querying later orders from the second worksheet. Both sheets are publicly available in one workbook. Dates, account IDs and quantities are observed. The interaction roles, feedback delays and withdrawals are simulated.
+
+\newpage
+\subsection{What transferred across calendar time?}
+
+Of the \CustomerN{} eligible accounts, \Returning{} returned between 1 January and 9 December 2011. We used up to 12 product requests on each account's first three active days, giving \RetailItems{} distinct requests on \RetailDays{} account-days. There was no further learning. Each account contributes its mean across the later requests and all eligible single-day removals. We then average equally over returning accounts and resample accounts in 5,000 paired bootstrap draws.
+
+\lead{Identification.}
+Requiring a unique policy settled \RealUnique\% of decisions. Projecting onto the requested quantity settled \RealKnown\%, a paired gain of \RealGainCI{} points. Of \Repeated{} pooled decisions across removals, \RetailKnown{} were identified. All reproduced full replay. Of those, \RetailErrors{} gave the wrong quantity or incorrectly declined. These pooled counts weight larger histories more heavily than the account-level estimates.
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Policy & Accuracy [95\% interval] & Full minus policy [95\% interval]\\
+\midrule
+\DatedRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 17.} Exact quantity matches in percent and paired gaps in points. Product mode chooses the most frequent surviving quantity for the product, falling back to that account's overall mode. Ties favor recent evidence, then identifier. All comparators use the same surviving retrieval sources.}
+
+\lead{Learning and repair.}
+Full feedback gained 0.19 percentage points over the unadapted prior. Product mode led by 0.20 points, with an interval spanning zero. Full scored 0.07 points below an ungated pooled fit. Under partial feedback, \RealWrong\% received a wrong quantity. Repairing only cited requests changed \RealCite\% of full-information policies and \RealCiteAction\% of later decisions relative to retraining. The tested-pair shortcut reduced those rates to \RealTest\% and \RealTestAction\%.
+
+\lead{Retention and support.}
+The partial policy retained \RealRetain\% of pre-withdrawal full-feedback successes whose quantity still appeared anywhere in the account. Restricting the baseline to previously certified successes raised retention to \RealMatched\%. Requiring the same product and quantity to survive raised it to \RealItem\%, but only 8.38\% of requests met that eligibility condition. We divide the account-weighted proportion retained by the account-weighted proportion eligible. The high conditional rate coexists with low accuracy overall.
+
+\lead{What these accounts establish.}
+The estimates condition on return and frequent prior use. An account can represent an organization or several people. The dated observations support a within-account comparison. Cold-start performance without earlier purchases remains unknown.
+
+\newpage
+
+\section{What does validation itself change?}\label{sec:validation}
+
+In the sequential learner, rejecting a proposal changes the parent of the next comparison. How much of the observed gain depends on those rejections? The comparison to a single ungated fit in Table~13 also changes the number of updates and the edit budget. To isolate validation we made a further paired comparison after the main results were known.
+
+\lead{Matched procedures.}
+For each schedule, compare testing a proposed change with unconditionally deploying it. In the pooled schedule the single candidate can change any number of states. The tested version requires a positive margin on pooled validation. In the sequential schedule both procedures use the same fit stream and two-edit limit. They start from the same parent. Once they disagree, each applies the same proposer to its own parent. Neither procedure uses later requests to choose its changes.
+
+We reproduced the validated policies for every removal. The \href{https://github.com/nazeeh111/MemHelix/commit/40608534864de50a399c6a15b9afb9457a55d82c}{four-task paths} and \href{https://github.com/nazeeh111/MemHelix/commit/83f6b1dc0c89c7105151265105c28e45b5e44411}{dated paths} were separately locked before rerunning the later requests. We verified the correct values and declines of the three original comparators against the published counts. The new comparisons reuse the test items. They are exploratory.
+
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Task & Fit & Tested & Auto & Gain [95\%] & Policy & Action [95\%]\\
+\midrule
+\ValidationRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 18.} All columns use the Top reader. Tested and Auto show percent accuracy with a positive-margin test or automatic acceptance. Gain is Tested minus Auto in points. Policy and Action show percentages of differing final policies and later outputs. The first four tasks use uniform withdrawal and five seeds. Retail uses the original account weighting and every day removal.}
+
+\lead{Validation often changed the policy.}
+Across the four tasks, sequential validation changed 289 of 735 final policies and 993 of 29,400 later actions. It added 41 correct decisions in total. Each task's interval for the accuracy change included zero. For pooled fitting, validation reduced accuracy on orders by 0.88 points. The interval excludes zero narrowly, among multiple exploratory contrasts.
+
+On dated orders, sequential validation changed 5.03\% of responses. It added eight correct decisions out of \Repeated{} when pooling all requests, yet the equal-account estimate was $-0.03$ points. Both differences are small. The reversal illustrates the leverage of prolific accounts. Reconstructing, running and checking the two comparisons took \ValidationCpu{} CPU seconds.
+
+\newpage
+\section{A stronger bound for overlapping judgments}\label{sec:spectral}
+
+The four unresolved request bounds in Table~10 came from one history. When both branches depend on the same judgments the overlap test can miss a high-degree interaction. We calculate the exact degree of the answer map on the finite product of reply classes. We use the noise stability identity~\cite{odonnell}. Spectral calculations on decision diagrams have a long history~\cite{walsh}. Here a pair of historical comparisons propagates a single integer through two threshold sums.
+
+\lead{Setup.}
+Discard inessential judgments. Let $m$ remain, with $q_i$ classes each and $M=\prod_i q_i$. For output $g(x)$ use the corresponding unit vector $F(x)=e_{g(x)}$. Its degree is the smallest $d$ for which it is a sum of vector functions depending on at most $d$ inputs each. A decision tree of depth $D$ supplies such a sum over its leaves, so $d\le D$. Restricting inputs and applying a scalar coding cannot increase this degree.
+
+\begin{prop}[Integer degree certificate]\label{prop:spectral}
+For an integer $B>M^2$ the top occupied base-$B$ digit, numbered from zero, of
+\[
+ Z(B)=\sum_{x,y:g(x)=g(y)}\prod_i \left(1-B+q_iB\,\ind{x_i=y_i}\right)
+\]
+has index $d$.
+\end{prop}
+\begin{proof}
+For $0\le z\le1$ draw $X$ uniformly. Independently at each coordinate copy $X_i$ to $Y_i$ with probability $z$ and draw anew otherwise. Then $Z(z)/M^2=\mathbb E\langle F(X),F(Y)\rangle$. On each coordinate choose an orthonormal basis starting with the constant one. Resampling multiplies a mean-zero function in conditional expectation by $z$. Hence in the tensor product basis
+\[
+    Z(z)=M^2 \sum_\alpha \|\widehat F(\alpha)\|^2 z^{|\operatorname{supp}\alpha|}.
+\]
+This is a polynomial identity. The largest support size present is $d$, since each term depends only on its support and any function of a subset expands inside that subset. The coefficients are nonnegative by orthogonality and integers by the defining sum. They add to $Z(1)=M^2$. Evaluating at $B$ separates them without carries.
+\end{proof}
+
+\lead{Computation.}
+Start both copies at the root of the compiled graph. In one pair of gates let $n_u,n'_v$ count replies with ranks $u,v$, and $n_{uv}$ count replies giving both ranks. Advance the two partial sums by $(u,v)$ with weight $n_un'_v+B(q_i n_{uv}-n_un'_v)$. This groups the product formula by its increments. Cap each sum at its threshold, follow the two branches, merge equal pairs and retain only equal output IDs at the end. Intermediate weights may be negative. Preprocessing scans all rows and layers. A layer with $p$ nodes and $b$ active judgments uses $O(p^2(1+b^3+\sum_i q_i))$ integer operations because there are at most nine increments and $(2b+1)^2$ cells per pair per step. Integers use $O((m+1)(1+\log M))$ bits by bounding the absolute kernel sums by $2Bq_i^2$ and using the smallest power of two above $M^2$.
+
+\newpage
+\subsection{A single audit for twelve requests}\label{sec:queue}
+
+For a queue of requests, project each policy onto its ordered tuple of answers. The smallest fixed set for this tuple is the union of the individual sets. A witness for one coordinate distinguishes the tuples. Conversely, a difference of tuples must affect a coordinate. One adjudication therefore pays for all requests that use that judgment.
+
+\lead{Design.}
+After the structural comparison, we returned to the same training histories and twelve pending queries per history at seed 11. We used the maximum of the structural lower bound and the degree in Proposition~\ref{prop:spectral}. If this left a gap, we would try each first question and recompute both bounds for each reply, allowing up to 256 replies in total. No later evaluation question or task label entered this calculation.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Removal & Target & Open & Old & Degree & Final & Strict & Fixed & Adaptive\\
+\midrule
+\BatchRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 19.} Open counts disputed policies, individual decisions or queues. Old, Degree and Final count certified optima after the structural test, degree refinement and optional first question. Strict counts proven savings over the minimum fixed set. Fixed and Adaptive sum worst-case costs within each row. Single totals charge for repeated questions.}
+
+The degree calculation closed every remaining interval. No first-question search was needed. The existing strategy and its cost stayed unchanged. All three conditions together used \QueueCpu{} CPU seconds, including the data reconstruction and checks.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Separate & Joint & Duplicates [95\%] & Adaptive & Further saving [95\%]\\
+\midrule
+\BatchMeans
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 20.} Mean judgments per twelve-request queue under uniform withdrawal. Separate and Joint use fixed sets. Duplicates measures their difference. The last column is Joint minus Adaptive. Paired cluster intervals include histories with zero cost.}
+
+\lead{Where the saving came from.}
+In 42 histories at least two requests shared a necessary judgment. Separate fixed lists contained 4,262 entries, including repeated labels. Merging within histories left 712. Choosing the next question adaptively reduced the sum of worst-case costs by a further 28, to 684. Only eight of the 53 disputed queues benefited. These are counts of necessary questions in the model. A service that caches adjudications already avoids the duplicate charges.
+
+\newpage
+\subsection{Verifying the remaining bounds by parity}
+
+Two generated histories account for the gaps left by the structural lower bound at seed 11. We sought explicit witnesses after seeing these results. A restriction to $k$ binary judgments suffices if some output has unequal counts on even and odd assignments. In a tree of depth less than $k$, each leaf leaves some bit unread. Flipping that bit pairs the two parities inside that leaf without changing its output.
+
+\lead{Direct verification.}
+A longest path in the compiled graph suggested the judgments. We took adjacent scores in each test, reserving enough high pairs for the threshold to remain nonconstant, and assigned the residual class to all other unknowns. The verifier needs only the saved pairs. It reconstructs the generated orders and runs the learning rule on every assignment, grouping assignments with the same current policy.
+
+In history 22, four disputed answers each required 28 fixed judgments. Their worst-case adaptive bounds were $[11,19]$. Across all $2^{19}=524{,}288$ assignments to the selected pairs, one output of each request had 9,110 even and 9,100 odd assignments. The difference of ten proves the upper bound of 19 was necessary. The controller and the queue had the same nonzero difference for one output. History 30 needed four replies for the policy and the queue. On a four-bit restriction one output occurred once on even assignments and three times on odd assignments.
+
+\lead{Limits of this argument.}
+A longest path need not produce a witness. In three-bit majority the degree is three while the earlier lower bound is two. The predicate that three bits are not all equal has degree two but needs three questions at the all-zero input. We implemented both in a seven-state, four-edit ballot model. On 72 more generated histories, an exhaustive calculation of all coefficients and an independent minimax recursion confirmed the degree and cost bounds for three targets per history.
+
+\lead{Other orderings.}
+We repeated the calculation on the remaining four training permutations, using the same histories and budget limits. These are post-study sensitivity checks.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Removal & Policies & Requests & Queues & Sharing [95\%] & Adaptivity [95\%]\\
+\midrule
+\ExtraQueueRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 21.} Four further orders. The first three ratios count additional optima certified by the degree refinement over disputed targets. The last two columns give mean judgments saved per queue by sharing a fixed list, then by adaptive ordering.}
+
+Across all five orders and all interventions the combined bounds were exact on \AllDisputes{} disputed requests, \AllQueues{} queues and \AllControllers{} policies. Under random withdrawal, sharing saved \AllQueueReuse{} entries per queue and adaptation saved \AllQueueGain{} more. The intervals resample history clusters and seeds. The permutations reuse the same histories.
+
+\newpage
+\subsection{Extracting a binary witness}\label{sec:extract}
+
+In ten of the eleven cases in Table~22 the longest path gave a useful restriction. In the remaining case all terminal policy counts were balanced. We give a procedure for finding a witness whenever the degree itself certifies the cost.
+
+\begin{prop}[Restriction to two replies]\label{prop:restriction}
+Let the answer vector $F$ have degree $d>0$. Choose one baseline reply per judgment. With at most $\sum_i q_i$ further degree evaluations, one can leave exactly $d$ coordinates free, each with the baseline and one other reply, so that an output has unequal parity counts.
+\end{prop}
+\begin{proof}
+Use the local basis of the constant one and the indicators of individual nonbaseline replies. The highest support size in the product expansion is still $d$ by the subset characterization. At a coordinate first try fixing the baseline. This deletes exactly the terms using the coordinate. Keep the restriction if degree $d$ survives. Otherwise all remaining degree-$d$ terms use that coordinate. Some nonbaseline reply occurs in one. Keeping just that reply and the baseline preserves a top term. Try replies until this happens. The procedure only deletes terms, so every retained coordinate belongs to every final top term. Exactly $d$ remain. On this binary restriction the top coefficient is the alternating sum of the output vectors up to sign, by expansion of the finite difference in each variable. Some component is nonzero.
+\end{proof}
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrlrrlr}
+\toprule
+Task & History & Seed & Removal & $d$ & Targets & Method & Difference\\
+\midrule
+\RestrictionRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 22.} All 36 gaps between structural bounds across the five orders. One restriction per row sufficed for the indicated number of targets. Difference is the largest absolute parity imbalance of any final policy. We separately checked nonzero imbalance for every listed target.}
+
+\lead{Checking the counts.}
+For each reached policy at the start of a round carry a pair of even and odd prefix counts. Enumerate the binary replies for that round, apply the original validation rule and add the counts at the destination, swapping them when the current round contributes odd parity. This partitions the full assignments exactly. The eleven checks used \RestrictionWork{} local transitions to account for \RestrictionMasks{} assignments. Counts on the two original examples matched direct enumeration. The numerical certificates can be checked without the corpora. Recreating their margins and projections from sources requires the training inputs.
+
+\newpage
+\section{The cost of learning dependencies}
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & Fresh & Suffix & Query & List & Lists (\%) & Compile & Migrate\\
+\midrule
+\WorkRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 23.} Mean CPU milliseconds per random withdrawal. Fresh reconstructs the learner. Suffix refreshes later queries. Query refreshes every program for affected queries. List refills only affected lists. The percentage compares the number of lists refilled to the number built from scratch. The last columns separately measure full compilation and selective migration of the serving representation.}
+
+Refilling individual lists required 13--19\% of the full list computations and less CPU time than reconstruction on every task. It took slightly more CPU time than a query cache on orders, and its reverse maps were more than three times the size of the query maps on every task.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & Inputs & Lists & Query map & List map & Index & Median & p95\\
+\midrule
+\FootprintRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 24.} Mean KiB and per-query CPU microseconds on the compiled projection. Inputs and Lists are logical JSON sizes. The maps are standalone Python object estimates for mapping each source to queries or to query--program pairs. Index estimates the additional training index. These estimates have different ownership conventions and should not be summed.}
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Phase & Workers & CPU seconds & Wall seconds & Peak MiB\\
+\midrule
+\PhaseRows
+Dated fitting & 3 & \RealFitCPU & \RealFitWall & \RealFitPeak\\
+Dated scoring & 3 & \RealScoreCPU & \RealScoreWall & \RealScorePeak\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 25.} CPU estimates sum timed jobs, coordination and recorded model calls. Peak is the largest reported single process. Phases can overlap. The language run used \ReaderCalls{} distinct forward calls and \ReaderTokens{} prompt tokens, with identical lists cached within each request.}
+
+On the dated histories, list repair took 12.66 CPU ms per withdrawal versus 38.14 for fresh replay (583 versus 1,888 ms elapsed). Isolated timers exclude copying the shared ledger. End-to-end jobs include controls and verification. We ran locally on CPU without paid inference. Scheduling affected elapsed time. We did not measure energy or hardware costs.
+
+\newpage
+\section{Deployment, limitations and reproducibility}
+
+\lead{Live withdrawal.}
+The service persists current records, delivered judgments, dependency identifiers and a training cutoff in SQLite. It reconstructs the learner on reopening. A transaction serializes a withdrawal with the replacement of dependent state. Source bytes can be compared against their digests and decoded spans. A generated demonstration loads a JSON conversation, a measured PNG palette, a PDF text layer and a delayed receipt. It displays opposed compatible histories, acquires a judgment, replaces a receipt, withdraws supporting evidence, rebuilds and rolls back. Withdrawing a training receipt later reverses the learned preference for receipts.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+Sources & Lessons & Rounds & KiB & Serve p95 & Withdraw & Rebuild & Reopen\\
+\midrule
+\ServiceRows
+\bottomrule
+\end{tabular}
+\end{center}
+\tabnote{\textbf{Table 26.} Generated on-disk service trial. KiB measures the database before editing. CPU times are milliseconds. Each workspace has 256 issued serving probes and one measured withdrawal, reconstruction and reopening. These are descriptive scale checks.}
+
+\lead{Limits.}
+A completion represents a possible grading of a fixed past request. If two requests share one hidden fact, the product assumption can admit spurious completions. Reusing a validation case across rounds can even create a path that demands two different labels for it. In these settings our proof requires a richer state or a joint feedback model. Likewise, program-specific writes that change future requests or evidence eligibility are outside the model. A causal claim about an unexecuted action would require additional assumptions.
+
+\lead{Multiple successful actions.}
+As a separate sensitivity check, give each request--action pair a bit $r_{ia}$ with unmeasured bits independently free. Replace one ballot by one per distinct action $a$, contributing $\ind{a_{ij}=a}r_{ia}$ to program $j$. Their sum is its binary reward. Programs selecting the same action share the bit. The construction preserves the gate and makes each question cost one bit. It matched direct enumeration in 60 generated histories. A bit about an untried action may be impossible to obtain. The registered experiments use single-class feedback throughout.
+
+The main comparisons are small, scoped routing and carry-over tasks. Annotated slot boundaries and preselected intent groups simplify retrieval. Public dialogues do not establish cross-session human identities. The controlled profiles test structured heterogeneity. Image perception here measures a palette and document processing reads selectable text. The experiments do not establish open-domain multimodal reasoning or the success of irreversible external actions.
+
+\lead{Reproducibility.}
+The \href{https://github.com/nazeeh111/MemHelix/tree/v0.2.0}{companion archive} contains a protocol manifest, paired numeric receipts, a generator, corpus revisions, training and scoring code, the prior and a replay verifier. The logical training, deterministic scoring and language-reader digests begin with \texttt{\FitDigest}, \texttt{\EvalDigest} and \texttt{\ModelDigest}. Timings are excluded from those digests. The test barrier is procedural. Public partitions are accessible, and the training parser returns only the training array of the shared intent file.
+
+\lead{Conclusion.}
+Withdrawals reach into how a manager learned. Replaying those dependencies can recover many individual decisions even when the policy remains uncertain. Agreement certifies reproducibility. Whether to trust the resulting decision still requires evidence about task performance.
+
+\newpage
+\section*{Research record}
+\lead{Scope of the registration.}
+The \href{https://github.com/nazeeh111/MemHelix/commit/dcbbe23d7c1a604304ef299bd2f0a114735f75c5}{primary protocol} preceded local adaptation. The \href{https://github.com/nazeeh111/MemHelix/commit/693d62cdc4cf02630a8c527429750e1b57451c12}{structural cost analysis} followed the constructed example and preceded final scoring. A \href{https://github.com/nazeeh111/MemHelix/commit/ca0cc74a02fd8500182b4daa0b626efb6b8e1cb0}{separate snapshot} fixed the controllers, decisions and label purchases before either scoring job ran. The multiple-success check uses generated cases. We developed the canonical compiler, degree refinement and queue analysis after primary scoring, using generated graphs, earlier histories and pending requests. Matched reader and approval comparisons reanalyze the original test cases. No primary result was used to retune a policy.
+
+\lead{Use of generative tools.}
+Generative AI was used in designing the algorithm, developing proof arguments and code, running experiments, checking counterexamples and drafting this paper. The measurements come from the released programs. Independent enumeration checks use a separate implementation. The review of the mathematical arguments included automated adversarial readings and does not constitute independent human peer review.
 \input{references.tex}
 \end{document}
