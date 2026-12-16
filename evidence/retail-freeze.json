@@ -1,0 +1,14 @@
+{
+  "digest": "a876de08d0040d2f36b29270da3d9ee0b7b4cfdb32d52a4c828d15a5e1fce48a",
+  "spec": {
+    "files": {
+      "docs/retail.md": "f6237430adc1cf824ce69fb8e5bbaaa152188e66ba341ed5530cbba26ae2c731",
+      "study/analysis.py": "83238d2033dfb01d034f263d04aaa856ee1ff04d9a20ecf9d482fd9a4d3fcba6",
+      "study/retail.py": "328ddab75ca8434ff9b6de56a431eeaccbb10d6e281126b0f0c87ad3868a05cf",
+      "study/retail_data.py": "5da860d9a0e7e8a8527d786080c5432f651c7d5b593551ecc569741600bd5dbd",
+      "study/retail_report.py": "c1a5c3d59ab7b9750077c92b7e7f28712f29372c62d94470084bf5c241b0a0cb"
+    },
+    "primary": "5a4ad0d275b4c49ed418d0311d8d63b865ad4dfeef7e0ffe352a6a443be8e344",
+    "workbook": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980"
+  }
+}

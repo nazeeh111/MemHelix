@@ -46,3 +46,11 @@ https://creativecommons.org/licenses/by/4.0/
 The code is MIT licensed. The 0.2 numerical prior and study data under
 evidence/ are offered under CC BY-SA 4.0. Source membership, normalization,
 sampling, scoring and transformations are specified in docs/study.md.
+
+The separate chronological follow-up evaluates the same fixed manager on
+dated order baskets. Numerical model and evaluation summaries are derived
+from Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning
+Repository, CC BY 4.0. Filtering, aggregation, simulated feedback and
+withdrawals are described in docs/retail.md.
+https://doi.org/10.24432/C5CG6D
+https://creativecommons.org/licenses/by/4.0/
