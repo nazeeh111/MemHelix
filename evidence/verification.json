@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "adapt": {
+      "bytes": 2085306,
+      "file": "cbb044b94656ae6a5845507163a219ba58f780d9498b4ea10e5734fe7b17d9fb",
+      "logical": "f8728ff0b9e2844367e20086d3ecac294e38083cdda1527aaa9efae79ce00711"
+    },
+    "reader": {
+      "bytes": 28528,
+      "file": "db173b22e302f6ac862f43c3060d802302ffbfe44feaf450df6ff1bcdccf0313",
+      "logical": "35cb50d977a3fef7d934096ec053078c276a14d340c7f67b2939a817b3f09dd7"
+    },
+    "score": {
+      "bytes": 1427553,
+      "file": "a7d21bc9cd4e8b77bab6807f4f2005318e9b16ab8b4bc04c7b143beb204cb456",
+      "logical": "551d02ed568499d99cd8b1914088086e2c9b292eb754ac1ffd34723111f91567"
+    },
+    "structure": {
+      "bytes": 38229,
+      "file": "78cceb06c3e9f9385e392551df045422c5c7bacecedee8e51f71c27fa2b02914",
+      "logical": "8df921e0d5b614cdad7b0b7910243141080d7137801e4db47f718a2cc7d590f7"
+    }
+  },
+  "counts": {
+    "asked": 20701,
+    "delayed_rows": 105840,
+    "histories": 147,
+    "interventions": 2205,
+    "opposed_witness_pairs": 826,
+    "paired_replays": 6615,
+    "policy_sets_checked": 38341,
+    "runs": 735,
+    "unknowns": 47790
+  },
+  "freeze": "5a4ad0d275b4c49ed418d0311d8d63b865ad4dfeef7e0ffe352a6a443be8e344",
+  "scoring": {
+    "disagreements": 0,
+    "identified": 153821,
+    "reader_queries": 176400
+  },
+  "structural": {
+    "disputed": 679,
+    "exact_costs": 675,
+    "requests": 5292
+  },
+  "transfer": {
+    "calls": 930,
+    "disagreements": 0,
+    "queries": 664
+  }
+}

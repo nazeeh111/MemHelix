@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MemHelix · Study explorer</title>
+<style>
+:root{--ink:#162b29;--soft:#526963;--pine:#105f50;--hair:#d4ded9;--sheet:#fff;
+  color:var(--ink);background:#f3f6f4;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body,p,h1,h2,h3{margin:0}
+main,header,footer{width:min(1200px,calc(100% - 48px));margin:32px auto}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header strong{font-weight:600;font-size:19px;letter-spacing:-.4px}
+header small{color:var(--soft);padding-left:18px;margin-left:18px;border-left:1px solid #b3beba;font-size:14px}
+header span{color:var(--pine);font-size:14px}
+h1{font-size:clamp(29px,5vw,44px);font-weight:550;letter-spacing:-1.6px;line-height:1.15}
+.lead{max-width:80ch;color:var(--soft);margin:12px 0 24px;font-size:17px}
+h2{font-size:21px;font-weight:550;letter-spacing:-.4px;margin-bottom:5px}
+h3{font-size:14px;font-weight:550}
+.controls{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr 1.3fr;gap:16px;
+  padding:20px;background:#e1ece6;border-radius:8px}
+label{font-size:13px;min-width:0}
+select{font:inherit;font-size:15px;background:white;border:1px solid #a9bcb2;border-radius:4px;
+  color:inherit;display:block;margin-top:5px;min-width:0;width:100%;padding:10px 12px;cursor:pointer}
+select:disabled{opacity:.8;cursor:default}
+select:focus-visible{outline:3px solid #287e8d;outline-offset:2px}
+#study{font-variant-numeric:tabular-nums}
+.context{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:24px 0 12px}
+.context span,.panel p,.metrics p,small,footer{color:var(--soft)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hair);background:white;border-radius:8px}
+article{padding:20px 24px}
+article+article{border-left:1px solid var(--hair)}
+article strong{display:block;font-weight:540;font-size:clamp(26px,4vw,38px);line-height:1.4;color:var(--pine)}
+article:nth-child(3) strong{color:#934824}
+.metrics p,.panel .foot{font-size:13px}
+.panel{background:var(--sheet);padding:24px 28px;border:1px solid var(--hair);border-radius:8px;margin:20px 0}
+.panel .foot{margin-top:18px}
+.barblock{margin:24px 0 18px}
+.bar{height:24px;display:flex;overflow:hidden;background:#f3f6f4;border-radius:3px;margin:6px 0 15px}
+.bar span{height:100%}
+.c0{background:#116953}.c1{background:#61b3a3}.c2{background:#c25230}.c3{background:#e2aa46}.c4{background:repeating-linear-gradient(135deg,#788b91,#788b91 3px,#c3cfd1 3px,#c3cfd1 6px)}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px}
+.legend b,.legend small{display:block}
+.legend b{font-size:21px;font-weight:520;margin-top:4px}
+.legend small{font-size:12px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:18px;font-size:14px;white-space:nowrap}
+th,td{font-weight:400;padding:11px 13px;border-bottom:1px solid var(--hair)}
+th:first-child{text-align:left}
+thead th{color:var(--soft);font-size:13px;font-weight:500}
+tbody tr.active{background:#eaf4ef}
+tbody tr.active th,tbody tr.active td{font-weight:600}
+.clocks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.clocks b{font-size:13px;font-weight:500;color:var(--soft)}
+.clocks span{display:block;font-size:22px}
+footer{font-size:13px;margin-bottom:64px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--pine);font-weight:500}
+details p{margin-top:10px;max-width:100ch}
+@media(max-width:900px){
+  .metrics,.controls,.clocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls label:last-child{grid-column:span 2}
+  .legend{grid-template-columns:repeat(3,1fr)}
+  article:nth-child(3){border-left:0}
+  article:nth-child(n+3){border-top:1px solid var(--hair)}
+}
+@media(max-width:560px){
+  main,header,footer{width:calc(100% - 28px);margin:20px auto}
+  .panel,.controls,article{padding:15px}
+  .legend{grid-template-columns:repeat(2,1fr)}
+  .controls{gap:10px}
+  h1{letter-spacing:-.8px}
+  select{padding:9px 6px}
+  .panel h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header><div><strong>MemHelix</strong><small>Study explorer</small></div><span>Offline · measured outcomes only</span></header>
+<main>
+<h1>What survives a withdrawal?</h1>
+<p class="lead">A manager can be certain what it would say and still get the answer wrong. Compare agreement with full retraining, task accuracy and the price of asking for more feedback.</p>
+<div class="controls">
+<label>Task<select id="task">
+<option value="sgd">Dialogue slots</option><option value="clinc">CLINC150</option>
+<option value="bank">BANKING77</option><option value="studio">Print orders</option>
+</select></label>
+<label>Withdrawal<select id="intervention">
+<option value="random">Random</option><option value="influence">Influential</option><option value="uncited">Uncited only</option>
+</select></label>
+<label>Reader<select id="reader">
+<option value="first">Top result</option><option value="plurality">Vote</option><option value="qwen">Qwen3</option>
+</select></label>
+<label>Extra judgments<select id="budget">
+<option value="0">None</option><option value="1">Up to one</option><option value="2">Up to two</option><option value="4">Up to four</option>
+</select></label>
+<label>Question selection<select id="method">
+<option value="terminal">Terminal sensitivity</option><option value="uniform">Random</option>
+<option value="disagreement">Disagreement</option><option value="essential">Essential</option>
+<option value="margin">Margin</option><option value="new">New disagreements</option>
+<option value="recent">Recent first</option><option value="one_step">One-step contraction</option>
+</select></label>
+</div>
+<section id="study" aria-live="polite" aria-atomic="true"></section>
+<noscript>This local file uses JavaScript to select measured rows. The same results are in the CSV tables in the release.</noscript>
+</main>
+<footer>
+<details><summary>How to read this comparison</summary>
+<p>Full feedback reveals all surviving development labels. Other policies get only the observed action's success or failure plus any extra judgments selected within the budget. The reference is a complete retraining on the same surviving log. No new training runs in this file.</p>
+<p>A right decline is an identified choice to leave a genuinely empty target blank. A missed value is an identified decline on a request with a nonempty answer. Unresolved means compatible policies disagree and the service withholds the response. Retention counts previously correct nonempty answers still supported by live evidence.</p>
+<p>Intervals use 5,000 paired draws. Clusters group shared intent categories or whole histories. No seed resampling is used for the single-seed language model. Its question selection costs are not pooled with the five-seed budget data. These public tasks use simulated withdrawals and partly simulated order. The generated print orders have controlled source reliability.</p>
+<p>Tables used here include actions, controllers, acquisition and resources in the evidence directory. Training receipt <code id="digest"></code></p>
+</details>
+</footer>
+<script id="record" type="application/json">DATA:HERE</script>
+<script type="module">
+FUNCTIONS:HERE
+const data = JSON.parse(document.getElementById("record").textContent);
+const fields = Array.from(document.querySelectorAll("select"));
+document.getElementById("digest").textContent = data.digest;
+function update() {
+  const selected = Object.fromEntries(fields.map(s => [s.id, s.value]));
+  const view = select(data, selected);
+  for (const field of fields) {
+    field.value = String(view[field.id]);
+    field.disabled = (field.id === "intervention" && view.neural) || (field.id === "method" && !view.budget);
+    for (const option of field.options) {
+      option.disabled = view.neural && ((field.id === "budget" && !["0","4"].includes(option.value)) ||
+        (field.id === "method" && !["terminal","uniform"].includes(option.value)));
+    }
+  }
+  document.getElementById("study").innerHTML = render(data, view);
+}
+for (const field of fields) field.addEventListener("change", update);
+update();
+</script>
+</body>
+</html>

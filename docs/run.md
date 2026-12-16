@@ -71,6 +71,7 @@ The engine is [llama.cpp at revision 1579b025](https://github.com/ggml-org/llama
 
 ```sh
 python -m study.check
+python -m study.report --check
 python -m study.check --folder runs/controlled --write
 python -m study.replay studio --history 3 --seed 11 --score
 python -m study.replay clinc --history 0 --seed 37 --score
@@ -78,7 +79,7 @@ python -m study.tree
 python -m study.profile
 ```
 
-The first verification uses the released archives in `evidence`. The second writes verification receipts for newly computed archives in the run directory. Compare the logical digests, which ignore host-dependent resource measurements. Compressed file hashes cover the measured copy. The single-history replay rebuilds every withdrawal, control and audit choice and can compare the later outcomes. Use `--receipts runs/controlled` to target a fresh replication. The studio replay needs only the repository. The other tasks use the pinned inputs.
+The first verification checks the released archives in `evidence`. The report check regenerates all seven CSV summaries in a temporary directory and compares their hashes and the phase costs. The third command writes verification receipts for newly computed archives in the run directory. Compare the logical digests, which ignore host-dependent resource measurements. Compressed file hashes cover the measured copy. The single-history replay rebuilds every withdrawal, control and audit choice and can compare the later outcomes. Use `--receipts runs/controlled` to target a fresh replication. The studio replay needs only the repository. The other tasks use the pinned inputs.
 
 The tree command reruns the deterministic separation in the paper. The profile command measures three generated on-disk workspaces and stores host-specific resource data separately. For the paper's bootstrap, arms stay paired and each label group or user history is sampled as a unit. The uncertainty code is in [analysis.py](../study/analysis.py). All job timings are descriptive.
 
