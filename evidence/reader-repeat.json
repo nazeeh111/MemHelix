@@ -1,0 +1,54 @@
+{
+  "build_sha": "78b5cef2ef1d8e9b9d452bb14a73b80934921ae30ff8dd1b1a7bb8904bd8a575",
+  "costs": {
+    "inference": {
+      "bank": {
+        "calls": 9,
+        "cpu_s": 16.124029,
+        "wall_s": 457.74223364
+      },
+      "clinc": {
+        "calls": 5,
+        "cpu_s": 8.352547,
+        "wall_s": 210.73625984
+      },
+      "sgd": {
+        "calls": 5,
+        "cpu_s": 8.586566,
+        "wall_s": 249.34832241
+      },
+      "studio": {
+        "calls": 13,
+        "cpu_s": 17.763944,
+        "wall_s": 451.44577629
+      }
+    },
+    "python_cpu": 16.176856,
+    "python_peak": 179011584,
+    "reader_load_cpu": 0.813548,
+    "reader_load_wall": 18.652690332994098,
+    "reader_peak": 737411072,
+    "wall": 2087.0204499579995
+  },
+  "input": {
+    "engine": "1579b02545274244eb159d204218d8dfab37baf0",
+    "freeze": "5a4ad0d275b4c49ed418d0311d8d63b865ad4dfeef7e0ffe352a6a443be8e344",
+    "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "parent": "f8728ff0b9e2844367e20086d3ecac294e38083cdda1527aaa9efae79ce00711",
+    "reader": "35cb50d977a3fef7d934096ec053078c276a14d340c7f67b2939a817b3f09dd7"
+  },
+  "matched": {
+    "calls": 32,
+    "digest": "3aa586aa9fbba76b6f913a9411f963b84f92722683c89e79df3d467ecd691a25",
+    "enriched": 3,
+    "indices": {
+      "bank": 10,
+      "clinc": 0,
+      "sgd": 15,
+      "studio": 3
+    },
+    "prompt_tokens": 2315,
+    "queries": 19,
+    "seed": 11
+  }
+}

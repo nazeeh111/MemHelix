@@ -1,0 +1,131 @@
+{
+  "counts": {
+    "accounts": 785,
+    "certified_base": 15964,
+    "certified_kept": 13109,
+    "contradictions": 0,
+    "definite_errors": 40866,
+    "eligible": 17370,
+    "item_base": 5904,
+    "item_kept": 5825,
+    "kept": 13459,
+    "known": 56439,
+    "later_days": 1995,
+    "later_items": 19975,
+    "repeated_decisions": 61233,
+    "retained_cases": 2189,
+    "returning": 719,
+    "stale": 105,
+    "tested_stale": 22,
+    "unique": 41793
+  },
+  "draws": 5000,
+  "result": "e160e573fc6d019705101502e00b8ae69ffdbaa8b18d33e9e0758819291266bb",
+  "scoring_cost": {
+    "cpu": 117.576512,
+    "events": {
+      "controls": {
+        "cpu_ms": 93349.641,
+        "n": 61233,
+        "wall_ms": 5045552.664322
+      },
+      "load": {
+        "cpu_ms": 3744.943,
+        "n": 2189,
+        "wall_ms": 162162.839071
+      },
+      "migrate": {
+        "cpu_ms": 3129.375,
+        "n": 2189,
+        "wall_ms": 90743.459407
+      },
+      "original": {
+        "cpu_ms": 14526.213,
+        "n": 719,
+        "wall_ms": 596411.798711
+      },
+      "rebuild": {
+        "cpu_ms": 4289.04,
+        "n": 2189,
+        "wall_ms": 119374.318523
+      },
+      "serve": {
+        "cpu_ms": 31613.346,
+        "n": 61233,
+        "wall_ms": 1699765.463526
+      }
+    },
+    "jobs_cpu_s": 155.550066,
+    "jobs_wall_s": 7957.970721,
+    "numpy": "2.3.5",
+    "peak": 309575680,
+    "platform": [
+      "Darwin",
+      "arm64"
+    ],
+    "python": "3.12.16",
+    "reused": 0,
+    "wall": 6883.1489183749945,
+    "worker_peak_bytes": 54050816,
+    "workers": 3
+  },
+  "training": {
+    "accounts": 785,
+    "freeze": "a876de08d0040d2f36b29270da3d9ee0b7b4cfdb32d52a4c828d15a5e1fce48a",
+    "lessons": 46785,
+    "result": "1ec4512411bbeb8bc2d08e29dd36d790f474a7aee6a5238ecef3d34e6646bebe",
+    "sources": 49119,
+    "withdrawals": 2365
+  },
+  "training_cost": {
+    "bytes_summed": {
+      "dependencies": 3898456,
+      "index": 268704234,
+      "input_json": 15047716,
+      "lessons": 17591442,
+      "list_json": 8264119,
+      "list_reverse_alone": 113891924,
+      "observations": 40128156,
+      "query_reverse_alone": 34586072,
+      "reverse": 109774400,
+      "sources": 13260414,
+      "votes": 33142023
+    },
+    "cpu": 53.097461,
+    "events": {
+      "fresh": {
+        "cpu_ms": 90194.962,
+        "n": 2365,
+        "wall_ms": 4465054.369342
+      },
+      "full_controls": {
+        "cpu_ms": 54553.371,
+        "n": 2365,
+        "wall_ms": 2711359.077465
+      },
+      "repair": {
+        "cpu_ms": 29931.427,
+        "n": 2365,
+        "wall_ms": 1377967.191002
+      },
+      "start": {
+        "cpu_ms": 44211.542,
+        "n": 785,
+        "wall_ms": 2117922.525465
+      }
+    },
+    "jobs_cpu_s": 237.142342,
+    "jobs_wall_s": 11369.729257,
+    "numpy": "2.3.5",
+    "peak": 289914880,
+    "platform": [
+      "Darwin",
+      "arm64"
+    ],
+    "python": "3.12.16",
+    "reused": 0,
+    "wall": 5296.876102708004,
+    "worker_peak_bytes": 51281920,
+    "workers": 3
+  }
+}
