@@ -78,6 +78,14 @@ class Workbench(unittest.TestCase):
                             dict(text="finish", scope="today", uid=schedule["ask"]),
                         )
                     )["result"]
+                    order = {"requests": [["finish", "today"], ["finish", "review"]]}
+                    cost = json.loads(self.request(web, "/v2/queue_budget", order))["result"]
+                    self.assertTrue(cost["exact"])
+                    self.assertEqual((cost["fixed"], cost["degree"], cost["upper"]), (1, 1, 1))
+                    self.assertEqual(cost["ask"], schedule["ask"])
+                    for invalid in (None, "no", ["ab"], [["too", "many", "values"]], [[0, None]]):
+                        self.request(web, "/v2/queue_budget", {"requests": invalid}, 400)
+                    self.request(web, "/v2/queue_budget", {**order, "max_replies": 1}, 400)
                     self.assertEqual(package["fixed"], [schedule["ask"]])
                     worlds = package["hypothetical"]
                     self.assertNotEqual(worlds[0]["value"], worlds[1]["value"])
@@ -200,6 +208,10 @@ class Workbench(unittest.TestCase):
                 self.assertEqual(exact["fixed"], [uid])
                 self.assertEqual({x["value"] for x in exact["hypothetical"]}, {"lilac", "teal"})
                 self.assertEqual(client.schedule("finish", scope="today")["upper"], 1)
+                queue_price = client.queue_budget([("finish", "today"), ("finish", "review")])
+                self.assertEqual(queue_price["ask"], uid)
+                self.assertEqual(queue_price["upper"], 1)
+                self.assertTrue(queue_price["exact"])
                 for item in exact["hypothetical"]:
                     self.assertEqual(set(item["labels"]), {uid})
                     source = client.inspect(item["citation"])
@@ -207,6 +219,9 @@ class Workbench(unittest.TestCase):
         self.assertEqual(steps[-1], "Verified against a fresh reconstruction")
         self.assertEqual(client.answer("finish", scope="tomorrow")["value"], "orange")
         self.assertEqual(client.answer("finish", scope="today")["value"], "lilac")
+        final = client.queue_budget([("finish", "tomorrow"), ("finish", "today")])
+        self.assertIsNone(final["ask"])
+        self.assertEqual((final["lower"], final["upper"]), (0, 0))
         trace_response = client.trace("finish", scope="tomorrow")
         self.assertEqual({r["value"] for r in trace_response["programs"]}, {"orange"})
         self.assertTrue(client.validate())

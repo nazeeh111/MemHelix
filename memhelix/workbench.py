@@ -19,6 +19,7 @@ from .evolution.__main__ import execute
 from .evolution.demo import demo
 from .evolution.index import PROGRAMS
 from .server import handler
+from .spectrum import queue_budget
 from .strategy import advise
 
 STEPS = (
@@ -459,6 +460,7 @@ def endpoint(m, tour=None):
                         "original",
                         "schedule",
                         "questionnaire",
+                        "queue_budget",
                         "trace",
                     ):
                         return self.send(405, {"error": "use the demo step control"})
@@ -468,6 +470,12 @@ def endpoint(m, tour=None):
                         return self.send(200, {"result": trace(m, **args)})
                     if op == "questionnaire":
                         return self.send(200, {"result": inspect_questions(m, **args)})
+                    if op == "queue_budget":
+                        pairs = args.get("requests")
+                        if set(args) != {"requests"} or not isinstance(pairs, list):
+                            raise ValueError("expected a list of [text, scope] pairs")
+                        result = queue_budget(m, pairs)
+                        return self.send(200, {"result": dict(asdict(result), exact=result.exact)})
                     if op == "schedule":
                         return self.send(200, {"result": asdict(advise(m, **args))})
                     return self.send(200, {"result": execute(m, {"op": op, **args})})
@@ -557,6 +565,9 @@ class Client:
 
     def questionnaire(self, text, *, scope="", uid=None):
         return self.request("questionnaire", text=text, scope=scope, uid=uid)
+
+    def queue_budget(self, requests):
+        return self.request("queue_budget", requests=requests)
 
     def schedule(self, text, *, scope=""):
         return self.request("schedule", text=text, scope=scope)

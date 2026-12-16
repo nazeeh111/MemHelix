@@ -1,0 +1,18 @@
+{
+  "cost": {
+    "cpu": 28.359143,
+    "peak": 128991232,
+    "reused": 0,
+    "wall": 354.70202062500175
+  },
+  "current_program_stamp": "b44c5292b863292b6a1f3e26ec24119de81ac058ccc2a83a90bb393a6da30a0b",
+  "histories": 147,
+  "prior_cost": {
+    "cpu": 30.732714,
+    "peak": 163151872,
+    "reused": 0,
+    "wall": 489.974335832987
+  },
+  "prior_program_stamp": "9423640482c27532310c78bbcb8c2f7182b3f63263cc0d5f827cddc0de0933dd",
+  "result": "660517126f15b6c41d74fb7acd2bf936d6bbb4e4115aa65809e654e6fc574c26"
+}

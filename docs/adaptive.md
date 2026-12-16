@@ -151,6 +151,34 @@ with Manager() as m:
 
 Use `POST /v2/questionnaire` with `text` and optional `scope`. The result includes `fixed`, a list of judgment IDs, and `alternatives`, the current possible outputs with source IDs. Pass a member of `fixed` as `uid` to obtain two `hypothetical` completions. Each hypothetical label dictionary covers only unknown judgments. The reserved spelling beginning with `_other_` that is absent from that row's choices and failed action stands for a class outside the given alternatives. The assignment is an explanation of disagreement. It is never entered as a fact. Recompute after every edit.
 
+## Price a group of pending decisions
+
+When several decisions depend on the same missing judgment, paying for that judgment once can settle all of them. The example uses one snapshot and the generated data from the walkthrough. Each pair contains the request text and its scope.
+
+```python
+from memhelix.evolution import Manager
+from memhelix.evolution.demo import demo
+from memhelix.spectrum import queue_budget
+
+requests = [("finish", "today"), ("finish", "review")]
+with Manager() as m:
+    for step, detail in demo(m):
+        if step == "Two possible histories":
+            plan = queue_budget(m, requests)
+            assert plan.exact and plan.lower == plan.upper == 1
+            assert plan.ask == detail["audit"]["ask"]
+            print(m.inspect(plan.ask))
+        if step == "Adjudicated result":
+            assert queue_budget(m, requests).upper == 0
+            break
+```
+
+The SDK call and its HTTP counterpart `client.queue_budget(requests)` are read-only. For JSON over HTTP, POST `{"requests":[["finish","today"],["finish","review"]]}` to `/v2/queue_budget`. The response includes the fixed list size, lower and upper bounds on the worst-case cost, whether the bounds agree, and the ID of the next judgment to investigate. An empty queue costs zero. Duplicate requests do not add a second charge.
+
+The `degree` field is a mathematical lower bound. It can be less than the required number of labels. The planner also uses a structural bound and, when needed, tests first questions with up to 256 replies in total. If `capped` is true, a calculation reached a resource limit. A missing degree leaves the independent bounds available. The service returns no plan if it cannot build the policy graph or paired reachability proof. On the Python side set `max_replies=0` to skip looking ahead, or lower `max_bits`, `max_cells` and `max_transitions` to limit each degree computation. The HTTP service uses the defaults. Recompute after a reply or a source edit. The cost assumes that the live evidence and policies stay fixed except for the acquired labels.
+
+Read the [calculation](spectrum.md) and [queue study](batch.md) for the independence assumptions, exact arithmetic and examples. A cost of zero means all compatible replays agree. They can agree on an incorrect answer.
+
 ## When more than one action can succeed
 
 The service's class model is appropriate only when there is one correct value per request. For an exercise where several actions might all succeed, the optional `memhelix.reward_bits.BinaryReplay` module instead leaves unmeasured rewards independently unknown. This sensitivity analysis was added separately after registration. It does not change the evaluation or the persistent manager.
