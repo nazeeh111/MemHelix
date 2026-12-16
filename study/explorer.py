@@ -38,6 +38,15 @@ def build(folder):
             continue
         key = "/".join(r[k] for k in ("task", "intervention", "reader", "method"))
         numbers[key] = {field: float(r[field]) if r[field] else None for field in COLUMNS}
+    contrasts = {}
+    for r in load(folder, "paired"):
+        if r["reader"] == "qwen_enriched" or r["method"] != "fresh":
+            continue
+        key = "/".join(r[k] for k in ("task", "intervention", "reader", "reference"))
+        contrasts[key] = [
+            float(r["accuracy" + suffix])
+            for suffix in ("", "_lo", "_hi", "_seed_min", "_seed_max")
+        ]
     policies = {}
     for r in load(folder, "controllers"):
         if r["metric"] in (
@@ -65,6 +74,7 @@ def build(folder):
     data = dict(
         names=TASK_NAMES,
         numbers=numbers,
+        contrasts=contrasts,
         policies=policies,
         acquisition=acquisition,
         clock=clock,

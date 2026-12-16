@@ -262,7 +262,7 @@ def decision(answer, prefix):
         )
         for row in (a, b):
             alternative = label(row["hypothetical_labels"][ask])
-            if row["hypothetical_labels"][ask].startswith("_other_"):
+            if row["hypothetical_labels"][ask] not in answer["judgment_choices"]:
                 alternative = "another unlisted value"
             out.append(
                 f"<div><small>If {link(ask, prefix)} resolves to {alternative}</small><strong>{label(row['answer'])}</strong>"
@@ -306,6 +306,8 @@ def snapshot(m, text, scope, prefix, *, specific=None):
     if answer:
         answer["trace"] = trace(m, text, scope=scope)
         if answer["status"] == "ambiguous":
+            qid = answer["audit"]["ask"]
+            answer["judgment_choices"] = set(m.inspect(qid)["current"]["choices"])
             answer["structural"] = asdict(advise(m, text, scope=scope))
         focus.extend(uid for opt in answer["options"] for uid in opt["sources"])
         focus.extend(answer.get("fixed_questionnaire", []))

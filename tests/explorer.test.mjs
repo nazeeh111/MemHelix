@@ -34,6 +34,14 @@ test("published portable report renders every control combination from the numer
       }
       const text=render(data,model);
       assert.match(text,/Agreed but wrong/);
+      assert.match(text,/Did local learning improve accuracy/);
+      assert.equal(model.alternatives.length,model.neural?4:7);
+      for (const {row,estimate} of model.alternatives) {
+        assert.ok(estimate.every(Number.isFinite));
+        assert.ok(estimate[1]<=estimate[2]);
+        assert.ok(estimate[3]<=estimate[4]);
+        assert.equal(row.n,model.full.n);
+      }
       assert.doesNotMatch(text,/Infinity|NaN|undefined|null/);
       assert.equal(model.current.wrong_replay,0);
       assert.ok(model.rows.every((v,i,a)=>!i||v.row.definite>=a[i-1].row.definite));
@@ -96,6 +104,8 @@ test("shipped HTML connects the actual selects, budget restrictions and receipt"
     choose("method","one_step");
     assert.match(elements.study.innerHTML,/6,400 decisions/);
     assert.match(elements.study.innerHTML,/91\.2%/);
+    assert.match(elements.study.innerHTML,/Ridge regression/);
+    assert.match(elements.study.innerHTML,/−1\.55/);
     choose("budget","0");
     assert.equal(elements.method.disabled,true);
     assert.match(elements.study.innerHTML,/57\.3%/);

@@ -40,7 +40,20 @@ export function select(data, requested) {
     const decisions = action(policy);
     return {name, wrong, n, decisions};
   });
-  return {task, reader, intervention, neural, method, budget, current, rows, strategies,
+  const alternatives = [
+    ["Supervised prior","supervised"], ["Retain old rule","retain"],
+    ["One global rule","fixed_harness"], ["Fixed proposer","fixed_proposer"],
+    ["One-pass update","one_pass"], ["Ridge regression","ridge"], ["Raw-history BM25","bm25"]
+  ].flatMap(([name,key])=>{
+    const estimate=data.contrasts[base+reader+"/"+key];
+    if (!estimate) return [];
+    const row=action(key), ref=action("fresh");
+    if (row.n!==ref.n || Math.abs((ref.correct-row.correct)/ref.n-estimate[0])>1e-7) {
+      throw new Error("Invalid paired estimate");
+    }
+    return [{name,row,estimate}];
+  });
+  return {task, reader, intervention, neural, method, budget, current, rows, strategies, alternatives,
           full: action("fresh"), prior: action("supervised"), unique: action("unique_policy"),
           nonempty: data.policies[base+"nonempty"], uncertain: data.policies[base+"ambiguous"],
           cpu: ["lists","query","suffix","fresh"].map(k => data.clock[base+k])};
@@ -59,6 +72,36 @@ function bar(row) {
 
 function summary(label, value, sub) {
   return '<article><h3>'+label+'</h3><strong>'+value+'</strong><p>'+sub+'</p></article>';
+}
+
+function points(v) {
+  return Math.abs(v)<.00005 ? "0.00" : (v>0 ? "+" : "−") + (100*Math.abs(v)).toFixed(2);
+}
+
+function learning(view) {
+  const bound = Math.max(.05,Math.ceil(20*Math.max(...view.alternatives.flatMap(
+    v=>v.estimate.slice(0,3).map(Math.abs))))/20);
+  const coordinate = value => 50+50*value/bound;
+  const rows = view.alternatives.map(({name, row, estimate})=>{
+    const [delta,lo,hi,seedLo,seedHi]=estimate;
+    const band = '<div class="range" aria-hidden="true"><i style="left:'+coordinate(lo)+
+      '%;width:'+Math.max(0,coordinate(hi)-coordinate(lo))+'%"></i>'+
+      '<b style="left:'+coordinate(delta)+'%"></b></div>';
+    return '<tr><th scope="row">'+name+'</th><td>'+percentage(row.correct,row.n)+
+      '</td><td>'+band+'</td><td>'+points(delta)+' <small>['+points(lo)+', '+points(hi)+']</small></td>'+
+      '<td>'+(view.neural?"—":points(seedLo)+" to "+points(seedHi))+'</td></tr>';
+  }).join("");
+  return '<section class="panel"><h2>Did local learning improve accuracy?</h2>'+
+    '<p>The sequential policy with all validation labels scored <b>'+
+    percentage(view.full.correct,view.full.n)+'</b>. Each difference subtracts the alternative’s accuracy from that score. Positive values favor the sequential policy.</p>'+
+    '<div class="scroll" tabindex="0" role="region" aria-label="Paired accuracy differences"><table>'+
+    '<thead><tr><th>Alternative</th><th>Accuracy</th><th class="scale"><span>−'+Math.round(100*bound)+
+    '</span><span>0</span><span>+'+Math.round(100*bound)+'</span></th><th>Difference [95% interval]</th><th>Range across seeds</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>'+
+    '<p class="foot">Points and bars show paired accuracy gaps and 95% bootstrap intervals in percentage points. '+
+    'The vertical line is zero. This comparison uses the full-feedback runs regardless of the selected audit budget. '+
+    (view.neural?"Only available language-reader comparisons are shown. There is one seed.":"The range gives the smallest and largest paired differences over five seeds.")+
+    '</p></section>';
 }
 
 export function render(data, view) {
@@ -92,11 +135,12 @@ export function render(data, view) {
     '<div class="barblock"><h3>Your budget</h3>'+bar(x)+'<h3>All development labels revealed</h3>'+bar(view.full)+'</div>'+
     '<div class="legend">'+buckets.map((v,i) => '<div><i class="c'+i+'"></i>'+v.name+
       '<b>'+v.rate+'</b><small>Full feedback &nbsp; '+full[i].rate+'</small></div>').join("")+'</div>'+
-    '<p class="foot">No surviving source &nbsp; <b>'+x.no_source+'</b> &nbsp; · &nbsp; Emitted a value when the target was empty &nbsp; <b>'+
+    '<p class="foot">Emitted without live evidence &nbsp; <b>'+x.no_source+'</b> &nbsp; · &nbsp; Emitted a value when the target was empty &nbsp; <b>'+
       x.false_recall+' / '+x.empty_target+'</b> &nbsp; · &nbsp; Unadapted prior accuracy &nbsp; <b>'+pct(view.prior.correct,view.prior.n)+'</b></p></section>'+
     '<section class="panel"><h2>What more judgments buy</h2><p>The cap applies once per history and ordering. The service stops early when the policy is resolved.</p>'+
     '<div class="scroll"><table><thead><tr><th>Label cap</th><th>Mean spent</th><th>Identified</th><th>Accuracy</th><th>Replay errors</th></tr></thead><tbody>'+actionRows+'</tbody></table></div>'+
     '<p class="foot">Brackets give 95% paired bootstrap intervals in percent. Replay errors count identified outputs that disagree with complete retraining. '+subgroup+'</p></section>'+
+    learning(view)+
     '<section class="panel"><h2>When a shortcut keeps the wrong policy</h2>'+
     '<p>Using full feedback, compare each repair with training from the surviving inputs. All methods use the current evidence at serving time.</p>'+
     '<div class="scroll"><table><thead><tr><th>Shortcut</th><th>Different policies</th><th>Policy rate</th><th>Different answers</th></tr></thead><tbody>'+policyRows+'</tbody></table></div>'+

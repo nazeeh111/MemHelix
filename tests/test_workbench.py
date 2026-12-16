@@ -13,7 +13,7 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from memhelix.evolution import Manager
+from memhelix.evolution import Manager, Rule
 from memhelix.evolution.demo import demo
 from memhelix.fixtures import document
 from memhelix.workbench import STEPS, Client, Tour, endpoint, preview
@@ -142,6 +142,22 @@ class Workbench(unittest.TestCase):
             post("rollback", cutoff=0)
             self.assertNotIn("Green", self.request(web, "/"))
             self.assertTrue(post("validate"))
+
+    def test_literal_label_is_not_mistaken_for_a_residual_class(self):
+        rule = Rule(((0, 0, 0, 0, 0, 0, 0, 1, 0),) * 8)
+        with Manager(rule=rule) as m:
+            for v in ("blue", "_other_"):
+                m.add("chat", v.encode(), value=v, scope="item")
+            fit = m.issue("status", scope="item", split="fit")
+            m.deliver(fit["uid"], label="_other_")
+            gate = m.issue("status", scope="item", split="gate")
+            m.deliver(gate["uid"], success=False)
+            m.seal()
+            html = self.request(
+                endpoint(m), "/inspect", dict(text="status", scope="item"), form=True
+            )
+            self.assertIn("resolves to _other_", html)
+            self.assertEqual(html.count("resolves to another unlisted value"), 1)
 
     def test_dissent_is_not_described_as_support(self):
         with Manager(reader="plurality") as m:
