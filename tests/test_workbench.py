@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import queue
@@ -8,10 +9,12 @@ from html.parser import HTMLParser
 from http.server import HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from memhelix.evolution import Manager
+from memhelix.evolution.demo import demo
 from memhelix.fixtures import document
 from memhelix.workbench import STEPS, Client, Tour, endpoint, preview
 
@@ -68,6 +71,17 @@ class Workbench(unittest.TestCase):
                     schedule = json.loads(
                         self.request(web, "/v2/schedule", dict(text="finish", scope="today"))
                     )["result"]
+                    package = json.loads(
+                        self.request(
+                            web,
+                            "/v2/questionnaire",
+                            dict(text="finish", scope="today", uid=schedule["ask"]),
+                        )
+                    )["result"]
+                    self.assertEqual(package["fixed"], [schedule["ask"]])
+                    worlds = package["hypothetical"]
+                    self.assertNotEqual(worlds[0]["value"], worlds[1]["value"])
+                    self.assertEqual(len(package["alternatives"]), 2)
                     self.assertTrue(schedule["exact"])
                     self.assertEqual(schedule["upper"], 1)
                     self.assertIn(schedule["ask"], text)
@@ -129,20 +143,62 @@ class Workbench(unittest.TestCase):
             self.assertNotIn("Green", self.request(web, "/"))
             self.assertTrue(post("validate"))
 
+    def exercise_http_manager(self, client):
+        self.assertEqual(client.inspect()["version"], 0)
+        steps = []
+        for step, result in demo(client):
+            steps.append(step)
+            if step == "Two possible histories":
+                uid = result["audit"]["ask"]
+                exact = client.questionnaire("finish", scope="today", uid=uid)
+                self.assertEqual(exact["fixed"], [uid])
+                self.assertEqual({x["value"] for x in exact["hypothetical"]}, {"lilac", "teal"})
+                self.assertEqual(client.schedule("finish", scope="today")["upper"], 1)
+                for item in exact["hypothetical"]:
+                    self.assertEqual(set(item["labels"]), {uid})
+                    source = client.inspect(item["citation"])
+                    self.assertEqual(source["data"]["evidence"]["value"], item["value"])
+        self.assertEqual(steps[-1], "Verified against a fresh reconstruction")
+        self.assertEqual(client.answer("finish", scope="tomorrow")["value"], "orange")
+        self.assertEqual(client.answer("finish", scope="today")["value"], "lilac")
+        self.assertTrue(client.validate())
+
+    def test_client_full_migration_with_byte_transport(self):
+        with Manager() as m:
+            web = endpoint(m)
+
+            def transport(req, timeout):
+                self.assertEqual(req.get_method(), "POST")
+                self.assertEqual(req.headers["Content-type"], "application/json")
+                response = self.request(web, req.selector, json.loads(req.data))
+                return io.BytesIO(response.encode())
+
+            with patch("memhelix.workbench.urlopen", transport):
+                self.exercise_http_manager(Client())
+
     @unittest.skipUnless(os.getenv("MEMHELIX_TCP_TEST") == "1", "enable in network-capable CI")
     def test_real_http(self):
         ready = queue.Queue()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "lifecycle.sqlite"
 
         def run():
-            with Manager() as m, HTTPServer(("127.0.0.1", 0), endpoint(m)) as server:
-                ready.put(server)
-                server.serve_forever(poll_interval=0.05)
+            try:
+                with Manager(path) as m, HTTPServer(("127.0.0.1", 0), endpoint(m)) as server:
+                    ready.put(server)
+                    server.serve_forever(poll_interval=0.05)
+            except OSError as err:
+                ready.put(err)
 
         thread = threading.Thread(target=run, daemon=True)
         thread.start()
         server = ready.get(timeout=10)
+        if isinstance(server, OSError):
+            raise server
         try:
             c = Client(server.server_port)
+            self.exercise_http_manager(c)
             source = c.request(
                 "add",
                 kind="document",
@@ -161,3 +217,7 @@ class Workbench(unittest.TestCase):
             server.shutdown()
             thread.join(timeout=3)
         self.assertFalse(thread.is_alive())
+        with Manager(path) as reopened:
+            self.assertNotIn(source, reopened.inspect()["inputs"])
+            self.assertEqual(reopened.answer("finish", scope="tomorrow")["value"], "orange")
+            self.assertTrue(reopened.validate())

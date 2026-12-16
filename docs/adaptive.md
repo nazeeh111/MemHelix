@@ -105,6 +105,57 @@ The inspector combines two independent cost bounds. The first uses a bounded min
 
 From the SDK, use `from memhelix.strategy import advise` followed by `advise(m, "finish", scope="today")`. This is read-only. Its `lower` and `upper` describe worst-case cost. `fixed` is the minimum number of judgments needed if all questions have to be chosen in advance. `ask` is the ID to adjudicate next. Recompute after receiving the reply. The structural method is available at `POST /v2/schedule` with `text` and optional `scope`. See the [theory and concrete limits](questionnaires.md).
 
+## Which missing judgments actually matter?
+
+The read-only [canonical comparison](canonical.md) returns the smallest set of judgments that would determine one answer if every question had to be selected in advance. Some requests need no questions even while other decisions are ambiguous. The fixed questionnaire is a different objective from the worst-case adaptive budget above.
+
+```python
+from memhelix.canonical import inspect_questions
+from memhelix.evolution import Manager
+
+with Manager() as m:
+    first = m.add("document", b"cedar crest hub town atlas green", value="green")
+    second = m.add("document", b"crest cedar red", value="red")
+    fit = m.issue("cedar crest", split="fit")
+    m.deliver(fit["uid"], label="green")
+    gate = m.issue("cedar crest", split="gate")
+    m.deliver(gate["uid"], success=False)
+    m.seal()
+    proof = inspect_questions(m, "cedar crest", uid=gate["uid"])
+    assert proof["fixed"] == [gate["uid"]]
+    for world in proof["hypothetical"]:
+        print(world["value"], world["labels"], m.inspect(world["citation"]))
+    m.withdraw(first)
+    assert inspect_questions(m, "cedar crest")["fixed"] == []
+```
+
+Use `POST /v2/questionnaire` with `text` and optional `scope`. The result includes `fixed`, a list of judgment IDs, and `alternatives`, the current possible outputs with source IDs. Pass a member of `fixed` as `uid` to obtain two `hypothetical` completions. Each hypothetical label dictionary covers only unknown judgments. The reserved spelling beginning with `_other_` that is absent from that row's choices and failed action stands for a class outside the given alternatives. The assignment is an explanation of disagreement. It is never entered as a fact. Recompute after every edit.
+
+## When more than one action can succeed
+
+The service's class model is appropriate only when there is one correct value per request. For an exercise where several actions might all succeed, the optional `memhelix.reward_bits.BinaryReplay` module instead leaves unmeasured rewards independently unknown. This sensitivity analysis was added separately after registration. It does not change the evaluation or the persistent manager.
+
+```python
+from memhelix.evolution import Rule
+from memhelix.reward_bits import Feedback, BinaryReplay
+
+actions = ("a", "b")
+rows = [
+    Feedback("fit", 0, "fit", 0, actions, (("a", False), ("b", True))),
+    Feedback("x", 0, "gate", 0, actions, (("a", True),)),
+    Feedback("y", 0, "gate", 0, actions, (("a", False), ("b", True))),
+]
+r = BinaryReplay(Rule(((1, 0),)), 1, rows)
+assert r.policies() == ((0,), (1,))
+key, budget = r.budget()
+assert key == ("x", "b") and budget.lower == budget.upper == 1
+print(r.witnesses(*key))
+```
+
+If only one action could succeed, the hit on A at x would rule out B there. Combined with the win for B at y, the comparison would tie and A would stay. If both could succeed, B could tie at x and win the comparison. The missing bit is a formal question and may be impossible to measure retrospectively.
+
+The input is a reconstructed, currently permitted set of program outputs and independently observed reward bits. Every distinct action must have a measured reward in the fit stream. Validation may be partial. All programs selecting the same action share one reward. The helper executes no actions, performs no causal inference and stores nothing on disk. Reconstruct its input after any withdrawal. No bound applies if rewards across requests are coupled or if one answer changes subsequent events.
+
 ## Local HTTP and JSON lines
 
 Run `memhelix-view serve --db workspace.sqlite` to open an application database on loopback. This trusted local service is single-threaded. It has no login, remote deployment or TLS. Every local process with access to the port can read or mutate the workspace. The generated demo allows only read operations through its API. Do not expose the port externally.
@@ -130,3 +181,23 @@ For pipes, run `memhelix-evolve rpc --db workspace.sqlite`. Put the operation in
 ## What withdrawal covers
 
 Current records, parent links, program lists, labels, sufficient statistics, deployed features and decisions are covered. Application authors must mark copied content and derived feedback with parents. Do not put sensitive content in an independent query, label or scope and expect an unrelated withdrawal to find it. Previously issued responses, screenshots, independent copies, browser history, backups, a second process's memory before its next request and physical erasure from storage are outside this guarantee. Current handles refresh at transaction boundaries. Reopening recompiles from current inputs. Never use an earlier database backup as a policy rollback.
+
+## Run the entire walkthrough through HTTP
+
+In one terminal start `memhelix-view serve --db tour-http.sqlite` on a fresh path. The following client writes generated records into that **empty** workspace. The demonstration refuses an existing history. Each operation goes over the ordinary HTTP interface. Run it in a second terminal with the package installed.
+
+```python
+from memhelix.evolution.demo import demo
+from memhelix.workbench import Client
+
+client = Client()
+for step, response in demo(client):
+    print(step, response)
+    if step == "Two possible histories":
+        key = response["audit"]["ask"]
+        print(client.questionnaire("finish", scope="today", uid=key))
+assert client.answer("finish", scope="tomorrow")["value"] == "orange"
+assert client.validate()
+```
+
+Stop the server with Ctrl-C and reopen the same database with `memhelix-evolve validate --db tour-http.sqlite`. The client also supports `original(uid)` for original bytes and `inspect(uid)` for the source digest, extraction locator, parents, dependent lessons and children. The HTTP study uses generated examples only. No printing job is sent.

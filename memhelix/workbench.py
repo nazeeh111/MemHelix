@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 from urllib.request import Request, urlopen
 
+from .canonical import inspect_questions
 from .evolution import Manager
 from .evolution.__main__ import execute
 from .evolution.demo import demo
@@ -400,10 +401,13 @@ def endpoint(m, tour=None):
                         "validate",
                         "original",
                         "schedule",
+                        "questionnaire",
                     ):
                         return self.send(405, {"error": "use the demo step control"})
                     if not isinstance(args, dict) or "op" in args:
                         raise ValueError("expected an argument object")
+                    if op == "questionnaire":
+                        return self.send(200, {"result": inspect_questions(m, **args)})
                     if op == "schedule":
                         return self.send(200, {"result": asdict(advise(m, **args))})
                     return self.send(200, {"result": execute(m, {"op": op, **args})})
@@ -445,6 +449,54 @@ class Client:
         )
         with urlopen(req, timeout=30) as response:
             return json.load(response)["result"]
+
+    def inspect(self, uid=None):
+        return self.request("inspect", uid=uid)
+
+    def original(self, uid):
+        return base64.b64decode(self.request("original", uid=uid)["body_b64"], validate=True)
+
+    def add(self, kind, body, **options):
+        return self.request("add", kind=kind, body=body, **options)
+
+    def correct(self, uid, kind, body, **options):
+        return self.request("correct", uid=uid, kind=kind, body=body, **options)
+
+    def withdraw(self, *uids):
+        return self.request("withdraw", ids=list(uids))
+
+    def answer(self, text, *, scope="", explain=False):
+        return self.request("answer", text=text, scope=scope, explain=explain)
+
+    def issue(self, text, *, split, scope="", parents=()):
+        return self.request("issue", text=text, split=split, scope=scope, parents=parents)
+
+    def deliver(self, uid, *, label=None, success=None, parents=()):
+        return self.request("deliver", uid=uid, label=label, success=success, parents=parents)
+
+    def adjudicate(self, uid, label, *, parents=()):
+        return self.request("adjudicate", uid=uid, label=label, parents=parents)
+
+    def correct_label(self, uid, label, *, parents=()):
+        return self.request("correct_label", uid=uid, label=label, parents=parents)
+
+    def seal(self):
+        return self.request("seal")
+
+    def rollback(self, cutoff):
+        return self.request("rollback", cutoff=cutoff)
+
+    def rebuild(self):
+        return self.request("rebuild")
+
+    def validate(self):
+        return self.request("validate")
+
+    def questionnaire(self, text, *, scope="", uid=None):
+        return self.request("questionnaire", text=text, scope=scope, uid=uid)
+
+    def schedule(self, text, *, scope=""):
+        return self.request("schedule", text=text, scope=scope)
 
 
 def main():
