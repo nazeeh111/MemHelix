@@ -6,6 +6,8 @@ MemHelix is a local memory service that learns which evidence to retrieve. A wit
 
 [Paper](paper/paper.pdf) · [LaTeX source](paper/arxiv-source.zip) · [Decision inspector](downloads/decisions.html) · [Results explorer](downloads/evaluation.html) · [SDK and HTTP](docs/adaptive.md) · [Results](evidence/README.md) · [Reproduce](docs/run.md)
 
+The permanent record is [10.5281/zenodo.25341704](https://doi.org/10.5281/zenodo.25341704). Citation metadata is in [CITATION.cff](CITATION.cff).
+
 ## Watch a decision change
 
 Use Python 3.11 or newer. The example runs entirely on the local machine and needs no model download.
