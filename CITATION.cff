@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite the paper below."
+title: "MemHelix"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/MemHelix"
+license: MIT
+keywords:
+  - adaptive retrieval
+  - machine unlearning
+  - retrieval-augmented generation
+  - auditability
+preferred-citation:
+  type: article
+  title: "Which Answers Survive a Memory Withdrawal? Exact Replay and Audit Costs for Adaptive Retrieval"
+  authors:
+    - family-names: "Abdul-Hadi"
+      given-names: "Nazeeh"
+      orcid: "https://orcid.org/0009-0002-8713-2577"
+  doi: "10.5281/zenodo.25341704"
+  year: 2026
+  publisher:
+    name: "Zenodo"
